@@ -1,0 +1,67 @@
+:root {
+  /* Core palette (DESIGN_SYSTEM.md) */
+  --ink: #1e1a17;
+  --ink-soft: #312a25;
+  --paper: #f7f0e3;
+  --paper-deep: #efe5d3;
+  --cream: #fff9f0;
+  --red: #b51e23;
+  --red-hover: #97171b;
+  --deep-red: #85181b;
+  --wood: #b78555;
+  --wood-soft: #e6d5be;
+  --muted: #5c544d;
+  --line: #d9cdbb;
+  --success: #2f6139;
+  --success-bg: #eaf3ec;
+  --focus: #005fcc;
+
+  /* Typography */
+  --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  /* Fluid scale */
+  --text-hero: clamp(2.5rem, 5.4vw, 5.25rem);
+  --text-h2: clamp(1.95rem, 3.6vw, 3.5rem);
+  --text-h3: clamp(1.3rem, 2vw, 1.85rem);
+  --text-body: clamp(0.98rem, 1.05vw, 1.08rem);
+  --text-sm: 0.875rem;
+  --text-xs: 0.8rem;
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+  --space-10: 128px;
+
+  /* Layout */
+  --max-width: 1360px;
+  --gutter: clamp(20px, 4.5vw, 72px);
+  --header-height: 76px;
+
+  /* Radius */
+  --radius-control: 10px;
+  --radius-card: 18px;
+  --radius-editorial: 24px;
+
+  /* Shadows */
+  --shadow-subtle: 0 8px 24px rgba(30, 26, 23, 0.06);
+  --shadow-card: 0 14px 36px rgba(30, 26, 23, 0.09);
+  --shadow-floating: 0 22px 54px rgba(30, 26, 23, 0.18);
+
+  /* Transitions */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+@media (max-width: 767px) {
+  :root {
+    --header-height: 64px;
+  }
+}

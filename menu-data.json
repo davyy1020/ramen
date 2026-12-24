@@ -1,0 +1,329 @@
+{
+  "schemaVersion": 1,
+  "verifiedDate": "2026-12-24",
+  "notice": "Subset menu resmi terverifikasi pada tanggal di atas, tidak lengkap. Harga dan ketersediaan per outlet tidak diverifikasi. Kombinasi builder adalah konsep demo, tidak otomatis tersedia di outlet.",
+  "currency": "IDR",
+  "categories": [
+    "Udon",
+    "Rice",
+    "Kids Menu",
+    "Tempura",
+    "Bento Box",
+    "Extra order",
+    "Dessert",
+    "Drinks"
+  ],
+  "localCategories": [
+    "Udon",
+    "Rice",
+    "Tempura"
+  ],
+  "heroIds": [
+    "niku",
+    "beef-curry",
+    "spicy-tori-baitan"
+  ],
+  "builderBaseIds": [
+    "kake",
+    "niku",
+    "beef-curry",
+    "tori-baitan"
+  ],
+  "builderSideIds": [
+    "ebi-tempura",
+    "chicken-katsu",
+    "nori-tempura",
+    "kakiage-tempura",
+    "chikuwa"
+  ],
+  "items": [
+    {
+      "id": "beef-abura-ori",
+      "name": "Beef Abura Udon (Ori)",
+      "category": "Udon",
+      "description": "Udon tanpa kuah, saus abura, dan daging sapi sukiyaki manis gurih.",
+      "priceIdr": null,
+      "availability": "check_official",
+      "officialUrl": "https://www.marugameudon.co.id/menus/"
+    },
+    {
+      "id": "beef-abura-spicy",
+      "name": "Beef Abura Udon (Spicy)",
+      "category": "Udon",
+      "description": "Versi pedas udon abura dengan daging sapi sukiyaki.",
+      "priceIdr": null,
+      "availability": "check_official",
+      "officialUrl": "https://www.marugameudon.co.id/menus/"
+    },
+    {
+      "id": "beef-curry",
+      "name": "Beef Curry Udon",
+      "category": "Udon",
+      "description": "Udon berkuah kari dengan irisan daging sapi sukiyaki.",
+      "priceIdr": null,
+      "availability": "check_official",
+      "officialUrl": "https://www.marugameudon.co.id/menus/"
+    },
+    {
+      "id": "chicken-katsu-curry",
+      "name": "Chicken Katsu Curry Udon",
+      "category": "Udon",
+      "description": "Udon kuah kari dengan chicken katsu.",
+      "priceIdr": null,
+      "availability": "check_official",
+      "officialUrl": "https://www.marugameudon.co.id/menus/"
+    },
+    {
+      "id": "kake",
+      "name": "Kake Udon",
+      "category": "Udon",
+      "description": "Udon dengan kuah kake dashi hangat.",
+      "priceIdr": null,
+      "availability": "check_official",
+      "officialUrl": "https://www.marugameudon.co.id/menus/"
+    },
+    {
+      "id": "niku",
+      "name": "Niku Udon",
+      "category": "Udon",
+      "description": "Udon dashi dengan daging sapi sukiyaki bercita rasa manis gurih.",
+      "priceIdr": null,
+      "availability": "check_official",
+      "officialUrl": "https://www.marugameudon.co.id/menus/"
+    },
+    {
+      "id": "spicy-tori-baitan",
+      "name": "Spicy Tori Baitan Udon",
+      "category": "Udon",
+      "description": "Udon kuah ayam dengan ayam pedas dan jamur.",
+      "priceIdr": null,
+      "availability": "check_official",
+      "officialUrl": "https://www.marugameudon.co.id/menus/"
+    },
+    {
+      "id": "teriyaki-abura",
+      "name": "Teriyaki Abura Udon",
+      "category": "Udon",
+      "description": "Udon tanpa kuah dengan saus abura dan ayam teriyaki.",
+      "priceIdr": null,
+      "availability": "check_official",
+      "officialUrl": "https://www.marugameudon.co.id/menus/"
+    },
+    {
+      "id": "tori-baitan",
+      "name": "Tori Baitan Udon",
+      "category": "Udon",
+      "description": "Udon dengan kuah ayam dan bola daging ayam.",
+      "priceIdr": null,
+      "availability": "check_official",
+      "officialUrl": "https://www.marugameudon.co.id/menus/"
+    },
+    {
+      "id": "beef-mala",
+      "name": "Beef Mala Udon",
+      "category": "Udon",
+      "description": "Menu Beef Mala Udon; detail dan ketersediaan cek kanal resmi.",
+      "priceIdr": null,
+      "availability": "check_official",
+      "officialUrl": "https://www.marugameudon.co.id/menus/"
+    },
+    {
+      "id": "beef-carbonara",
+      "name": "Beef Carbonara Udon",
+      "category": "Udon",
+      "description": "Udon creamy dengan sosis sapi, keju, parsley dan lada hitam.",
+      "priceIdr": null,
+      "availability": "check_official",
+      "officialUrl": "https://www.marugameudon.co.id/menus/"
+    },
+    {
+      "id": "niku-zaru",
+      "name": "Niku Zaru Udon",
+      "category": "Udon",
+      "description": "Udon bukkake dashi dengan sukiyaki sapi dan serutan ikan cakalang.",
+      "priceIdr": null,
+      "availability": "check_official",
+      "officialUrl": "https://www.marugameudon.co.id/menus/"
+    },
+    {
+      "id": "nikutama-zaru",
+      "name": "Nikutama Zaru Udon",
+      "category": "Udon",
+      "description": "Udon bukkake dashi dengan sukiyaki sapi, telur, dan serutan ikan cakalang.",
+      "priceIdr": null,
+      "availability": "check_official",
+      "officialUrl": "https://www.marugameudon.co.id/menus/"
+    },
+    {
+      "id": "ontama-zaru",
+      "name": "Ontama Zaru Udon",
+      "category": "Udon",
+      "description": "Udon bukkake dashi dengan telur dan serutan ikan cakalang.",
+      "priceIdr": null,
+      "availability": "check_official",
+      "officialUrl": "https://www.marugameudon.co.id/menus/"
+    },
+    {
+      "id": "kamaage-family",
+      "name": "Kamaage Udon (Family)",
+      "category": "Udon",
+      "description": "Udon untuk dinikmati dengan saus celup dashi; varian family.",
+      "priceIdr": null,
+      "availability": "check_official",
+      "officialUrl": "https://www.marugameudon.co.id/menus/"
+    },
+    {
+      "id": "kamaage-regular",
+      "name": "Kamaage Udon (Regular)",
+      "category": "Udon",
+      "description": "Udon untuk dinikmati dengan saus celup dashi; varian regular.",
+      "priceIdr": null,
+      "availability": "check_official",
+      "officialUrl": "https://www.marugameudon.co.id/menus/"
+    },
+    {
+      "id": "beef-curry-rice",
+      "name": "Beef Curry Rice",
+      "category": "Rice",
+      "description": "Nasi Jepang dengan sukiyaki sapi dan saus kari.",
+      "priceIdr": null,
+      "availability": "check_official",
+      "officialUrl": "https://www.marugameudon.co.id/menus/27/rice/"
+    },
+    {
+      "id": "chicken-katsu-curry-rice",
+      "name": "Chicken Katsu Curry Rice",
+      "category": "Rice",
+      "description": "Nasi Jepang, kuah kari, dan chicken katsu.",
+      "priceIdr": null,
+      "availability": "check_official",
+      "officialUrl": "https://www.marugameudon.co.id/menus/27/rice/"
+    },
+    {
+      "id": "chicken-teriyaki-rice",
+      "name": "Chicken Teriyaki Rice (TM)",
+      "category": "Rice",
+      "description": "Menu Chicken Teriyaki Rice (TM); detail cek kanal resmi.",
+      "priceIdr": null,
+      "availability": "check_official",
+      "officialUrl": "https://www.marugameudon.co.id/menus/27/rice/"
+    },
+    {
+      "id": "sukiyaki-beef-rice",
+      "name": "Sukiyaki Beef Rice",
+      "category": "Rice",
+      "description": "Nasi Jepang dengan daging sapi sukiyaki dan saus manis gurih.",
+      "priceIdr": null,
+      "availability": "check_official",
+      "officialUrl": "https://www.marugameudon.co.id/menus/27/rice/"
+    },
+    {
+      "id": "tendon-rice",
+      "name": "Tendon Rice",
+      "category": "Rice",
+      "description": "Nasi Jepang dengan chikuwa, ebi, kakiage tempura dan saus tendon.",
+      "priceIdr": null,
+      "availability": "check_official",
+      "officialUrl": "https://www.marugameudon.co.id/menus/27/rice/"
+    },
+    {
+      "id": "spicy-tori-rice",
+      "name": "Spicy Tori Rice",
+      "category": "Rice",
+      "description": "Nasi Jepang dengan ayam pedas renyah, saus tendon, nori dan telur.",
+      "priceIdr": null,
+      "availability": "check_official",
+      "officialUrl": "https://www.marugameudon.co.id/menus/27/rice/"
+    },
+    {
+      "id": "beef-croquette",
+      "name": "Beef Croquette",
+      "category": "Tempura",
+      "description": "Kroket kentang berisi daging sapi cincang.",
+      "priceIdr": null,
+      "availability": "check_official",
+      "officialUrl": "https://www.marugameudon.co.id/menus/26/tempura/"
+    },
+    {
+      "id": "chicken-katsu",
+      "name": "Chicken Katsu",
+      "category": "Tempura",
+      "description": "Katsu ayam dengan lapisan luar renyah.",
+      "priceIdr": null,
+      "availability": "check_official",
+      "officialUrl": "https://www.marugameudon.co.id/menus/26/tempura/"
+    },
+    {
+      "id": "chikuwa",
+      "name": "Chikuwa",
+      "category": "Tempura",
+      "description": "Olahan ikan ala Jepang bertekstur kenyal dan renyah.",
+      "priceIdr": null,
+      "availability": "check_official",
+      "officialUrl": "https://www.marugameudon.co.id/menus/26/tempura/"
+    },
+    {
+      "id": "chikuwa-cheese",
+      "name": "Chikuwa Cheese",
+      "category": "Tempura",
+      "description": "Olahan ikan berisi krim keju dengan pelapis tempura.",
+      "priceIdr": null,
+      "availability": "check_official",
+      "officialUrl": "https://www.marugameudon.co.id/menus/26/tempura/"
+    },
+    {
+      "id": "ebi-tempura",
+      "name": "Ebi Tempura",
+      "category": "Tempura",
+      "description": "Udang berbalut tepung tempura renyah.",
+      "priceIdr": null,
+      "availability": "check_official",
+      "officialUrl": "https://www.marugameudon.co.id/menus/26/tempura/"
+    },
+    {
+      "id": "kakiage-tempura",
+      "name": "Kakiage Tempura",
+      "category": "Tempura",
+      "description": "Tempura sayuran.",
+      "priceIdr": null,
+      "availability": "check_official",
+      "officialUrl": "https://www.marugameudon.co.id/menus/26/tempura/"
+    },
+    {
+      "id": "nori-tempura",
+      "name": "Nori Tempura",
+      "category": "Tempura",
+      "description": "Tempura rumput laut.",
+      "priceIdr": null,
+      "availability": "check_official",
+      "officialUrl": "https://www.marugameudon.co.id/menus/26/tempura/"
+    },
+    {
+      "id": "skewered-tofu-roll",
+      "name": "Skewered Tofu Roll",
+      "category": "Tempura",
+      "description": "Kulit tahu tusuk berisi udang dan ayam.",
+      "priceIdr": null,
+      "availability": "check_official",
+      "officialUrl": "https://www.marugameudon.co.id/menus/26/tempura/"
+    },
+    {
+      "id": "tori-chili-tempura",
+      "name": "Tori Chili Tempura",
+      "category": "Tempura",
+      "description": "Menu Tori Chili Tempura; detail cek kanal resmi.",
+      "priceIdr": null,
+      "availability": "check_official",
+      "officialUrl": "https://www.marugameudon.co.id/menus/26/tempura/"
+    },
+    {
+      "id": "satsuma-butter",
+      "name": "Satsuma Butter",
+      "category": "Tempura",
+      "description": "Bola ubi goreng beraroma butter, renyah di luar.",
+      "priceIdr": null,
+      "availability": "check_official",
+      "officialUrl": "https://www.marugameudon.co.id/menus/26/tempura/"
+    }
+  ]
+}
