@@ -23,33 +23,39 @@ import {
   initialBuilderState,
 } from '../state/builder';
 import { OFFICIAL_PRICE_FALLBACK } from '../utils/formatCurrency';
+import { AssembledMeal } from './AssembledMeal';
 import { BOWL_DROPPABLE_ID, BowlPreview } from './BowlPreview';
-import { DishVisual } from './DishVisual';
 import { IngredientOption } from './IngredientOption';
-import { OverheadBowl } from './OverheadBowl';
 
 interface UdonBuilderProps {
+  reducedMotion: boolean;
   onSaveCombination: (baseId: string, sideIds: string[]) => void;
   onOpenBag: (triggerEl: HTMLButtonElement | null) => void;
 }
 
-interface SavedReceiptSnapshot {
-  base: MenuItem;
-  sides: MenuItem[];
+interface SavedMealSnapshot {
+  baseId: string;
+  baseName: string;
+  sideIds: string[];
+  sideNames: string[];
 }
 
-export function UdonBuilder({ onSaveCombination, onOpenBag }: UdonBuilderProps) {
+export function UdonBuilder({
+  reducedMotion,
+  onSaveCombination,
+  onOpenBag,
+}: UdonBuilderProps) {
   const [state, dispatch] = useReducer(builderReducer, initialBuilderState);
   const [activeDragId, setActiveDragId] = useState<string | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
-  const [savedReceipt, setSavedReceipt] = useState<SavedReceiptSnapshot | null>(null);
+  const [savedMeal, setSavedMeal] = useState<SavedMealSnapshot | null>(null);
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
-      activationConstraint: { distance: 6 },
+      activationConstraint: { distance: 5 },
     }),
     useSensor(TouchSensor, {
-      activationConstraint: { delay: 180, tolerance: 8 },
+      activationConstraint: { delay: 160, tolerance: 8 },
     }),
     useSensor(KeyboardSensor),
   );
@@ -87,10 +93,15 @@ export function UdonBuilder({ onSaveCombination, onOpenBag }: UdonBuilderProps) 
     onSaveCombination(snapshot.baseId, snapshot.sideIds);
     const baseItem = getMenuItemById(snapshot.baseId);
     if (baseItem) {
-      const sideItems = snapshot.sideIds
-        .map((id) => getMenuItemById(id))
-        .filter((item): item is MenuItem => Boolean(item));
-      setSavedReceipt({ base: baseItem, sides: sideItems });
+      const sideNames = snapshot.sideIds
+        .map((id) => getMenuItemById(id)?.name)
+        .filter((name): name is string => Boolean(name));
+      setSavedMeal({
+        baseId: snapshot.baseId,
+        baseName: baseItem.name,
+        sideIds: [...snapshot.sideIds],
+        sideNames,
+      });
     }
     setConfirmReset(false);
   };
@@ -105,39 +116,40 @@ export function UdonBuilder({ onSaveCombination, onOpenBag }: UdonBuilderProps) 
   };
 
   return (
-    <section id="build" className="v3-builder-band" aria-labelledby="builder-heading">
-      <div className="container">
-        <header className="v3-builder-header">
-          <span className="v3-builder-eyebrow">MEJA RAKIT UDON · DEMO INTERAKTIF</span>
-          <h2 id="builder-heading" className="v3-builder-title">
-            Rakit udonmu.
-          </h2>
-          <p className="v3-builder-lead">
-            Pilih kuah udon dasar lalu tarik atau ketuk tempura ke atas piring kayu.
-          </p>
+    <section id="build" className="v4-builder-band" aria-labelledby="builder-heading">
+      <div className="container v4-builder-container">
+        <header className="v4-builder-header">
+          <div className="v4-builder-title-row">
+            <div>
+              <span className="v4-builder-eyebrow">MEJA RAKIT UDON · DEMO KONSEP</span>
+              <h2 id="builder-heading" className="v4-builder-title">
+                Rakit udonmu.
+              </h2>
+            </div>
 
-          {/* Minimal inline base selector pills — zero bulky dashboard sidebar */}
-          <div className="v3-base-pills" role="radiogroup" aria-label="Pilihan udon dasar">
-            {BUILDER_BASE_ITEMS.map((base) => {
-              const isSelected = state.baseId === base.id;
-              return (
-                <button
-                  key={base.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={isSelected}
-                  className={`v3-base-pill${isSelected ? ' is-selected' : ''}`}
-                  onClick={() => {
-                    dispatch({ type: 'CHOOSE_BASE', baseId: base.id });
-                    setConfirmReset(false);
-                  }}
-                  data-testid={`base-option-${base.id}`}
-                >
-                  {isSelected ? <Check size={14} aria-hidden="true" /> : null}
-                  <span>{base.name}</span>
-                </button>
-              );
-            })}
+            {/* Compact inline base pills so the entire builder fits on 1 desktop screen */}
+            <div className="v4-base-pills" role="radiogroup" aria-label="Pilihan udon dasar">
+              {BUILDER_BASE_ITEMS.map((base) => {
+                const isSelected = state.baseId === base.id;
+                return (
+                  <button
+                    key={base.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={isSelected}
+                    className={`v4-base-pill${isSelected ? ' is-selected' : ''}`}
+                    onClick={() => {
+                      dispatch({ type: 'CHOOSE_BASE', baseId: base.id });
+                      setConfirmReset(false);
+                    }}
+                    data-testid={`base-option-${base.id}`}
+                  >
+                    {isSelected ? <Check size={13} aria-hidden="true" /> : null}
+                    <span>{base.name}</span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </header>
 
@@ -147,9 +159,9 @@ export function UdonBuilder({ onSaveCombination, onOpenBag }: UdonBuilderProps) 
           onDragEnd={handleDragEnd}
           onDragCancel={handleDragCancel}
         >
-          <div className="v3-dining-stage">
-            {/* Left Ingredient Rack */}
-            <div className="v3-ing-rack" aria-label="Pilihan pendamping kiri">
+          <div className="v4-dining-stage">
+            {/* Left Floating Transparent Ingredients */}
+            <div className="v4-ing-column" aria-label="Pilihan bahan kiri">
               {leftSides.map((side) => (
                 <IngredientOption
                   key={side.id}
@@ -163,18 +175,19 @@ export function UdonBuilder({ onSaveCombination, onOpenBag }: UdonBuilderProps) 
               ))}
             </div>
 
-            {/* Center Wooden Dining Table */}
+            {/* Center Wooden Dining Table + Interactive Droppable Udon Bowl */}
             <BowlPreview
-              baseItem={selectedBase}
-              selectedSides={selectedSides}
+              baseId={state.baseId}
+              sideIds={state.sideIds}
+              reducedMotion={reducedMotion}
               onRemoveSide={(sideId) => {
                 dispatch({ type: 'REMOVE_SIDE', sideId });
                 setConfirmReset(false);
               }}
             />
 
-            {/* Right Ingredient Rack */}
-            <div className="v3-ing-rack" aria-label="Pilihan pendamping kanan">
+            {/* Right Floating Transparent Ingredients */}
+            <div className="v4-ing-column" aria-label="Pilihan bahan kanan">
               {rightSides.map((side) => (
                 <IngredientOption
                   key={side.id}
@@ -189,39 +202,37 @@ export function UdonBuilder({ onSaveCombination, onOpenBag }: UdonBuilderProps) 
             </div>
           </div>
 
+          {/* DragOverlay renders the EXACT isolated transparent PNG lifting off the table */}
           <DragOverlay dropAnimation={null}>
-            {activeDragItem ? (
-              <div className="v3-drag-ghost">
-                <div className="v3-drag-ghost-img">
-                  <DishVisual
-                    name={activeDragItem.name}
-                    imagePath={activeDragItem.imagePath}
-                    spriteCrop={activeDragItem.spriteCrop}
-                    alt={activeDragItem.name}
-                  />
-                </div>
-                <span>{activeDragItem.name}</span>
+            {activeDragItem && (activeDragItem.isolatedPngPath ?? activeDragItem.imagePath) ? (
+              <div className="v4-drag-overlay">
+                <img
+                  src={activeDragItem.isolatedPngPath ?? activeDragItem.imagePath}
+                  alt={activeDragItem.name}
+                  className="v4-drag-overlay-png"
+                  draggable={false}
+                />
               </div>
             ) : null}
           </DragOverlay>
         </DndContext>
 
-        {/* Sleek Floating Meal Summary Bar */}
-        <div className="v3-builder-bar">
-          <div className="v3-builder-bar-info">
-            <strong className="v3-builder-bar-name">
+        {/* Compact Summary Action Bar — visible within 1 desktop screen */}
+        <div className="v4-builder-footer-bar">
+          <div className="v4-builder-summary">
+            <strong className="v4-builder-summary-name">
               {selectedBase ? selectedBase.name : 'Pilih udon dasar'}
-              {selectedSides.length > 0 ? ` + ${selectedSides.length} pendamping` : ''}
+              {selectedSides.length > 0 ? ` + ${selectedSides.length} bahan` : ''}
             </strong>
-            <span className="v3-builder-bar-meta">
+            <span className="v4-builder-summary-meta">
               {selectedSides.length > 0
-                ? `${selectedSides.map((s) => s.name).join(' · ')} — `
-                : 'Tanpa pendamping tambahan — '}
-              {OFFICIAL_PRICE_FALLBACK} (Demo konsep)
+                ? `${selectedSides.map((s) => s.name).join(', ')} · `
+                : ''}
+              {OFFICIAL_PRICE_FALLBACK} (Demo lokal)
             </span>
           </div>
 
-          <div className="v3-builder-bar-actions">
+          <div className="v4-builder-actions">
             <button
               type="button"
               className="btn btn-secondary btn-sm"
@@ -246,8 +257,8 @@ export function UdonBuilder({ onSaveCombination, onOpenBag }: UdonBuilderProps) 
           </div>
         </div>
 
-        {/* Post-Save Editorial Split Meal Summary Card */}
-        {savedReceipt ? (
+        {/* Visual Meal Summary — Renders the EXACT immutable assembled meal snapshot! */}
+        {savedMeal ? (
           <div
             className="saved-receipt-card"
             role="region"
@@ -256,18 +267,17 @@ export function UdonBuilder({ onSaveCombination, onOpenBag }: UdonBuilderProps) 
           >
             <div className="saved-receipt-visual">
               <span className="saved-receipt-kicker">RACIKAN TERSIMPAN · DEMO LOKAL</span>
-              <h3 className="saved-receipt-title">{savedReceipt.base.name}</h3>
-              {savedReceipt.base.overheadPath ? (
-                <div className="saved-receipt-bowl-v3">
-                  <OverheadBowl
-                    src={savedReceipt.base.overheadPath}
-                    alt={`Ringkasan ${savedReceipt.base.name}`}
-                    cropScale={1.58}
-                  />
-                </div>
-              ) : null}
+              <h3 className="saved-receipt-title">{savedMeal.baseName}</h3>
+              <div className="saved-receipt-bowl-v4">
+                <AssembledMeal
+                  baseId={savedMeal.baseId}
+                  sideIds={savedMeal.sideIds}
+                  size="md"
+                  reducedMotion={reducedMotion}
+                />
+              </div>
               <span className="saved-receipt-kicker">
-                1 Mangkuk · {savedReceipt.sides.length} Pendamping
+                1 Mangkuk · {savedMeal.sideIds.length} Bahan Terpasang
               </span>
               <span className="saved-receipt-check" aria-hidden="true">
                 <Check size={20} strokeWidth={3} />
@@ -279,14 +289,14 @@ export function UdonBuilder({ onSaveCombination, onOpenBag }: UdonBuilderProps) 
                 <div>
                   <h4 className="saved-receipt-heading">Ringkasan Pilihanmu</h4>
                   <small className="saved-receipt-disclaimer">
-                    Demonstrasi lokal, bukan struk atau pemesanan resmi — harga cek di aplikasi resmi
+                    Snapshot racikan lokal, bukan transaksi resmi — harga cek di aplikasi resmi
                   </small>
                 </div>
                 <button
                   type="button"
                   className="icon-btn icon-btn-minimal"
                   aria-label="Tutup ringkasan racikan"
-                  onClick={() => setSavedReceipt(null)}
+                  onClick={() => setSavedMeal(null)}
                 >
                   <X size={16} aria-hidden="true" />
                 </button>
@@ -294,19 +304,19 @@ export function UdonBuilder({ onSaveCombination, onOpenBag }: UdonBuilderProps) 
 
               <ul className="saved-receipt-list">
                 <li>
-                  <span>{savedReceipt.base.name} (Udon Dasar)</span>
+                  <span>{savedMeal.baseName} (Udon Dasar)</span>
                   <span className="menu-card-price">1×</span>
                 </li>
-                {savedReceipt.sides.length > 0 ? (
-                  savedReceipt.sides.map((side) => (
-                    <li key={side.id}>
-                      <span>+ {side.name}</span>
-                      <span className="menu-card-price">Pendamping</span>
+                {savedMeal.sideNames.length > 0 ? (
+                  savedMeal.sideNames.map((name) => (
+                    <li key={name}>
+                      <span>+ {name}</span>
+                      <span className="menu-card-price">Di mangkuk</span>
                     </li>
                   ))
                 ) : (
                   <li style={{ color: 'var(--muted)', fontWeight: 500 }}>
-                    <span>Tanpa pendamping tambahan</span>
+                    <span>Tanpa bahan tambahan</span>
                     <span>—</span>
                   </li>
                 )}

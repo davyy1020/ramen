@@ -96,7 +96,11 @@ export function App() {
       {/* V3 Choreography Sequence: Hero -> Interactive Food Builder -> Editorial Menu -> Story -> Promo/App -> Visit -> Artistic Footer */}
       <main id="main-content">
         <HeroShowcase reducedMotion={reducedMotion} />
-        <UdonBuilder onSaveCombination={handleSaveCustom} onOpenBag={handleOpenBag} />
+        <UdonBuilder
+          reducedMotion={reducedMotion}
+          onSaveCombination={handleSaveCustom}
+          onOpenBag={handleOpenBag}
+        />
         <MenuExplorer reducedMotion={reducedMotion} onAddMenu={handleAddMenu} />
         <CraftStory reducedMotion={reducedMotion} />
         <PromotionsAndApp />

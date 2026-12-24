@@ -29,6 +29,7 @@ export interface MenuItem {
   officialUrl: string;
   imagePath?: string;
   overheadPath?: string;
+  isolatedPngPath?: string;
   spriteCrop?: SpriteCrop;
   imageSource: string;
   imageIsIllustrative: boolean;
@@ -107,6 +108,7 @@ const ITEM_VISUALS: Record<
   {
     imagePath?: string;
     overheadPath?: string;
+    isolatedPngPath?: string;
     spriteCrop?: SpriteCrop;
     imageSource: string;
   }
@@ -119,6 +121,11 @@ const ITEM_VISUALS: Record<
   'beef-curry': {
     imagePath: assetUrl('images/hero/beef-curry-udon.jpg'),
     overheadPath: assetUrl('images/hero/beef-curry-overhead.jpg'),
+    imageSource: 'Visual konseptual AI (bukan foto resmi menu)',
+  },
+  'chicken-katsu-curry': {
+    imagePath: assetUrl('images/hero/chicken-katsu-curry-overhead.jpg'),
+    overheadPath: assetUrl('images/hero/chicken-katsu-curry-overhead.jpg'),
     imageSource: 'Visual konseptual AI (bukan foto resmi menu)',
   },
   'spicy-tori-baitan': {
@@ -137,44 +144,29 @@ const ITEM_VISUALS: Record<
     imageSource: 'Visual konseptual AI (bukan foto resmi menu)',
   },
   'ebi-tempura': {
-    spriteCrop: {
-      src: ATLAS_PRIMARY,
-      backgroundSize: '300% 200%',
-      backgroundPosition: '100% 0%',
-    },
-    imageSource: 'Atlas konseptual AI (bukan foto resmi menu)',
+    imagePath: assetUrl('images/ingredients/ebi-tempura.png'),
+    isolatedPngPath: assetUrl('images/ingredients/ebi-tempura.png'),
+    imageSource: 'Aset PNG transparan konseptual AI (bukan foto resmi menu)',
   },
   'chicken-katsu': {
-    spriteCrop: {
-      src: ATLAS_PRIMARY,
-      backgroundSize: '300% 200%',
-      backgroundPosition: '100% 100%',
-    },
-    imageSource: 'Atlas konseptual AI (bukan foto resmi menu)',
+    imagePath: assetUrl('images/ingredients/chicken-katsu.png'),
+    isolatedPngPath: assetUrl('images/ingredients/chicken-katsu.png'),
+    imageSource: 'Aset PNG transparan konseptual AI (bukan foto resmi menu)',
   },
   'nori-tempura': {
-    spriteCrop: {
-      src: ATLAS_EXTRA_SIDES,
-      backgroundSize: '300% 100%',
-      backgroundPosition: '0% 50%',
-    },
-    imageSource: 'Atlas konseptual AI (bukan foto resmi menu)',
+    imagePath: assetUrl('images/ingredients/nori-tempura.png'),
+    isolatedPngPath: assetUrl('images/ingredients/nori-tempura.png'),
+    imageSource: 'Aset PNG transparan konseptual AI (bukan foto resmi menu)',
   },
   'kakiage-tempura': {
-    spriteCrop: {
-      src: ATLAS_EXTRA_SIDES,
-      backgroundSize: '300% 100%',
-      backgroundPosition: '50% 50%',
-    },
-    imageSource: 'Atlas konseptual AI (bukan foto resmi menu)',
+    imagePath: assetUrl('images/ingredients/kakiage-tempura.png'),
+    isolatedPngPath: assetUrl('images/ingredients/kakiage-tempura.png'),
+    imageSource: 'Aset PNG transparan konseptual AI (bukan foto resmi menu)',
   },
   chikuwa: {
-    spriteCrop: {
-      src: ATLAS_EXTRA_SIDES,
-      backgroundSize: '300% 100%',
-      backgroundPosition: '100% 50%',
-    },
-    imageSource: 'Atlas konseptual AI (bukan foto resmi menu)',
+    imagePath: assetUrl('images/ingredients/chikuwa.png'),
+    isolatedPngPath: assetUrl('images/ingredients/chikuwa.png'),
+    imageSource: 'Aset PNG transparan konseptual AI (bukan foto resmi menu)',
   },
 };
 
@@ -238,6 +230,7 @@ export const MENU_ITEMS: MenuItem[] = rawMenuData.items.map((raw) => {
     officialUrl: raw.officialUrl,
     imagePath: visual.imagePath,
     overheadPath: visual.overheadPath,
+    isolatedPngPath: 'isolatedPngPath' in visual ? visual.isolatedPngPath : undefined,
     spriteCrop: visual.spriteCrop,
     imageSource: visual.imageSource,
     imageIsIllustrative: true,

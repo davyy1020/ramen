@@ -29,19 +29,22 @@ describe('Marugame Udon Redesign Prototype — Core User Flows', () => {
     await user.click(screen.getByTestId('side-option-ebi-tempura'));
     await user.click(screen.getByTestId('side-option-chicken-katsu'));
 
-    expect(screen.getByTestId('tray-chip-ebi-tempura')).toBeInTheDocument();
-    expect(screen.getByTestId('tray-chip-chicken-katsu')).toBeInTheDocument();
+    // Ingredients render directly inside the udon bowl (not a detached plate panel)
+    expect(screen.getByTestId('bowl-ingredient-ebi-tempura')).toBeInTheDocument();
+    expect(screen.getByTestId('bowl-ingredient-chicken-katsu')).toBeInTheDocument();
 
     await user.click(screen.getByTestId('builder-save-btn'));
     expect(screen.getByTestId('header-bag-count')).toHaveTextContent('1');
     const receipt = screen.getByTestId('saved-receipt-card');
     expect(within(receipt).getByText('Niku Udon')).toBeInTheDocument();
     expect(within(receipt).getByText('+ Ebi Tempura')).toBeInTheDocument();
+    expect(within(receipt).getByTestId('assembled-meal-md')).toBeInTheDocument();
 
     // Open bag drawer directly from the saved receipt card
     await user.click(within(receipt).getByRole('button', { name: /Buka Bag Demo/i }));
     const drawer = screen.getByTestId('bag-drawer');
     expect(within(drawer).getByText('Racikan Niku Udon')).toBeInTheDocument();
+    expect(within(drawer).getByTestId('assembled-meal-sm')).toBeInTheDocument();
     expect(within(drawer).getByText('+ Ebi Tempura')).toBeInTheDocument();
     expect(within(drawer).getByText('+ Chicken Katsu')).toBeInTheDocument();
 

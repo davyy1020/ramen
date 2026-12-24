@@ -8,6 +8,7 @@ import {
   type CartState,
 } from '../state/cart';
 import { formatPriceIdr, OFFICIAL_PRICE_FALLBACK } from '../utils/formatCurrency';
+import { AssembledMeal } from './AssembledMeal';
 
 interface BagDrawerProps {
   open: boolean;
@@ -156,11 +157,22 @@ export function BagDrawer({
               return (
                 <article key={line.id} className="bag-line" data-testid={`bag-line-${line.id}`}>
                   <div className="bag-line-top">
-                    <div>
-                      <span className="bag-line-kind">
-                        {line.kind === 'custom' ? 'Kombinasi Builder (Demo)' : 'Menu Pilihan'}
-                      </span>
-                      <h3 className="bag-line-title">{title}</h3>
+                    <div className="bag-line-lead">
+                      {line.kind === 'custom' && line.baseId ? (
+                        <div className="bag-line-meal-thumb">
+                          <AssembledMeal
+                            baseId={line.baseId}
+                            sideIds={line.sideIds ?? []}
+                            size="sm"
+                          />
+                        </div>
+                      ) : null}
+                      <div>
+                        <span className="bag-line-kind">
+                          {line.kind === 'custom' ? 'Kombinasi Builder (Demo)' : 'Menu Pilihan'}
+                        </span>
+                        <h3 className="bag-line-title">{title}</h3>
+                      </div>
                     </div>
                     <button
                       type="button"

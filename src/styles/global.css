@@ -2538,3 +2538,524 @@ a {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ==========================================================================
+   V4 ZERO-SHIFT HERO GEOMETRY & LAYERED BOWL STACK
+   ========================================================================== */
+.v3-hero {
+  overflow-anchor: none;
+}
+
+.v4-hero-title-slot {
+  min-height: calc(var(--text-hero) * 2.02);
+  display: flex;
+  align-items: flex-end;
+  margin-bottom: 14px;
+}
+
+.v4-hero-title-slot .v3-hero-title {
+  margin: 0;
+}
+
+.v4-hero-sub-slot {
+  min-height: 5.2rem;
+  margin-bottom: 10px;
+}
+
+.v4-hero-sub-slot .v3-hero-sub {
+  margin: 0;
+}
+
+.v4-hero-bowl-stack {
+  position: relative;
+  z-index: 2;
+  width: min(90%, 530px);
+  aspect-ratio: 1 / 1;
+}
+
+.v4-hero-bowl-layer {
+  position: absolute;
+  inset: 0;
+  will-change: transform, opacity;
+}
+
+/* ==========================================================================
+   V4 REUSABLE LAYERED ASSEMBLED MEAL (BUILDER + SUMMARY + BAG THUMBNAIL)
+   ========================================================================== */
+.assembled-meal {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  user-select: none;
+}
+
+.assembled-meal-base {
+  width: 100%;
+  height: 100%;
+}
+
+.assembled-meal-empty {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 2px dashed rgba(32, 29, 25, 0.35);
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.assembled-meal-layers {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.assembled-ingredient {
+  position: absolute;
+  padding: 0;
+  border: none;
+  background: transparent;
+  display: block;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.assembled-ingredient--removable {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.assembled-ingredient--removable:hover .assembled-ingredient-img {
+  filter: drop-shadow(0 14px 20px rgba(24, 14, 10, 0.55)) brightness(1.05);
+  transform: scale(1.05);
+}
+
+.assembled-ingredient-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 8px 13px rgba(24, 14, 10, 0.44));
+  transition: transform 180ms var(--ease-out), filter 180ms ease;
+}
+
+.assembled-meal--sm .assembled-ingredient-img {
+  filter: drop-shadow(0 3px 5px rgba(24, 14, 10, 0.4));
+}
+
+/* ==========================================================================
+   V4 IMMERSIVE SINGLE-SCREEN JAPANESE DINING TABLE BUILDER
+   ========================================================================== */
+.v4-builder-band {
+  position: relative;
+  padding-block: clamp(36px, 4.5vw, 60px);
+  scroll-margin-top: var(--header-height);
+  background:
+    radial-gradient(circle at 50% 45%, rgba(183, 133, 85, 0.14), transparent 65%),
+    linear-gradient(170deg, #211713 0%, #191310 58%, #2a1414 100%);
+  color: var(--cream);
+  overflow: hidden;
+}
+
+.v4-builder-container {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(16px, 2vw, 22px);
+}
+
+.v4-builder-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.v4-builder-eyebrow {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  color: #e9c496;
+  margin-bottom: 4px;
+}
+
+.v4-builder-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 3.2vw, 2.9rem);
+  line-height: 1;
+  color: var(--cream);
+}
+
+.v4-base-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.v4-base-pill {
+  min-height: 44px;
+  padding: 6px 15px;
+  border-radius: 999px;
+  border: 1px solid rgba(244, 233, 213, 0.25);
+  background: rgba(244, 233, 213, 0.06);
+  color: var(--cream);
+  font-size: 0.84rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.v4-base-pill:hover {
+  border-color: #e9c496;
+  background: rgba(244, 233, 213, 0.14);
+}
+
+.v4-base-pill.is-selected {
+  background: var(--red);
+  border-color: var(--red);
+}
+
+/* 3-Column Dining Table Stage */
+.v4-dining-stage {
+  display: grid;
+  grid-template-columns: 156px minmax(0, 1fr) 156px;
+  gap: clamp(16px, 2.5vw, 32px);
+  align-items: center;
+}
+
+.v4-ing-column {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: center;
+}
+
+/* Understated Transparent PNG Ingredient Selector (No bulky card, no green box) */
+.v4-ing-item {
+  width: 100%;
+  background: transparent;
+  border: none;
+  padding: 6px 4px;
+  color: var(--cream);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  text-align: center;
+  cursor: grab;
+  transition: transform 180ms var(--ease-out), opacity 180ms ease;
+}
+
+.v4-ing-item:hover {
+  transform: translateY(-4px);
+}
+
+.v4-ing-item.is-dragging {
+  opacity: 0.28;
+  cursor: grabbing;
+}
+
+.v4-ing-disc {
+  position: relative;
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(244, 233, 213, 0.16) 0%, rgba(244, 233, 213, 0.03) 72%);
+  border: 1px solid rgba(244, 233, 213, 0.16);
+  display: grid;
+  place-items: center;
+  padding: 10px;
+  transition: border-color 180ms ease, background-color 180ms ease, transform 180ms var(--ease-out);
+}
+
+.v4-ing-item:hover .v4-ing-disc {
+  border-color: rgba(233, 196, 150, 0.7);
+  transform: scale(1.05);
+}
+
+.v4-ing-item.is-selected .v4-ing-disc {
+  border-color: #e9c496;
+  background: radial-gradient(circle, rgba(244, 233, 213, 0.22) 0%, rgba(181, 30, 35, 0.12) 78%);
+}
+
+.v4-ing-png {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.42));
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.v4-ing-item.is-selected .v4-ing-png {
+  opacity: 0.55;
+  transform: scale(0.92);
+}
+
+.v4-ing-check {
+  position: absolute;
+  right: 2px;
+  top: 2px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--red);
+  color: var(--cream);
+  border: 2px solid var(--cream);
+  display: grid;
+  place-items: center;
+}
+
+.v4-ing-name {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: rgba(244, 233, 213, 0.92);
+  line-height: 1.2;
+}
+
+/* Realistic Hinoki Wooden Tabletop holding the single large overhead bowl */
+.v4-dining-table {
+  position: relative;
+  border-radius: 12px;
+  padding: clamp(20px, 2.8vw, 34px) clamp(20px, 3vw, 40px);
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(120, 78, 38, 0.1) 0px,
+      rgba(120, 78, 38, 0.1) 2px,
+      transparent 2px,
+      transparent 24px
+    ),
+    linear-gradient(155deg, #e5c89e 0%, #ce9f68 55%, #b5824a 100%);
+  border: 5px solid #754b24;
+  box-shadow:
+    inset 0 2px 20px rgba(255, 249, 240, 0.36),
+    0 24px 54px rgba(0, 0, 0, 0.45);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  transition: box-shadow 200ms ease, border-color 200ms ease;
+}
+
+.v4-dining-table.is-over {
+  border-color: #d64549;
+  box-shadow:
+    inset 0 0 0 2px rgba(181, 30, 35, 0.4),
+    0 0 0 4px rgba(214, 69, 73, 0.25),
+    0 28px 60px rgba(0, 0, 0, 0.5);
+}
+
+.v4-chopsticks {
+  position: absolute;
+  right: 26px;
+  top: 28px;
+  bottom: 48px;
+  width: 24px;
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  pointer-events: none;
+  opacity: 0.86;
+}
+
+.v4-chopstick {
+  width: 5px;
+  height: 100%;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #5c3718 0%, #8f5c31 32%, #482910 100%);
+  box-shadow: 2px 5px 10px rgba(0, 0, 0, 0.28);
+}
+
+.v4-chopstick-rest {
+  position: absolute;
+  bottom: 18%;
+  left: -4px;
+  right: -4px;
+  height: 12px;
+  border-radius: 3px;
+  background: var(--deep-red);
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.35);
+}
+
+/* The Bowl Itself is the Droppable Target */
+.v4-bowl-dropzone {
+  position: relative;
+  width: min(100%, 400px);
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  transition: transform 200ms var(--ease-out);
+}
+
+.v4-bowl-dropzone.is-over {
+  transform: scale(1.03);
+}
+
+.v4-bowl-drop-ring {
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  border: 3px dashed var(--red);
+  box-shadow: 0 0 0 6px rgba(181, 30, 35, 0.2);
+  pointer-events: none;
+}
+
+.v4-table-hint {
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(32, 29, 25, 0.82);
+  color: var(--cream);
+  font-size: 0.76rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* DragOverlay: Isolated transparent PNG lifted off table with soft floating shadow */
+.v4-drag-overlay {
+  width: 124px;
+  height: 124px;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  transform: scale(1.12) rotate(-6deg);
+}
+
+.v4-drag-overlay-png {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 22px 26px rgba(15, 8, 5, 0.52));
+}
+
+/* Compact Builder Footer Summary Bar */
+.v4-builder-footer-bar {
+  padding: 14px 20px;
+  border-radius: var(--radius-card);
+  background: var(--cream);
+  color: var(--ink);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  box-shadow: var(--shadow-floating);
+}
+
+.v4-builder-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.v4-builder-summary-name {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+}
+
+.v4-builder-summary-meta {
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+
+.v4-builder-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Saved Meal Summary Visual (Uses AssembledMeal!) */
+.saved-receipt-bowl-v4 {
+  width: min(220px, 72%);
+}
+
+/* BagDrawer Miniature AssembledMeal Thumbnail */
+.bag-line-lead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.bag-line-meal-thumb {
+  width: 60px;
+  height: 60px;
+  flex-shrink: 0;
+}
+
+/* Tighter Featured Menu Rhythm & Expandable Catalogue Button */
+.v3-featured-spread {
+  padding-block: clamp(32px, 4.5vw, 56px);
+}
+
+.v3-spread-bowl-wrap {
+  width: min(100%, 380px);
+}
+
+.v4-catalogue-expand {
+  margin-top: 28px;
+  display: flex;
+  justify-content: center;
+}
+
+/* V4 Responsive Adjustments */
+@media (max-width: 1120px) {
+  .v4-dining-stage {
+    grid-template-columns: 1fr;
+  }
+
+  .v4-ing-column {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  .v4-ing-item {
+    width: auto;
+    min-width: 96px;
+  }
+}
+
+@media (max-width: 960px) {
+  .v4-hero-title-slot {
+    min-height: calc(var(--text-hero) * 1.95);
+  }
+
+  .v4-hero-bowl-stack {
+    width: min(86%, 360px);
+  }
+}
+
+@media (max-width: 767px) {
+  .v4-hero-title-slot {
+    min-height: 6.2rem;
+  }
+
+  .v4-hero-sub-slot {
+    min-height: 6.4rem;
+  }
+
+  .v4-chopsticks {
+    display: none;
+  }
+
+  .v4-bowl-dropzone {
+    width: min(100%, 280px);
+  }
+
+  .v4-ing-disc {
+    width: 72px;
+    height: 72px;
+    padding: 8px;
+  }
+
+  .v4-ing-item {
+    min-width: 82px;
+  }
+}
+

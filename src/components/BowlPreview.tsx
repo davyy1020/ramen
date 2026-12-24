@@ -1,110 +1,69 @@
 import { useDroppable } from '@dnd-kit/core';
-import { X } from 'lucide-react';
-import type { MenuItem } from '../data/menu';
-import { DishVisual } from './DishVisual';
-import { OverheadBowl } from './OverheadBowl';
+import { getMenuItemById } from '../data/menu';
+import { AssembledMeal } from './AssembledMeal';
 
-export const BOWL_DROPPABLE_ID = 'bowl-tray';
+export const BOWL_DROPPABLE_ID = 'udon-bowl';
 
 interface BowlPreviewProps {
-  baseItem: MenuItem | undefined;
-  selectedSides: MenuItem[];
+  baseId: string | null;
+  sideIds: readonly string[];
+  reducedMotion: boolean;
   onRemoveSide: (sideId: string) => void;
 }
 
 export function BowlPreview({
-  baseItem,
-  selectedSides,
+  baseId,
+  sideIds,
+  reducedMotion,
   onRemoveSide,
 }: BowlPreviewProps) {
   const { isOver, setNodeRef } = useDroppable({
     id: BOWL_DROPPABLE_ID,
   });
 
+  const baseItem = baseId ? getMenuItemById(baseId) : undefined;
+
   return (
-    <div
-      ref={setNodeRef}
-      className={`v3-table-mat${isOver ? ' is-over' : ''}`}
-      data-testid="bowl-droppable"
-      aria-label="Meja makan kayu Jepang dengan mangkuk udon dan piring pendamping"
-    >
-      {/* Decorative Japanese bamboo chopsticks resting along right edge of the wooden mat */}
-      <div className="v3-chopsticks" aria-hidden="true">
-        <span className="v3-chopstick" />
-        <span className="v3-chopstick" />
-        <span className="v3-chopstick-rest" />
+    <div className={`v4-dining-table${isOver ? ' is-over' : ''}`}>
+      {/* Decorative wooden chopsticks resting beside the bowl */}
+      <div className="v4-chopsticks" aria-hidden="true">
+        <span className="v4-chopstick" />
+        <span className="v4-chopstick" />
+        <span className="v4-chopstick-rest" />
       </div>
 
-      <div className="v3-table-scene">
-        {/* Giant overhead stoneware bowl directly on the wooden table */}
-        <div className="v3-table-bowl-area">
-          {baseItem && baseItem.overheadPath ? (
-            <div className="v3-table-bowl-anim" key={baseItem.id}>
-              <OverheadBowl
-                src={baseItem.overheadPath}
-                alt={`Pratinjau overhead ${baseItem.name}`}
-                cropScale={1.66}
-              />
-            </div>
-          ) : (
-            <div className="v3-table-empty-bowl">
-              <span>Pilih udon dasar</span>
-            </div>
-          )}
-          {baseItem ? (
-            <span className="v3-table-bowl-tag" data-testid="preview-base-name">
-              {baseItem.name}
-            </span>
-          ) : null}
-        </div>
+      {/* The udon bowl ITSELF is the droppable interactive food-composition target */}
+      <div
+        ref={setNodeRef}
+        className={`v4-bowl-dropzone${isOver ? ' is-over' : ''}`}
+        data-testid="bowl-droppable"
+        aria-label={
+          baseItem
+            ? `Mangkuk ${baseItem.name}, lepaskan bahan ke dalam mangkuk`
+            : 'Area mangkuk udon, lepaskan bahan di sini'
+        }
+      >
+        <AssembledMeal
+          baseId={baseId}
+          sideIds={sideIds}
+          size="lg"
+          animated
+          reducedMotion={reducedMotion}
+          onRemoveSide={onRemoveSide}
+        />
 
-        {/* Integrated Japanese Ceramic Serving Plate (Kozara) for Tempura Sides */}
-        <div className={`v3-kozara-plate${isOver ? ' is-over' : ''}`} aria-live="polite">
-          <div className="v3-kozara-inner">
-            <span className="v3-kozara-caption">
-              {isOver
-                ? 'Lepaskan di sini'
-                : selectedSides.length === 0
-                  ? 'Piring Tempura · Tarik ke sini'
-                  : `Piring Tempura (${selectedSides.length})`}
-            </span>
-
-            {selectedSides.length === 0 ? (
-              <div className="v3-kozara-empty">
-                <span>Pilih pendamping favoritmu</span>
-              </div>
-            ) : (
-              <div className="v3-kozara-items" data-testid="side-tray-grid">
-                {selectedSides.map((side) => (
-                  <div
-                    key={side.id}
-                    className="v3-plated-tempura"
-                    data-testid={`tray-chip-${side.id}`}
-                  >
-                    <div className="v3-plated-visual">
-                      <DishVisual
-                        name={side.name}
-                        imagePath={side.imagePath}
-                        spriteCrop={side.spriteCrop}
-                        alt={side.name}
-                      />
-                    </div>
-                    <span className="v3-plated-name">{side.name}</span>
-                    <button
-                      type="button"
-                      className="v3-plated-remove"
-                      aria-label={`Hapus ${side.name} dari piring`}
-                      onClick={() => onRemoveSide(side.id)}
-                    >
-                      <X size={12} aria-hidden="true" />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
+        {isOver ? (
+          <div className="v4-bowl-drop-ring" aria-hidden="true" />
+        ) : null}
       </div>
+
+      <span className="v4-table-hint" data-testid="preview-base-name">
+        {isOver
+          ? 'Lepaskan untuk meletakkan di atas udon'
+          : baseItem
+            ? `${baseItem.name}${sideIds.length > 0 ? ` · ${sideIds.length} bahan di mangkuk (klik bahan untuk melepas)` : ' · Tarik atau klik bahan ke mangkuk'}`
+            : 'Pilih udon dasar terlebih dahulu'}
+      </span>
     </div>
   );
 }

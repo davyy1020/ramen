@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ExternalLink, Plus, Search, X } from 'lucide-react';
+import { ChevronDown, ChevronUp, ExternalLink, Plus, Search, X } from 'lucide-react';
 import {
   FEATURED_DISHES,
   filterMenuItems,
@@ -29,6 +29,7 @@ const FILTER_TABS: MenuFilterCategory[] = ['Semua', ...LOCAL_CATEGORIES];
 export function MenuExplorer({ reducedMotion, onAddMenu }: MenuExplorerProps) {
   const [selectedCategory, setSelectedCategory] = useState<MenuFilterCategory>('Semua');
   const [searchQuery, setSearchQuery] = useState('');
+  const [catalogueExpanded, setCatalogueExpanded] = useState(false);
   const spreadRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -91,6 +92,13 @@ export function MenuExplorer({ reducedMotion, onAddMenu }: MenuExplorerProps) {
     () => filterMenuItems(MENU_ITEMS, selectedCategory, searchQuery),
     [selectedCategory, searchQuery],
   );
+
+  const isFilteringOrSearching =
+    selectedCategory !== 'Semua' || searchQuery.trim().length > 0;
+  const visibleItems =
+    catalogueExpanded || isFilteringOrSearching
+      ? filteredItems
+      : filteredItems.slice(0, 6);
 
   return (
     <section id="menu" className="v3-menu-section" aria-labelledby="menu-heading">
@@ -233,11 +241,36 @@ export function MenuExplorer({ reducedMotion, onAddMenu }: MenuExplorerProps) {
         </div>
 
         {filteredItems.length > 0 ? (
-          <div className="v3-menu-list" data-testid="menu-grid">
-            {filteredItems.map((item) => (
-              <MenuCard key={item.id} item={item} onAddToBag={onAddMenu} />
-            ))}
-          </div>
+          <>
+            <div className="v3-menu-list" data-testid="menu-grid">
+              {visibleItems.map((item) => (
+                <MenuCard key={item.id} item={item} onAddToBag={onAddMenu} />
+              ))}
+            </div>
+
+            {!isFilteringOrSearching && filteredItems.length > 6 ? (
+              <div className="v4-catalogue-expand">
+                <button
+                  type="button"
+                  className="btn btn-editorial-outline"
+                  aria-expanded={catalogueExpanded}
+                  onClick={() => setCatalogueExpanded((prev) => !prev)}
+                >
+                  {catalogueExpanded ? (
+                    <>
+                      <span>Ringkas Katalog</span>
+                      <ChevronUp size={16} aria-hidden="true" />
+                    </>
+                  ) : (
+                    <>
+                      <span>Lihat Semua {filteredItems.length} Menu Terverifikasi</span>
+                      <ChevronDown size={16} aria-hidden="true" />
+                    </>
+                  )}
+                </button>
+              </div>
+            ) : null}
+          </>
         ) : (
           <div className="menu-empty" role="status">
             <strong>Menu tidak ditemukan</strong>

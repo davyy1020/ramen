@@ -1,7 +1,6 @@
 import { useDraggable } from '@dnd-kit/core';
 import { Check } from 'lucide-react';
 import type { MenuItem } from '../data/menu';
-import { DishVisual } from './DishVisual';
 
 interface IngredientOptionProps {
   item: MenuItem;
@@ -15,35 +14,36 @@ export function IngredientOption({ item, selected, onToggle }: IngredientOptionP
     data: { sideId: item.id },
   });
 
+  const pngSrc = item.isolatedPngPath ?? item.imagePath;
+
   return (
     <button
       ref={setNodeRef}
       type="button"
-      className={`v3-ing-token${selected ? ' is-selected' : ''}${isDragging ? ' is-dragging' : ''}`}
+      className={`v4-ing-item${selected ? ' is-selected' : ''}${isDragging ? ' is-dragging' : ''}`}
       onClick={() => onToggle(item.id)}
       data-testid={`side-option-${item.id}`}
       {...listeners}
       {...attributes}
       aria-pressed={selected}
     >
-      <span className="v3-ing-plate">
-        <span className="v3-ing-visual">
-          <DishVisual
-            name={item.name}
-            imagePath={item.imagePath}
-            spriteCrop={item.spriteCrop}
+      <span className="v4-ing-disc">
+        {pngSrc ? (
+          <img
+            src={pngSrc}
             alt={item.name}
+            className="v4-ing-png"
+            draggable={false}
           />
-        </span>
+        ) : null}
         {selected ? (
-          <span className="v3-ing-check" aria-hidden="true">
-            <Check size={14} strokeWidth={3} />
+          <span className="v4-ing-check" aria-hidden="true">
+            <Check size={13} strokeWidth={3} />
           </span>
         ) : null}
       </span>
 
-      <span className="v3-ing-label">{item.name}</span>
-      <span className="v3-ing-state">{selected ? 'Di piring' : 'Tarik / Tap'}</span>
+      <span className="v4-ing-name">{item.name}</span>
     </button>
   );
 }
