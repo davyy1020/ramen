@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { assetUrl } from '../utils/assetUrl';
 
 if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
   gsap.registerPlugin(ScrollTrigger);
@@ -12,29 +13,35 @@ interface CraftStoryProps {
 
 const CRAFT_CHAPTERS = [
   {
-    step: '01 · Udon Buatan Tangan',
+    step: '01',
+    kanji: '麺',
+    label: 'Udon Buatan Tangan',
     title: 'Adonan segar, tekstur kenyal',
     description:
-      'Terinspirasi dari tradisi udon buatan tangan yang diolah segar setiap hari untuk menghasilkan helai tebal, lembut, dan kenyal saat disajikan hangat.',
-    imagePath: '/images/craft/handmade-udon.jpg',
+      'Terinspirasi dari tradisi udon buatan tangan yang diolah segar untuk menghasilkan helai tebal, lembut, dan kenyal saat disajikan hangat.',
+    imagePath: assetUrl('images/craft/handmade-udon.jpg'),
     imageAlt:
       'Ilustrasi konseptual tangan juru masak memotong adonan udon segar di atas meja kayu',
   },
   {
-    step: '02 · Kuah Dashi & Kari',
+    step: '02',
+    kanji: '汁',
+    label: 'Kuah Dashi & Kari',
     title: 'Aroma hangat yang memeluk',
     description:
-      'Pilihan kuah kake dashi yang ringan dan bersih, kari Jepang yang pekat beraroma, hingga kaldu ayam baitan yang gurih dan menghangatkan.',
-    imagePath: '/images/hero/niku-udon-concept.png',
+      'Dari kake dashi bening yang gurih bersih, kari Jepang yang pekat beraroma rempah, hingga kaldu ayam baitan yang menghangatkan.',
+    imagePath: assetUrl('images/hero/niku-udon-concept.png'),
     imageAlt:
-      'Ilustrasi konseptual mangkuk udon berkuah dashi hangat dengan uap tipis',
+      'Ilustrasi konseptual mangkuk udon berkuah dashi hangat dengan uap lembut',
   },
   {
-    step: '03 · Pendamping Tempura',
+    step: '03',
+    kanji: '天',
+    label: 'Pendamping Tempura',
     title: 'Renyah di sisi mangkuk',
     description:
-      'Lengkapi semangkuk udon dengan pendamping tempura goreng renyah seperti Ebi Tempura, Chicken Katsu, Kakiage, Nori Tempura, dan Chikuwa.',
-    imagePath: '/images/ingredients/ingredient-atlas-concept.png',
+      'Lengkapi semangkuk udon dengan tempura goreng renyah seperti Ebi Tempura, Chicken Katsu, Kakiage, Nori Tempura, dan Chikuwa.',
+    imagePath: assetUrl('images/ingredients/ingredient-atlas-concept.png'),
     imageAlt:
       'Ilustrasi konseptual ragam komponen udon, ebi tempura, dan chicken katsu',
   },
@@ -49,44 +56,23 @@ export function CraftStory({ reducedMotion }: CraftStoryProps) {
     const mm = gsap.matchMedia();
     const ctx = gsap.context(() => {
       mm.add('(prefers-reduced-motion: no-preference)', () => {
-        const cards = gsap.utils.toArray<HTMLElement>('.craft-card');
+        const items = gsap.utils.toArray<HTMLElement>('.v3-story-chapter');
         gsap.fromTo(
-          cards,
-          { y: 26, opacity: 0.2 },
+          items,
+          { y: 30, opacity: 0.15 },
           {
             y: 0,
             opacity: 1,
-            duration: 0.6,
-            stagger: 0.12,
+            duration: 0.65,
+            stagger: 0.14,
             ease: 'power2.out',
             scrollTrigger: {
               trigger: sectionRef.current,
-              start: 'top 80%',
+              start: 'top 78%',
               once: true,
             },
           },
         );
-      });
-
-      mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
-        const mediaImages = gsap.utils.toArray<HTMLElement>('.craft-media img');
-        mediaImages.forEach((img) => {
-          gsap.fromTo(
-            img,
-            { scale: 1.06, yPercent: -2 },
-            {
-              scale: 1,
-              yPercent: 2,
-              ease: 'none',
-              scrollTrigger: {
-                trigger: img.closest('.craft-card'),
-                start: 'top bottom',
-                end: 'bottom top',
-                scrub: 0.5,
-              },
-            },
-          );
-        });
       });
     }, sectionRef);
 
@@ -100,25 +86,25 @@ export function CraftStory({ reducedMotion }: CraftStoryProps) {
     <section
       id="craft"
       ref={sectionRef}
-      className="section craft-section"
+      className="v3-story-section"
       aria-labelledby="craft-heading"
     >
       <div className="container">
-        <div className="section-header">
-          <span className="eyebrow">Kisah Hidangan</span>
-          <h2 id="craft-heading" className="section-title">
+        <header className="v3-editorial-header">
+          <span className="eyebrow">KISAH HIDANGAN</span>
+          <h2 id="craft-heading" className="v3-display-h2">
             Dari adonan ke mangkuk.
           </h2>
-          <p className="section-lead">
-            Kenali harmoni udon, kuah hangat, dan pendamping tempura favoritmu dalam
-            pengalaman makan khas Jepang yang bersahaja.
+          <p className="v3-editorial-lead">
+            Kesederhanaan dapur udon Jepang: tiga elemen utama yang selalu diracik untuk
+            dinikmati selagi hangat.
           </p>
-        </div>
+        </header>
 
-        <div className="craft-grid">
+        <div className="v3-story-grid">
           {CRAFT_CHAPTERS.map((chapter) => (
-            <article key={chapter.step} className="craft-card">
-              <div className="craft-media">
+            <article key={chapter.step} className="v3-story-chapter">
+              <div className="v3-story-frame">
                 <img
                   src={chapter.imagePath}
                   alt={chapter.imageAlt}
@@ -127,11 +113,16 @@ export function CraftStory({ reducedMotion }: CraftStoryProps) {
                   width={800}
                   height={600}
                 />
+                <span className="v3-story-kanji" aria-hidden="true">
+                  {chapter.kanji}
+                </span>
               </div>
-              <div className="craft-body">
-                <span className="craft-step">{chapter.step}</span>
-                <h3 className="craft-title">{chapter.title}</h3>
-                <p className="craft-desc">{chapter.description}</p>
+              <div className="v3-story-copy">
+                <span className="v3-story-step">
+                  {chapter.step} · {chapter.label}
+                </span>
+                <h3 className="v3-story-title">{chapter.title}</h3>
+                <p className="v3-story-desc">{chapter.description}</p>
               </div>
             </article>
           ))}

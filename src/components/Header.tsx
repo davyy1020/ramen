@@ -90,7 +90,7 @@ export function Header({ activeSection, bagCount, onOpenBag }: HeaderProps) {
               aria-label={`Buka bag demo, ${bagCount} item tersimpan`}
             >
               <ShoppingBag size={18} aria-hidden="true" />
-              <span>Bag</span>
+              <span className="bag-label">Bag</span>
               <span className="bag-count-badge" data-testid="header-bag-count">
                 {bagCount}
               </span>

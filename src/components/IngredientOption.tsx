@@ -1,5 +1,5 @@
 import { useDraggable } from '@dnd-kit/core';
-import { Check, GripVertical, Plus } from 'lucide-react';
+import { Check } from 'lucide-react';
 import type { MenuItem } from '../data/menu';
 import { DishVisual } from './DishVisual';
 
@@ -19,41 +19,31 @@ export function IngredientOption({ item, selected, onToggle }: IngredientOptionP
     <button
       ref={setNodeRef}
       type="button"
-      className={`side-option${selected ? ' is-selected' : ''}${isDragging ? ' is-dragging' : ''}`}
+      className={`v3-ing-token${selected ? ' is-selected' : ''}${isDragging ? ' is-dragging' : ''}`}
       onClick={() => onToggle(item.id)}
       data-testid={`side-option-${item.id}`}
       {...listeners}
       {...attributes}
       aria-pressed={selected}
     >
-      <div className="option-thumb">
-        <DishVisual
-          name={item.name}
-          imagePath={item.imagePath}
-          spriteCrop={item.spriteCrop}
-          alt={item.name}
-        />
-      </div>
-
-      <div className="option-meta">
-        <span className="option-name">{item.name}</span>
-        <span className="option-desc">{item.description}</span>
-      </div>
-
-      <span className={`option-status ${selected ? 'is-side-active' : 'is-idle'}`}>
+      <span className="v3-ing-plate">
+        <span className="v3-ing-visual">
+          <DishVisual
+            name={item.name}
+            imagePath={item.imagePath}
+            spriteCrop={item.spriteCrop}
+            alt={item.name}
+          />
+        </span>
         {selected ? (
-          <>
-            <Check size={14} aria-hidden="true" />
-            <span>Dipilih</span>
-          </>
-        ) : (
-          <>
-            <Plus size={14} aria-hidden="true" />
-            <span>Tambah</span>
-            <GripVertical size={13} aria-hidden="true" />
-          </>
-        )}
+          <span className="v3-ing-check" aria-hidden="true">
+            <Check size={14} strokeWidth={3} />
+          </span>
+        ) : null}
       </span>
+
+      <span className="v3-ing-label">{item.name}</span>
+      <span className="v3-ing-state">{selected ? 'Di piring' : 'Tarik / Tap'}</span>
     </button>
   );
 }

@@ -1,59 +1,51 @@
 :root {
-  /* Core palette (DESIGN_SYSTEM.md) */
-  --ink: #1e1a17;
-  --ink-soft: #312a25;
-  --paper: #f7f0e3;
-  --paper-deep: #efe5d3;
-  --cream: #fff9f0;
+  /* V3 Editorial Japanese Palette */
+  --ink: #201d19;
+  --ink-soft: #3b342d;
+  --paper: #f4e9d5;
+  --paper-deep: #eadbc1;
+  --cream: #fbf5ea;
   --red: #b51e23;
-  --red-hover: #97171b;
+  --red-hover: #94161a;
   --deep-red: #85181b;
+  --lacquer: #1b1211;
+  --lacquer-red: #3a1114;
   --wood: #b78555;
-  --wood-soft: #e6d5be;
-  --muted: #5c544d;
-  --line: #d9cdbb;
+  --wood-dark: #7d542d;
+  --wood-soft: #e2cca9;
+  --muted: #61584f;
+  --line: rgba(32, 29, 25, 0.16);
+  --line-light: rgba(244, 233, 213, 0.2);
   --success: #2f6139;
-  --success-bg: #eaf3ec;
+  --success-bg: #e7f2e9;
   --focus: #005fcc;
 
   /* Typography */
   --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
   --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
-  /* Fluid scale */
-  --text-hero: clamp(2.5rem, 5.4vw, 5.25rem);
-  --text-h2: clamp(1.95rem, 3.6vw, 3.5rem);
-  --text-h3: clamp(1.3rem, 2vw, 1.85rem);
+  /* Expressive Fluid Editorial Scale */
+  --text-hero: clamp(2.85rem, 6.4vw, 6.1rem);
+  --text-h2: clamp(2.1rem, 4.2vw, 4rem);
+  --text-h3: clamp(1.35rem, 2.2vw, 2.1rem);
   --text-body: clamp(0.98rem, 1.05vw, 1.08rem);
   --text-sm: 0.875rem;
-  --text-xs: 0.8rem;
-
-  /* Spacing */
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-5: 24px;
-  --space-6: 32px;
-  --space-7: 48px;
-  --space-8: 64px;
-  --space-9: 96px;
-  --space-10: 128px;
+  --text-xs: 0.78rem;
 
   /* Layout */
-  --max-width: 1360px;
-  --gutter: clamp(20px, 4.5vw, 72px);
+  --max-width: 1400px;
+  --gutter: clamp(20px, 4.8vw, 76px);
   --header-height: 76px;
 
-  /* Radius */
-  --radius-control: 10px;
-  --radius-card: 18px;
-  --radius-editorial: 24px;
+  /* Refined Editorial Radius (restrained, non-bubbly) */
+  --radius-control: 4px;
+  --radius-card: 6px;
+  --radius-editorial: 10px;
 
   /* Shadows */
-  --shadow-subtle: 0 8px 24px rgba(30, 26, 23, 0.06);
-  --shadow-card: 0 14px 36px rgba(30, 26, 23, 0.09);
-  --shadow-floating: 0 22px 54px rgba(30, 26, 23, 0.18);
+  --shadow-bowl: 0 32px 64px rgba(32, 29, 25, 0.28), 0 10px 22px rgba(32, 29, 25, 0.16);
+  --shadow-plate: 0 16px 32px rgba(27, 18, 17, 0.34);
+  --shadow-floating: 0 24px 60px rgba(27, 18, 17, 0.24);
 
   /* Transitions */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);

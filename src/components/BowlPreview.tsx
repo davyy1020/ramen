@@ -2,6 +2,7 @@ import { useDroppable } from '@dnd-kit/core';
 import { X } from 'lucide-react';
 import type { MenuItem } from '../data/menu';
 import { DishVisual } from './DishVisual';
+import { OverheadBowl } from './OverheadBowl';
 
 export const BOWL_DROPPABLE_ID = 'bowl-tray';
 
@@ -23,77 +24,86 @@ export function BowlPreview({
   return (
     <div
       ref={setNodeRef}
-      className={`bowl-stage${isOver ? ' is-over' : ''}`}
+      className={`v3-table-mat${isOver ? ' is-over' : ''}`}
       data-testid="bowl-droppable"
-      aria-label="Area pratinjau mangkuk udon dan tray pendamping"
+      aria-label="Meja makan kayu Jepang dengan mangkuk udon dan piring pendamping"
     >
-      <div className="bowl-stage-header">
-        <span className="bowl-stage-label">
-          {isOver ? 'Lepaskan di sini untuk menambahkan pendamping' : 'Pratinjau Mangkuk & Tray'}
-        </span>
-        <span className="side-tray-count">
-          {selectedSides.length} pendamping
-        </span>
+      {/* Decorative Japanese bamboo chopsticks resting along right edge of the wooden mat */}
+      <div className="v3-chopsticks" aria-hidden="true">
+        <span className="v3-chopstick" />
+        <span className="v3-chopstick" />
+        <span className="v3-chopstick-rest" />
       </div>
 
-      <div className="bowl-main-frame">
-        {baseItem ? (
-          <>
-            <DishVisual
-              name={baseItem.name}
-              imagePath={baseItem.imagePath}
-              spriteCrop={baseItem.spriteCrop}
-              alt={`Pratinjau konseptual ${baseItem.name}`}
-            />
-            <span className="bowl-base-badge" data-testid="preview-base-name">
-              Dasar: {baseItem.name}
+      <div className="v3-table-scene">
+        {/* Giant overhead stoneware bowl directly on the wooden table */}
+        <div className="v3-table-bowl-area">
+          {baseItem && baseItem.overheadPath ? (
+            <div className="v3-table-bowl-anim" key={baseItem.id}>
+              <OverheadBowl
+                src={baseItem.overheadPath}
+                alt={`Pratinjau overhead ${baseItem.name}`}
+                cropScale={1.66}
+              />
+            </div>
+          ) : (
+            <div className="v3-table-empty-bowl">
+              <span>Pilih udon dasar</span>
+            </div>
+          )}
+          {baseItem ? (
+            <span className="v3-table-bowl-tag" data-testid="preview-base-name">
+              {baseItem.name}
             </span>
-          </>
-        ) : (
-          <div className="bowl-empty-placeholder">
-            <strong>Belum ada udon dasar dipilih</strong>
-            <small>Pilih salah satu hidangan udon dasar di panel kiri untuk memulai.</small>
-          </div>
-        )}
-      </div>
-
-      <div className="side-tray" aria-live="polite">
-        <div className="side-tray-head">
-          <h3 className="side-tray-title">Tray Pendamping Tempura</h3>
-          <span className="side-tray-count">
-            {selectedSides.length} / 5 dipilih
-          </span>
+          ) : null}
         </div>
 
-        {selectedSides.length === 0 ? (
-          <p className="side-tray-empty">
-            Tarik pendamping ke area ini atau klik/tap item di sebelah kanan untuk meletakkannya di tray.
-          </p>
-        ) : (
-          <div className="side-tray-grid" data-testid="side-tray-grid">
-            {selectedSides.map((side) => (
-              <div key={side.id} className="tray-chip" data-testid={`tray-chip-${side.id}`}>
-                <button
-                  type="button"
-                  className="tray-chip-remove"
-                  aria-label={`Hapus ${side.name} dari tray`}
-                  onClick={() => onRemoveSide(side.id)}
-                >
-                  <X size={13} aria-hidden="true" />
-                </button>
-                <div className="tray-chip-visual">
-                  <DishVisual
-                    name={side.name}
-                    imagePath={side.imagePath}
-                    spriteCrop={side.spriteCrop}
-                    alt={side.name}
-                  />
-                </div>
-                <span className="tray-chip-name">{side.name}</span>
+        {/* Integrated Japanese Ceramic Serving Plate (Kozara) for Tempura Sides */}
+        <div className={`v3-kozara-plate${isOver ? ' is-over' : ''}`} aria-live="polite">
+          <div className="v3-kozara-inner">
+            <span className="v3-kozara-caption">
+              {isOver
+                ? 'Lepaskan di sini'
+                : selectedSides.length === 0
+                  ? 'Piring Tempura · Tarik ke sini'
+                  : `Piring Tempura (${selectedSides.length})`}
+            </span>
+
+            {selectedSides.length === 0 ? (
+              <div className="v3-kozara-empty">
+                <span>Pilih pendamping favoritmu</span>
               </div>
-            ))}
+            ) : (
+              <div className="v3-kozara-items" data-testid="side-tray-grid">
+                {selectedSides.map((side) => (
+                  <div
+                    key={side.id}
+                    className="v3-plated-tempura"
+                    data-testid={`tray-chip-${side.id}`}
+                  >
+                    <div className="v3-plated-visual">
+                      <DishVisual
+                        name={side.name}
+                        imagePath={side.imagePath}
+                        spriteCrop={side.spriteCrop}
+                        alt={side.name}
+                      />
+                    </div>
+                    <span className="v3-plated-name">{side.name}</span>
+                    <button
+                      type="button"
+                      className="v3-plated-remove"
+                      aria-label={`Hapus ${side.name} dari piring`}
+                      onClick={() => onRemoveSide(side.id)}
+                    >
+                      <X size={12} aria-hidden="true" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
-        )}
+        </div>
       </div>
     </div>
   );

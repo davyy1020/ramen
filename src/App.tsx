@@ -66,8 +66,7 @@ export function App() {
     (baseId: string, sideIds: string[]) => {
       dispatchCart({ type: 'ADD_CUSTOM', baseId, sideIds });
       const baseName = getMenuItemById(baseId)?.name ?? 'Udon';
-      const suffix =
-        sideIds.length > 0 ? ` + ${sideIds.length} pendamping` : '';
+      const suffix = sideIds.length > 0 ? ` + ${sideIds.length} pendamping` : '';
       showToast(`Tersimpan ke bag demo: ${baseName}${suffix}`);
     },
     [showToast],
@@ -94,11 +93,12 @@ export function App() {
         onOpenBag={handleOpenBag}
       />
 
+      {/* V3 Choreography Sequence: Hero -> Interactive Food Builder -> Editorial Menu -> Story -> Promo/App -> Visit -> Artistic Footer */}
       <main id="main-content">
         <HeroShowcase reducedMotion={reducedMotion} />
-        <CraftStory reducedMotion={reducedMotion} />
         <UdonBuilder onSaveCombination={handleSaveCustom} onOpenBag={handleOpenBag} />
         <MenuExplorer reducedMotion={reducedMotion} onAddMenu={handleAddMenu} />
+        <CraftStory reducedMotion={reducedMotion} />
         <PromotionsAndApp />
         <OutletSection />
       </main>

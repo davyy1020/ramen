@@ -4,69 +4,60 @@ import { OFFICIAL_HOTLINE, OFFICIAL_HOTLINE_HREF } from '../data/outlets';
 
 export function Footer() {
   return (
-    <footer className="site-footer">
-      {/* Original minimalist ceramic rim & looping udon line motif */}
+    <footer className="v3-footer">
+      {/* Original minimalist Japanese editorial sun-disc & sweeping udon-stroke artwork */}
       <svg
-        className="footer-motif"
-        viewBox="0 0 320 220"
+        className="v3-footer-art"
+        viewBox="0 0 1200 280"
         fill="none"
+        preserveAspectRatio="xMidYMax slice"
         aria-hidden="true"
       >
+        <circle cx="980" cy="185" r="120" fill="#B51E23" opacity="0.22" />
         <path
-          d="M20 130C20 185 82 212 160 212C238 212 300 185 300 130H20Z"
-          stroke="#FFF9F0"
-          strokeWidth="3"
+          d="M-40 245 C 210 190, 420 265, 680 215 C 880 175, 1040 230, 1240 195"
+          stroke="#F4E9D5"
+          strokeOpacity="0.14"
+          strokeWidth="2.5"
         />
         <path
-          d="M72 20C96 58 68 88 94 126M126 12C150 52 122 86 148 126M180 12C204 52 176 86 202 126M234 20C258 58 230 88 256 126"
+          d="M-40 265 C 230 215, 450 280, 710 235 C 910 200, 1060 250, 1240 220"
           stroke="#B51E23"
-          strokeWidth="4"
-          strokeLinecap="round"
+          strokeOpacity="0.4"
+          strokeWidth="2"
         />
       </svg>
 
-      <div className="container">
-        <div className="footer-grid">
-          <div>
-            <h2 className="footer-heading" style={{ fontSize: '1.45rem' }}>
-              Marugame Udon Indonesia
-            </h2>
-            <p
-              style={{
-                margin: '0 0 16px',
-                maxWidth: '46ch',
-                fontSize: '0.9rem',
-                color: 'rgba(255, 249, 240, 0.8)',
-              }}
-            >
-              Prototipe eksplorasi desain editorial dan studio rakit udon interaktif.
-              Seluruh informasi resmi, harga, ketersediaan menu, promo, dan transaksi
+      <div className="container v3-footer-inner">
+        <div className="v3-footer-grid">
+          <div className="v3-footer-brand">
+            <span className="v3-footer-eyebrow">UNOFFICIAL EDITORIAL REDESIGN CONCEPT</span>
+            <h2 className="v3-footer-wordmark">Marugame Udon</h2>
+            <p className="v3-footer-desc">
+              Eksplorasi desain editorial Jepang dan meja rakit udon interaktif untuk
+              portofolio. Seluruh harga, ketersediaan menu, promo, dan pemesanan resmi
               mengikuti situs serta aplikasi resmi Marugame Udon Indonesia.
             </p>
-            <a
-              href={OFFICIAL_HOTLINE_HREF}
-              className="btn btn-secondary btn-sm"
-              style={{ display: 'inline-flex' }}
-            >
+            <a href={OFFICIAL_HOTLINE_HREF} className="btn btn-secondary btn-sm">
               <Phone size={15} aria-hidden="true" />
               <span>Hotline Resmi: {OFFICIAL_HOTLINE}</span>
             </a>
           </div>
 
           <div>
-            <h3 className="footer-heading">Jelajah Halaman</h3>
+            <h3 className="footer-heading">Jelajah</h3>
             <ul className="footer-links">
               <li>
                 <a href="#home">Beranda</a>
               </li>
               <li>
-                <a href="#craft">Kisah Hidangan</a>
-              </li>
-              <li>
                 <a href="#build">Rakit Udon (Demo)</a>
               </li>
               <li>
-                <a href="#menu">Katalog Menu</a>
+                <a href="#menu">Menu &amp; Katalog</a>
+              </li>
+              <li>
+                <a href="#craft">Kisah Hidangan</a>
               </li>
               <li>
                 <a href="#visit">Outlet Terverifikasi</a>
@@ -75,7 +66,7 @@ export function Footer() {
           </div>
 
           <div>
-            <h3 className="footer-heading">Tautan Resmi Marugame</h3>
+            <h3 className="footer-heading">Kanal Resmi</h3>
             <ul className="footer-links">
               <li>
                 <a href={OFFICIAL_LINKS.home} target="_blank" rel="noopener noreferrer">

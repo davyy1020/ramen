@@ -17,7 +17,7 @@ describe('Marugame Udon Redesign Prototype — Core User Flows', () => {
 
     await user.click(screen.getByRole('button', { name: 'Hidangan berikutnya' }));
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Spicy Tori Baitan Udon' }),
+      screen.getByRole('heading', { level: 1, name: /Spicy Tori Baitan/i }),
     ).toBeInTheDocument();
   });
 

@@ -6,6 +6,7 @@ import {
   VERIFIED_OUTLETS,
   type OutletAreaFilter,
 } from '../data/outlets';
+import { assetUrl } from '../utils/assetUrl';
 
 export function OutletSection() {
   const [selectedArea, setSelectedArea] = useState<OutletAreaFilter>('Semua');
@@ -16,56 +17,28 @@ export function OutletSection() {
   }, [selectedArea]);
 
   return (
-    <section id="visit" className="section craft-section" aria-labelledby="visit-heading">
-      <div className="container">
-        <div className="visit-banner">
-          <div>
-            <span className="eyebrow">Kunjungi Outlet</span>
-            <h2 id="visit-heading" className="section-title">
+    <section id="visit" className="v3-visit-section" aria-labelledby="visit-heading">
+      <div className="v3-visit-split">
+        {/* Left Dark Lacquer Editorial Column */}
+        <div className="v3-visit-panel">
+          <div className="v3-visit-panel-inner">
+            <span className="v3-visit-eyebrow">KUNJUNGI OUTLET</span>
+            <h2 id="visit-heading" className="v3-visit-title">
               Temukan Marugame terdekat.
             </h2>
-            <p className="section-lead">
-              Berikut beberapa contoh lokasi outlet terverifikasi di Jakarta. Untuk daftar
-              lengkap seluruh Indonesia dan jam operasional terkini, periksa halaman locator
-              resmi.
+            <p className="v3-visit-lead">
+              Contoh lokasi outlet terverifikasi di Jakarta. Periksa halaman locator resmi
+              untuk daftar lengkap seluruh Indonesia dan jam operasional terkini.
             </p>
-          </div>
-          <a
-            href={OFFICIAL_LINKS.stores}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn btn-primary"
-          >
-            <span>Lihat semua outlet resmi</span>
-            <ExternalLink size={16} aria-hidden="true" />
-          </a>
-        </div>
 
-        <div className="visit-grid">
-          <div className="visit-visual">
-            <img
-              src="/images/craft/outlet-atmosphere.jpg"
-              alt="Ilustrasi konseptual suasana interior restoran udon Jepang dengan meja kayu hangat dan dapur terbuka"
-              loading="lazy"
-              decoding="async"
-              width={960}
-              height={600}
-            />
-            <div className="visit-visual-caption">
-              <span>Ilustrasi suasana interior konseptual (bukan foto outlet resmi)</span>
-              <span>Data lokasi: 24 Des 2026</span>
-            </div>
-          </div>
-
-          <div>
-            <div className="filter-pills" role="group" aria-label="Filter wilayah outlet">
+            <div className="v3-visit-filters" role="group" aria-label="Filter wilayah outlet">
               {OUTLET_AREAS.map((area) => {
                 const isActive = selectedArea === area;
                 return (
                   <button
                     key={area}
                     type="button"
-                    className={`filter-pill${isActive ? ' is-active' : ''}`}
+                    className={`v3-visit-pill${isActive ? ' is-active' : ''}`}
                     aria-pressed={isActive}
                     onClick={() => setSelectedArea(area)}
                   >
@@ -75,28 +48,30 @@ export function OutletSection() {
               })}
             </div>
 
-            <div className="outlet-list">
+            <div className="v3-outlet-list">
               {filteredOutlets.map((outlet) => (
-                <article key={outlet.id} className="outlet-card">
-                  <span className="outlet-area-tag">{outlet.area}</span>
-                  <h3 className="outlet-name">{outlet.name}</h3>
-                  <p className="outlet-addr">{outlet.address}</p>
+                <article key={outlet.id} className="v3-outlet-row">
+                  <div>
+                    <span className="v3-outlet-area">{outlet.area}</span>
+                    <h3 className="v3-outlet-name">{outlet.name}</h3>
+                    <p className="v3-outlet-addr">{outlet.address}</p>
+                  </div>
                   <a
                     href={outlet.officialUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="btn btn-ghost btn-sm"
-                    style={{ alignSelf: 'flex-start', paddingInline: 0 }}
+                    className="v3-outlet-link"
+                    aria-label={`Cek detail ${outlet.name} di locator resmi`}
                   >
                     <MapPin size={15} aria-hidden="true" />
-                    <span>Cek detail di locator resmi</span>
-                    <ExternalLink size={14} aria-hidden="true" />
+                    <span>Locator</span>
+                    <ExternalLink size={13} aria-hidden="true" />
                   </a>
                 </article>
               ))}
             </div>
 
-            <div style={{ marginTop: 22 }}>
+            <div className="v3-visit-cta">
               <a
                 href={OFFICIAL_LINKS.stores}
                 target="_blank"
@@ -108,6 +83,21 @@ export function OutletSection() {
               </a>
             </div>
           </div>
+        </div>
+
+        {/* Right Full-Bleed Atmospheric Restaurant Visual */}
+        <div className="v3-visit-media">
+          <img
+            src={assetUrl('images/craft/outlet-atmosphere.jpg')}
+            alt="Ilustrasi konseptual suasana interior dapur terbuka restoran udon Jepang"
+            loading="lazy"
+            decoding="async"
+            width={1200}
+            height={800}
+          />
+          <span className="v3-visit-media-note">
+            Ilustrasi suasana interior konseptual · Bukan foto outlet resmi
+          </span>
         </div>
       </div>
     </section>

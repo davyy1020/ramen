@@ -2,10 +2,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ExternalLink, Plus, Search, X } from 'lucide-react';
-
-if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
-  gsap.registerPlugin(ScrollTrigger);
-}
 import {
   FEATURED_DISHES,
   filterMenuItems,
@@ -17,6 +13,11 @@ import {
 } from '../data/menu';
 import { OFFICIAL_PRICE_FALLBACK } from '../utils/formatCurrency';
 import { MenuCard } from './MenuCard';
+import { OverheadBowl } from './OverheadBowl';
+
+if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+  gsap.registerPlugin(ScrollTrigger);
+}
 
 interface MenuExplorerProps {
   reducedMotion: boolean;
@@ -28,34 +29,57 @@ const FILTER_TABS: MenuFilterCategory[] = ['Semua', ...LOCAL_CATEGORIES];
 export function MenuExplorer({ reducedMotion, onAddMenu }: MenuExplorerProps) {
   const [selectedCategory, setSelectedCategory] = useState<MenuFilterCategory>('Semua');
   const [searchQuery, setSearchQuery] = useState('');
-  const featuredRef = useRef<HTMLDivElement | null>(null);
+  const spreadRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    if (reducedMotion || !featuredRef.current) return;
+    if (reducedMotion || !spreadRef.current) return;
 
     const mm = gsap.matchMedia();
     const ctx = gsap.context(() => {
       mm.add('(prefers-reduced-motion: no-preference)', () => {
-        const rows = gsap.utils.toArray<HTMLElement>('.featured-row');
+        const rows = gsap.utils.toArray<HTMLElement>('.v3-featured-spread');
         rows.forEach((row) => {
-          gsap.fromTo(
-            row,
-            { y: 28, opacity: 0.2 },
-            {
-              y: 0,
-              opacity: 1,
-              duration: 0.6,
-              ease: 'power2.out',
-              scrollTrigger: {
-                trigger: row,
-                start: 'top 84%',
-                once: true,
+          const copy = row.querySelector('.v3-spread-copy');
+          const bowl = row.querySelector('.v3-spread-bowl-wrap');
+
+          if (copy) {
+            gsap.fromTo(
+              copy,
+              { y: 28, opacity: 0.15 },
+              {
+                y: 0,
+                opacity: 1,
+                duration: 0.7,
+                ease: 'power2.out',
+                scrollTrigger: {
+                  trigger: row,
+                  start: 'top 82%',
+                  once: true,
+                },
               },
-            },
-          );
+            );
+          }
+
+          if (bowl) {
+            gsap.fromTo(
+              bowl,
+              { rotate: -10, scale: 0.92 },
+              {
+                rotate: 6,
+                scale: 1.02,
+                ease: 'none',
+                scrollTrigger: {
+                  trigger: row,
+                  start: 'top bottom',
+                  end: 'bottom top',
+                  scrub: 0.6,
+                },
+              },
+            );
+          }
         });
       });
-    }, featuredRef);
+    }, spreadRef);
 
     return () => {
       ctx.revert();
@@ -69,48 +93,48 @@ export function MenuExplorer({ reducedMotion, onAddMenu }: MenuExplorerProps) {
   );
 
   return (
-    <section id="menu" className="section" aria-labelledby="menu-heading">
+    <section id="menu" className="v3-menu-section" aria-labelledby="menu-heading">
       <div className="container">
-        <div className="section-header">
-          <span className="eyebrow">Jelajah Rasa</span>
-          <h2 id="menu-heading" className="section-title">
+        <header className="v3-editorial-header">
+          <span className="eyebrow">MENU PILIHAN</span>
+          <h2 id="menu-heading" className="v3-display-h2">
             Temukan rasamu.
           </h2>
-          <p className="section-lead">
-            Dari udon berkuah hangat, nasi Jepang, hingga tempura renyah. Dataset ini
-            merupakan subset menu terverifikasi per 24 Desember 2026; seluruh visual
-            bersifat konseptual.
+          <p className="v3-editorial-lead">
+            Tiga karakter kuah khas Marugame Udon, diikuti katalog lengkap terverifikasi
+            per 24 Desember 2026.
           </p>
-        </div>
+        </header>
+      </div>
 
-        {/* Part 1: 3 Featured Editorial Dishes */}
-        <div ref={featuredRef} className="featured-list" aria-label="Pilihan menu unggulan">
-          {FEATURED_DISHES.map((featured, index) => (
-            <article
-              key={featured.item.id}
-              className={`featured-row${index % 2 === 1 ? ' is-reversed' : ''}`}
-            >
-              <div className="featured-media">
-                <img
-                  src={featured.item.imagePath}
-                  alt={`Ilustrasi konseptual ${featured.item.name}`}
-                  loading="lazy"
-                  decoding="async"
-                  width={960}
-                  height={600}
-                />
+      {/* Part 1: Full-Bleed Editorial Dish Spreads (No boxed cards!) */}
+      <div ref={spreadRef} className="v3-featured-list" aria-label="Pilihan menu unggulan">
+        {FEATURED_DISHES.map((featured, index) => (
+          <article
+            key={featured.item.id}
+            className={`v3-featured-spread${index % 2 === 1 ? ' is-reversed' : ''}`}
+          >
+            <div className="container v3-spread-grid">
+              <div className="v3-spread-visual">
+                <div className="v3-spread-bowl-wrap">
+                  <OverheadBowl
+                    src={featured.overheadPath}
+                    alt={`Foto studio overhead konseptual ${featured.item.name}`}
+                    cropScale={1.66}
+                  />
+                </div>
               </div>
 
-              <div className="featured-content">
-                <span className="featured-number">
-                  {featured.number} · {featured.tag}
+              <div className="v3-spread-copy">
+                <span className="v3-spread-index">
+                  {featured.number} / {featured.tag}
                 </span>
-                <h3 className="featured-name">{featured.item.name}</h3>
-                <p className="featured-desc">{featured.item.description}</p>
-                <p className="featured-pairing">{featured.pairingHint}</p>
-                <span className="menu-card-price">{OFFICIAL_PRICE_FALLBACK}</span>
+                <h3 className="v3-spread-title">{featured.item.name}</h3>
+                <p className="v3-spread-desc">{featured.item.description}</p>
+                <p className="v3-spread-pairing">{featured.pairingHint}</p>
+                <span className="v3-spread-price">{OFFICIAL_PRICE_FALLBACK}</span>
 
-                <div className="featured-actions">
+                <div className="v3-spread-actions">
                   <button
                     type="button"
                     className="btn btn-primary"
@@ -123,27 +147,45 @@ export function MenuExplorer({ reducedMotion, onAddMenu }: MenuExplorerProps) {
                     href={featured.item.officialUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="btn btn-secondary"
+                    className="btn btn-editorial-outline"
                   >
-                    <span>Cek di Situs Resmi</span>
+                    <span>Info Resmi</span>
                     <ExternalLink size={15} aria-hidden="true" />
                   </a>
                 </div>
               </div>
-            </article>
-          ))}
+            </div>
+          </article>
+        ))}
+      </div>
+
+      {/* Part 2: Secondary Searchable Editorial Catalogue */}
+      <div className="container v3-catalogue-wrap">
+        <div className="v3-catalogue-head">
+          <div>
+            <span className="eyebrow">KATALOG LENGKAP TERVERIFIKASI</span>
+            <h3 className="v3-catalogue-title">Udon, Nasi Jepang, &amp; Tempura</h3>
+          </div>
+          <a
+            href={OFFICIAL_LINKS.menus}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn btn-editorial-outline btn-sm"
+          >
+            <span>Lihat semua di situs resmi</span>
+            <ExternalLink size={14} aria-hidden="true" />
+          </a>
         </div>
 
-        {/* Part 2: Filter & Search Catalogue */}
-        <div className="catalogue-toolbar" role="region" aria-label="Filter dan pencarian menu">
-          <div className="filter-pills" role="group" aria-label="Filter kategori menu">
+        <div className="v3-catalogue-toolbar" role="region" aria-label="Filter dan pencarian menu">
+          <div className="v3-filter-tabs" role="group" aria-label="Filter kategori menu">
             {FILTER_TABS.map((category) => {
               const isActive = selectedCategory === category;
               return (
                 <button
                   key={category}
                   type="button"
-                  className={`filter-pill${isActive ? ' is-active' : ''}`}
+                  className={`v3-filter-tab${isActive ? ' is-active' : ''}`}
                   aria-pressed={isActive}
                   onClick={() => setSelectedCategory(category)}
                 >
@@ -154,7 +196,7 @@ export function MenuExplorer({ reducedMotion, onAddMenu }: MenuExplorerProps) {
           </div>
 
           <div className="search-box">
-            <Search size={17} className="search-icon" aria-hidden="true" />
+            <Search size={16} className="search-icon" aria-hidden="true" />
             <label htmlFor="menu-search-input" className="skip-link">
               Cari menu
             </label>
@@ -162,7 +204,7 @@ export function MenuExplorer({ reducedMotion, onAddMenu }: MenuExplorerProps) {
               id="menu-search-input"
               type="search"
               className="search-input"
-              placeholder="Cari menu (misal: Curry, Ebi, Rice)..."
+              placeholder="Cari menu (Curry, Ebi, Rice)..."
               aria-label="Cari menu"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -184,22 +226,14 @@ export function MenuExplorer({ reducedMotion, onAddMenu }: MenuExplorerProps) {
           <span>
             Menampilkan <strong>{filteredItems.length}</strong> dari {MENU_ITEMS.length} menu
             terverifikasi
-            {selectedCategory !== 'Semua' ? ` · Kategori ${selectedCategory}` : ''}
-            {searchQuery.trim() ? ` · Kata kunci "${searchQuery.trim()}"` : ''}
+            {selectedCategory !== 'Semua' ? ` · ${selectedCategory}` : ''}
+            {searchQuery.trim() ? ` · "${searchQuery.trim()}"` : ''}
           </span>
-          <a
-            href={OFFICIAL_LINKS.menus}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn btn-ghost btn-sm"
-          >
-            <span>Lihat semua menu resmi</span>
-            <ExternalLink size={14} aria-hidden="true" />
-          </a>
+          <span>Visual katalog bersifat konseptual</span>
         </div>
 
         {filteredItems.length > 0 ? (
-          <div className="menu-grid" data-testid="menu-grid">
+          <div className="v3-menu-list" data-testid="menu-grid">
             {filteredItems.map((item) => (
               <MenuCard key={item.id} item={item} onAddToBag={onAddMenu} />
             ))}
@@ -208,12 +242,12 @@ export function MenuExplorer({ reducedMotion, onAddMenu }: MenuExplorerProps) {
           <div className="menu-empty" role="status">
             <strong>Menu tidak ditemukan</strong>
             <p className="section-lead">
-              Tidak ada hidangan yang cocok dengan kata kunci "{searchQuery.trim()}" pada kategori{' '}
-              {selectedCategory}.
+              Tidak ada hidangan yang cocok dengan kata kunci &ldquo;{searchQuery.trim()}&rdquo;
+              pada kategori {selectedCategory}.
             </p>
             <button
               type="button"
-              className="btn btn-secondary btn-sm"
+              className="btn btn-editorial-outline btn-sm"
               onClick={() => {
                 setSelectedCategory('Semua');
                 setSearchQuery('');
@@ -225,40 +259,30 @@ export function MenuExplorer({ reducedMotion, onAddMenu }: MenuExplorerProps) {
         )}
 
         {/* Part 3: Remaining Official Categories */}
-        <div className="official-extra-cats">
-          <div className="official-extra-header">
-            <div>
-              <h3 className="builder-panel-title">Kategori Lainnya di Situs Resmi</h3>
-              <p className="builder-panel-hint">
-                Akses kategori tambahan secara langsung melalui halaman menu resmi Marugame Udon
-                Indonesia.
-              </p>
-            </div>
+        <div className="v3-official-cats">
+          <div className="v3-official-cats-head">
+            <h4>Kategori Lainnya di Kanal Resmi</h4>
             <a
               href={OFFICIAL_LINKS.menus}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn btn-dark btn-sm"
+              className="v3-text-link"
             >
-              <span>Buka Katalog Resmi</span>
+              <span>Buka katalog resmi</span>
               <ExternalLink size={14} aria-hidden="true" />
             </a>
           </div>
-
-          <div className="official-extra-grid">
+          <div className="v3-official-cats-strip">
             {OFFICIAL_EXTRA_CATEGORIES.map((cat) => (
               <a
                 key={cat.name}
                 href={cat.officialUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="official-cat-link"
+                className="v3-official-cat-item"
               >
-                <span className="official-cat-name">
-                  <span>{cat.name}</span>
-                  <ExternalLink size={14} aria-hidden="true" />
-                </span>
-                <span className="official-cat-note">{cat.note}</span>
+                <strong>{cat.name}</strong>
+                <span>{cat.note}</span>
               </a>
             ))}
           </div>

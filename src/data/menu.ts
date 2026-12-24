@@ -1,4 +1,5 @@
 import rawMenuData from '../../menu-data.json';
+import { assetUrl } from '../utils/assetUrl';
 
 export type Category =
   | 'Udon'
@@ -27,6 +28,7 @@ export interface MenuItem {
   availability: 'check_official';
   officialUrl: string;
   imagePath?: string;
+  overheadPath?: string;
   spriteCrop?: SpriteCrop;
   imageSource: string;
   imageIsIllustrative: boolean;
@@ -35,12 +37,14 @@ export interface MenuItem {
 export interface HeroSlide {
   id: string;
   item: MenuItem;
-  eyebrow: string;
+  indexLabel: string;
+  categoryTag: string;
   headline: string;
   subcopy: string;
   flavorNote: string;
-  imagePath: string;
+  overheadPath: string;
   imageAlt: string;
+  accentHue: string;
 }
 
 export const OFFICIAL_LINKS = {
@@ -71,60 +75,66 @@ export const OFFICIAL_EXTRA_CATEGORIES: Array<{
   {
     name: 'Kids Menu',
     officialUrl: OFFICIAL_LINKS.menus,
-    note: 'Pilihan porsi ramah anak di katalog resmi',
+    note: 'Porsi ramah anak di katalog resmi',
   },
   {
     name: 'Bento Box',
     officialUrl: OFFICIAL_LINKS.menus,
-    note: 'Paket praktis untuk dinikmati di mana saja',
+    note: 'Paket praktis siap santap',
   },
   {
     name: 'Extra order',
     officialUrl: OFFICIAL_LINKS.menus,
-    note: 'Tambahan kuah, telur, dan pelengkap resmi',
+    note: 'Tambahan kuah, telur, & pelengkap resmi',
   },
   {
     name: 'Dessert',
     officialUrl: OFFICIAL_LINKS.menus,
-    note: 'Penutup manis khas Jepang di kanal resmi',
+    note: 'Penutup manis khas Jepang',
   },
   {
     name: 'Drinks',
     officialUrl: OFFICIAL_LINKS.menus,
-    note: 'Ocha hangat/dingin dan minuman penyegar',
+    note: 'Ocha hangat/dingin & minuman penyegar',
   },
 ];
 
-const ATLAS_PRIMARY = '/images/ingredients/ingredient-atlas-concept.png';
-const ATLAS_EXTRA_SIDES = '/images/ingredients/sides-extra-atlas.jpg';
+const ATLAS_PRIMARY = assetUrl('images/ingredients/ingredient-atlas-concept.png');
+const ATLAS_EXTRA_SIDES = assetUrl('images/ingredients/sides-extra-atlas.jpg');
 
 const ITEM_VISUALS: Record<
   string,
-  { imagePath?: string; spriteCrop?: SpriteCrop; imageSource: string }
+  {
+    imagePath?: string;
+    overheadPath?: string;
+    spriteCrop?: SpriteCrop;
+    imageSource: string;
+  }
 > = {
   niku: {
-    imagePath: '/images/hero/niku-udon-concept.png',
+    imagePath: assetUrl('images/hero/niku-udon-concept.png'),
+    overheadPath: assetUrl('images/hero/niku-udon-overhead.jpg'),
     imageSource: 'Visual konseptual AI (bukan foto resmi menu)',
   },
   'beef-curry': {
-    imagePath: '/images/hero/beef-curry-udon.jpg',
+    imagePath: assetUrl('images/hero/beef-curry-udon.jpg'),
+    overheadPath: assetUrl('images/hero/beef-curry-overhead.jpg'),
     imageSource: 'Visual konseptual AI (bukan foto resmi menu)',
   },
   'spicy-tori-baitan': {
-    imagePath: '/images/hero/spicy-tori-baitan-udon.jpg',
+    imagePath: assetUrl('images/hero/spicy-tori-baitan-udon.jpg'),
+    overheadPath: assetUrl('images/hero/spicy-tori-overhead.jpg'),
     imageSource: 'Visual konseptual AI (bukan foto resmi menu)',
   },
   kake: {
-    spriteCrop: {
-      src: ATLAS_PRIMARY,
-      backgroundSize: '300% 200%',
-      backgroundPosition: '0% 0%',
-    },
-    imageSource: 'Atlas konseptual AI (bukan foto resmi menu)',
+    imagePath: assetUrl('images/hero/kake-udon-overhead.jpg'),
+    overheadPath: assetUrl('images/hero/kake-udon-overhead.jpg'),
+    imageSource: 'Visual konseptual AI (bukan foto resmi menu)',
   },
   'tori-baitan': {
-    imagePath: '/images/hero/spicy-tori-baitan-udon.jpg',
-    imageSource: 'Visual konseptual AI ilustrasi kuah ayam (bukan foto resmi menu)',
+    imagePath: assetUrl('images/hero/tori-baitan-overhead.jpg'),
+    overheadPath: assetUrl('images/hero/tori-baitan-overhead.jpg'),
+    imageSource: 'Visual konseptual AI (bukan foto resmi menu)',
   },
   'ebi-tempura': {
     spriteCrop: {
@@ -168,36 +178,56 @@ const ITEM_VISUALS: Record<
   },
 };
 
-function getFallbackVisualForCategory(category: Category): {
+function getFallbackVisualForCategory(
+  id: string,
+  category: Category,
+): {
   imagePath?: string;
+  overheadPath?: string;
   spriteCrop?: SpriteCrop;
   imageSource: string;
 } {
   if (category === 'Rice') {
     return {
-      imagePath: '/images/menu/rice-donburi-concept.jpg',
+      imagePath: assetUrl('images/menu/rice-donburi-concept.jpg'),
       imageSource: 'Visual ilustrasi kategori Rice (bukan foto resmi menu)',
     };
   }
   if (category === 'Tempura') {
+    const isEven = id.length % 2 === 0;
     return {
       spriteCrop: {
-        src: ATLAS_PRIMARY,
-        backgroundSize: '300% 200%',
-        backgroundPosition: '100% 0%',
+        src: isEven ? ATLAS_EXTRA_SIDES : ATLAS_PRIMARY,
+        backgroundSize: isEven ? '300% 100%' : '300% 200%',
+        backgroundPosition: isEven ? '50% 50%' : '100% 0%',
       },
       imageSource: 'Visual ilustrasi kategori Tempura (bukan foto resmi menu)',
     };
   }
+  if (id.includes('curry')) {
+    return {
+      imagePath: assetUrl('images/hero/beef-curry-overhead.jpg'),
+      overheadPath: assetUrl('images/hero/beef-curry-overhead.jpg'),
+      imageSource: 'Visual ilustrasi kategori Udon Kari (bukan foto resmi menu)',
+    };
+  }
+  if (id.includes('kamaage') || id.includes('zaru')) {
+    return {
+      imagePath: assetUrl('images/hero/kake-udon-overhead.jpg'),
+      overheadPath: assetUrl('images/hero/kake-udon-overhead.jpg'),
+      imageSource: 'Visual ilustrasi kategori Udon Dashi (bukan foto resmi menu)',
+    };
+  }
   return {
-    imagePath: '/images/hero/niku-udon-concept.png',
+    imagePath: assetUrl('images/hero/niku-udon-overhead.jpg'),
+    overheadPath: assetUrl('images/hero/niku-udon-overhead.jpg'),
     imageSource: 'Visual ilustrasi kategori Udon (bukan foto resmi menu)',
   };
 }
 
 export const MENU_ITEMS: MenuItem[] = rawMenuData.items.map((raw) => {
   const category = raw.category as Category;
-  const visual = ITEM_VISUALS[raw.id] ?? getFallbackVisualForCategory(category);
+  const visual = ITEM_VISUALS[raw.id] ?? getFallbackVisualForCategory(raw.id, category);
   return {
     id: raw.id,
     name: raw.name,
@@ -207,6 +237,7 @@ export const MENU_ITEMS: MenuItem[] = rawMenuData.items.map((raw) => {
     availability: 'check_official',
     officialUrl: raw.officialUrl,
     imagePath: visual.imagePath,
+    overheadPath: visual.overheadPath,
     spriteCrop: visual.spriteCrop,
     imageSource: visual.imageSource,
     imageIsIllustrative: true,
@@ -236,38 +267,44 @@ export const HERO_SLIDES: HeroSlide[] = [
   {
     id: 'niku',
     item: MENU_BY_ID.get('niku')!,
-    eyebrow: '01 · Dashi & Sukiyaki',
+    indexLabel: '01',
+    categoryTag: 'SANUKI DASHI · SUKIYAKI',
     headline: 'Niku Udon',
     subcopy:
-      'Udon tebal kenyal berpadu kuah kake dashi hangat dan irisan daging sapi sukiyaki manis gurih.',
-    flavorNote: 'Hangat, gurih seimbang, aroma dashi bersih',
-    imagePath: '/images/hero/niku-udon-concept.png',
+      'Helai udon tebal buatan tangan dalam kuah kake dashi bening yang hangat, berpadu irisan daging sapi sukiyaki manis gurih.',
+    flavorNote: 'Hangat · Dashi bersih · Sukiyaki manis gurih',
+    overheadPath: assetUrl('images/hero/niku-udon-overhead.jpg'),
     imageAlt:
-      'Ilustrasi konseptual Niku Udon dengan udon tebal, irisan daging sapi sukiyaki, daun bawang, dan kuah dashi dalam mangkuk keramik gelap',
+      'Foto studio overhead konseptual Niku Udon dalam mangkuk keramik gelap dengan daging sapi sukiyaki dan daun bawang',
+    accentHue: '#B51E23',
   },
   {
     id: 'beef-curry',
     item: MENU_BY_ID.get('beef-curry')!,
-    eyebrow: '02 · Kari Jepang',
+    indexLabel: '02',
+    categoryTag: 'KARI JEPANG · REMPAH HANGAT',
     headline: 'Beef Curry Udon',
     subcopy:
-      'Kuah kari Jepang yang pekat dan aromatik menyelimuti tiap helai udon bersama daging sapi sukiyaki.',
-    flavorNote: 'Kental, rempah hangat, memuaskan',
-    imagePath: '/images/hero/beef-curry-udon.jpg',
+      'Kuah kari Jepang pekat beraroma rempah lembut menyelimuti setiap helai udon tebal bersama irisan daging sapi sukiyaki.',
+    flavorNote: 'Pekat · Aromatik · Mengenyangkan',
+    overheadPath: assetUrl('images/hero/beef-curry-overhead.jpg'),
     imageAlt:
-      'Ilustrasi konseptual Beef Curry Udon dengan kuah kari Jepang pekat dan irisan daging sapi dalam mangkuk keramik gelap',
+      'Foto studio overhead konseptual Beef Curry Udon dengan kuah kari Jepang keemasan dan irisan daging sapi',
+    accentHue: '#A34A19',
   },
   {
     id: 'spicy-tori-baitan',
     item: MENU_BY_ID.get('spicy-tori-baitan')!,
-    eyebrow: '03 · Kuah Ayam Pedas',
-    headline: 'Spicy Tori Baitan Udon',
+    indexLabel: '03',
+    categoryTag: 'KALDU AYAM · PEDAS BERKARAKTER',
+    headline: 'Spicy Tori Baitan',
     subcopy:
-      'Kuah kaldu ayam gurih berlapis sensasi pedas hangat dengan potongan ayam berbumbu dan jamur.',
-    flavorNote: 'Creamy, pedas berkarakter, gurih kaldu ayam',
-    imagePath: '/images/hero/spicy-tori-baitan-udon.jpg',
+      'Kaldu ayam creamy yang kaya rasa berlapis sentuhan minyak cabai pedas hangat, potongan ayam berbumbu, dan jamur shiitake.',
+    flavorNote: 'Creamy · Pedas hangat · Kaldu ayam gurih',
+    overheadPath: assetUrl('images/hero/spicy-tori-overhead.jpg'),
     imageAlt:
-      'Ilustrasi konseptual Spicy Tori Baitan Udon dengan kuah ayam creamy, potongan ayam pedas, jamur, dan daun bawang',
+      'Foto studio overhead konseptual Spicy Tori Baitan Udon dengan kuah ayam creamy, minyak cabai, ayam pedas, dan jamur',
+    accentHue: '#9B1B20',
   },
 ];
 
@@ -275,27 +312,31 @@ export interface FeaturedDish {
   number: string;
   tag: string;
   item: MenuItem;
+  overheadPath: string;
   pairingHint: string;
 }
 
 export const FEATURED_DISHES: FeaturedDish[] = [
   {
     number: '01',
-    tag: 'Pilihan Menu · Kuah Dashi',
+    tag: 'KUAH DASHI · KLASIK',
     item: MENU_BY_ID.get('niku')!,
-    pairingHint: 'Sering dipadukan dengan Ebi Tempura atau Kakiage Tempura.',
+    overheadPath: assetUrl('images/hero/niku-udon-overhead.jpg'),
+    pairingHint: 'Padukan dengan Ebi Tempura atau Kakiage Tempura renyah.',
   },
   {
     number: '02',
-    tag: 'Pilihan Menu · Kuah Kari',
+    tag: 'KUAH KARI · PEKAT',
     item: MENU_BY_ID.get('beef-curry')!,
-    pairingHint: 'Cocok ditemani Chicken Katsu renyah di piring pendamping.',
+    overheadPath: assetUrl('images/hero/beef-curry-overhead.jpg'),
+    pairingHint: 'Nikmat ditemani Chicken Katsu di piring pendamping.',
   },
   {
     number: '03',
-    tag: 'Pilihan Menu · Kuah Ayam',
+    tag: 'KUAH AYAM · PEDAS',
     item: MENU_BY_ID.get('spicy-tori-baitan')!,
-    pairingHint: 'Tambahkan Nori Tempura atau Chikuwa untuk tekstur kontras.',
+    overheadPath: assetUrl('images/hero/spicy-tori-overhead.jpg'),
+    pairingHint: 'Lengkapi tekstur dengan Nori Tempura atau Chikuwa.',
   },
 ];
 
