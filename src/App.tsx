@@ -7,11 +7,13 @@ import { HeroShowcase } from './components/HeroShowcase';
 import { MenuExplorer } from './components/MenuExplorer';
 import { OutletSection } from './components/OutletSection';
 import { PromotionsAndApp } from './components/PromotionsAndApp';
+import { ScrollBowlTransition } from './components/ScrollBowlTransition';
 import { Toast } from './components/Toast';
 import { UdonBuilder } from './components/UdonBuilder';
 import { getMenuItemById } from './data/menu';
 import { useReducedMotion } from './hooks/useReducedMotion';
 import { useSectionNavigation } from './hooks/useSectionNavigation';
+import { builderReducer, initialBuilderState } from './state/builder';
 import { cartReducer, getCartCount } from './state/cart';
 import { loadCartFromStorage, saveCartToStorage } from './state/storage';
 
@@ -19,8 +21,17 @@ export function App() {
   const [cart, dispatchCart] = useReducer(cartReducer, undefined, () =>
     loadCartFromStorage(),
   );
+  const [builderState, dispatchBuilder] = useReducer(
+    builderReducer,
+    initialBuilderState,
+  );
+  const [activeHeroIndex, setActiveHeroIndex] = useState(0);
+  const [handoffActive, setHandoffActive] = useState(false);
   const [bagOpen, setBagOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  const heroBowlRef = useRef<HTMLDivElement | null>(null);
+  const builderBowlRef = useRef<HTMLDivElement | null>(null);
   const lastTriggerRef = useRef<HTMLButtonElement | null>(null);
   const toastTimerRef = useRef<number | null>(null);
 
@@ -66,7 +77,7 @@ export function App() {
     (baseId: string, sideIds: string[]) => {
       dispatchCart({ type: 'ADD_CUSTOM', baseId, sideIds });
       const baseName = getMenuItemById(baseId)?.name ?? 'Udon';
-      const suffix = sideIds.length > 0 ? ` + ${sideIds.length} pendamping` : '';
+      const suffix = sideIds.length > 0 ? ` + ${sideIds.length} bahan` : '';
       showToast(`Tersimpan ke bag demo: ${baseName}${suffix}`);
     },
     [showToast],
@@ -93,14 +104,25 @@ export function App() {
         onOpenBag={handleOpenBag}
       />
 
-      {/* V3 Choreography Sequence: Hero -> Interactive Food Builder -> Editorial Menu -> Story -> Promo/App -> Visit -> Artistic Footer */}
       <main id="main-content">
-        <HeroShowcase reducedMotion={reducedMotion} />
+        <HeroShowcase
+          activeIndex={activeHeroIndex}
+          onSelectIndex={setActiveHeroIndex}
+          heroBowlRef={heroBowlRef}
+          bowlHiddenByScroll={handoffActive}
+          reducedMotion={reducedMotion}
+        />
+
         <UdonBuilder
+          builderState={builderState}
+          dispatchBuilder={dispatchBuilder}
+          builderBowlRef={builderBowlRef}
+          bowlHiddenByScroll={handoffActive}
           reducedMotion={reducedMotion}
           onSaveCombination={handleSaveCustom}
           onOpenBag={handleOpenBag}
         />
+
         <MenuExplorer reducedMotion={reducedMotion} onAddMenu={handleAddMenu} />
         <CraftStory reducedMotion={reducedMotion} />
         <PromotionsAndApp />
@@ -108,6 +130,17 @@ export function App() {
       </main>
 
       <Footer />
+
+      {/* V6 Scroll-Driven Shared Bowl Handoff between Hero (#home) and Builder (#build) */}
+      <ScrollBowlTransition
+        heroBowlRef={heroBowlRef}
+        builderBowlRef={builderBowlRef}
+        activeHeroIndex={activeHeroIndex}
+        builderBaseId={builderState.baseId}
+        builderSideIds={builderState.sideIds}
+        reducedMotion={reducedMotion}
+        onHandoffActiveChange={setHandoffActive}
+      />
 
       <BagDrawer
         open={bagOpen}

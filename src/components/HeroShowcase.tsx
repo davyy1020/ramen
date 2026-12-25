@@ -1,183 +1,173 @@
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
-import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { HERO_SLIDES } from '../data/menu';
 import { assetUrl } from '../utils/assetUrl';
 import { OverheadBowl } from './OverheadBowl';
+import { UtensilChopsticks } from './UtensilChopsticks';
 
 interface HeroShowcaseProps {
+  activeIndex: number;
+  onSelectIndex: (index: number) => void;
+  heroBowlRef: React.RefObject<HTMLDivElement | null>;
+  bowlHiddenByScroll: boolean;
   reducedMotion: boolean;
 }
 
 const DISH_ATMOSPHERES: Record<string, string> = {
-  niku: 'radial-gradient(circle at 72% 46%, rgba(196, 154, 108, 0.24) 0%, rgba(244, 233, 210, 0) 62%)',
+  niku: 'radial-gradient(circle at 72% 46%, rgba(196, 154, 108, 0.25) 0%, rgba(244, 233, 210, 0) 62%)',
   'beef-curry':
     'radial-gradient(circle at 72% 46%, rgba(184, 126, 46, 0.28) 0%, rgba(244, 233, 210, 0) 64%)',
   'spicy-tori-baitan':
-    'radial-gradient(circle at 72% 46%, rgba(184, 34, 39, 0.2) 0%, rgba(244, 233, 210, 0) 64%)',
+    'radial-gradient(circle at 72% 46%, rgba(184, 34, 39, 0.22) 0%, rgba(244, 233, 210, 0) 64%)',
 };
 
-export function HeroShowcase({ reducedMotion }: HeroShowcaseProps) {
-  const [activeIndex, setActiveIndex] = useState(0);
-  const prevIndexRef = useRef(0);
+export function HeroShowcase({
+  activeIndex,
+  onSelectIndex,
+  heroBowlRef,
+  bowlHiddenByScroll,
+  reducedMotion,
+}: HeroShowcaseProps) {
+  const [prevIndex, setPrevIndex] = useState<number | null>(null);
+  const [autoPlay, setAutoPlay] = useState(false);
   const current = HERO_SLIDES[activeIndex];
+  const outgoing = prevIndex !== null && prevIndex !== activeIndex ? HERO_SLIDES[prevIndex] : null;
 
   const heroRef = useRef<HTMLElement | null>(null);
   const titleRef = useRef<HTMLHeadingElement | null>(null);
   const metaRef = useRef<HTMLDivElement | null>(null);
   const subRef = useRef<HTMLParagraphElement | null>(null);
-  const bowlRefs = useRef<Array<HTMLDivElement | null>>([]);
-  const isFirstMount = useRef(true);
+  const incomingMaskRef = useRef<HTMLDivElement | null>(null);
+  const utensilSweepRef = useRef<HTMLDivElement | null>(null);
+  const wipeTimelineRef = useRef<gsap.core.Timeline | null>(null);
+  const lastIndexRef = useRef(activeIndex);
 
-  useEffect(() => {
-    const prevIdx = prevIndexRef.current;
-    prevIndexRef.current = activeIndex;
-
-    const bowls = bowlRefs.current;
-    const incomingBowl = bowls[activeIndex];
-    const outgoingBowl = prevIdx !== activeIndex ? bowls[prevIdx] : null;
-
-    if (reducedMotion) {
-      isFirstMount.current = false;
-      bowls.forEach((el, idx) => {
-        if (!el) return;
-        gsap.set(el, {
-          opacity: idx === activeIndex ? 1 : 0,
-          scale: 1,
-          x: 0,
-          rotate: 0,
-          zIndex: idx === activeIndex ? 2 : 1,
-          pointerEvents: idx === activeIndex ? 'auto' : 'none',
-        });
-      });
-      return;
-    }
-
-    const direction =
-      activeIndex === 0 && prevIdx === HERO_SLIDES.length - 1
-        ? 1
-        : activeIndex === HERO_SLIDES.length - 1 && prevIdx === 0
-          ? -1
-          : activeIndex >= prevIdx
-            ? 1
-            : -1;
-
-    bowls.forEach((el) => {
-      if (el) gsap.killTweensOf(el);
-    });
-    if (titleRef.current) gsap.killTweensOf(titleRef.current);
-    if (metaRef.current) gsap.killTweensOf(metaRef.current);
-    if (subRef.current) gsap.killTweensOf(subRef.current);
-
-    const ctx = gsap.context(() => {
-      if (isFirstMount.current) {
-        isFirstMount.current = false;
-        bowls.forEach((el, idx) => {
-          if (!el) return;
-          gsap.set(el, {
-            opacity: idx === activeIndex ? 1 : 0,
-            scale: idx === activeIndex ? 1 : 0.9,
-            x: 0,
-            rotate: 0,
-            zIndex: idx === activeIndex ? 2 : 1,
-            pointerEvents: idx === activeIndex ? 'auto' : 'none',
-          });
-        });
-
-        const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-        if (titleRef.current) {
-          tl.fromTo(titleRef.current, { yPercent: 105, opacity: 0.2 }, { yPercent: 0, opacity: 1, duration: 0.65 }, 0.05);
-        }
-        if (incomingBowl) {
-          tl.fromTo(
-            incomingBowl,
-            { scale: 0.92, rotate: -8, opacity: 0.2 },
-            { scale: 1, rotate: 0, opacity: 1, duration: 0.8 },
-            0.08,
-          );
-        }
-        if (subRef.current) {
-          tl.fromTo(subRef.current, { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5 }, 0.18);
-        }
-        return;
-      }
-
-      bowls.forEach((el, idx) => {
-        if (!el || idx === activeIndex || idx === prevIdx) return;
-        gsap.set(el, { opacity: 0, scale: 0.9, x: 0, zIndex: 0, pointerEvents: 'none' });
-      });
-
-      const tl = gsap.timeline();
-
-      if (outgoingBowl) {
-        gsap.set(outgoingBowl, { zIndex: 1, pointerEvents: 'none' });
-        tl.to(
-          outgoingBowl,
-          {
-            opacity: 0,
-            x: direction * -42,
-            scale: 0.88,
-            rotate: direction * 11,
-            duration: 0.45,
-            ease: 'power2.inOut',
-          },
-          0,
-        );
-      }
-
-      if (incomingBowl) {
-        gsap.set(incomingBowl, { zIndex: 2, pointerEvents: 'auto' });
-        tl.fromTo(
-          incomingBowl,
-          { opacity: 0, x: direction * 48, scale: 1.05, rotate: direction * -11 },
-          {
-            opacity: 1,
-            x: 0,
-            scale: 1,
-            rotate: 0,
-            duration: 0.64,
-            ease: 'power3.out',
-          },
-          0.06,
-        );
-      }
-
-      if (metaRef.current) {
-        tl.fromTo(
-          metaRef.current,
-          { y: 10, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.36, ease: 'power2.out' },
-          0.05,
-        );
-      }
-      if (titleRef.current) {
-        tl.fromTo(
-          titleRef.current,
-          { yPercent: 105, opacity: 0.15 },
-          { yPercent: 0, opacity: 1, duration: 0.52, ease: 'power3.out' },
-          0.08,
-        );
-      }
-      if (subRef.current) {
-        tl.fromTo(
-          subRef.current,
-          { y: 12, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.44, ease: 'power2.out' },
-          0.14,
-        );
-      }
-    }, heroRef);
-
-    return () => ctx.revert();
-  }, [activeIndex, reducedMotion]);
+  const selectDish = (nextIdx: number) => {
+    if (nextIdx === activeIndex) return;
+    setPrevIndex(activeIndex);
+    onSelectIndex(nextIdx);
+  };
 
   const handlePrev = () => {
-    setActiveIndex((prev) => (prev === 0 ? HERO_SLIDES.length - 1 : prev - 1));
+    const nextIdx = activeIndex === 0 ? HERO_SLIDES.length - 1 : activeIndex - 1;
+    selectDish(nextIdx);
   };
 
   const handleNext = () => {
-    setActiveIndex((prev) => (prev === HERO_SLIDES.length - 1 ? 0 : prev + 1));
+    const nextIdx = activeIndex === HERO_SLIDES.length - 1 ? 0 : activeIndex + 1;
+    selectDish(nextIdx);
   };
+
+  // Optional accessible auto-cycle when user enables Play (pauses under reduced motion)
+  useEffect(() => {
+    if (!autoPlay || reducedMotion) return;
+    const timer = window.setInterval(() => {
+      setPrevIndex(lastIndexRef.current);
+      onSelectIndex((lastIndexRef.current + 1) % HERO_SLIDES.length);
+    }, 6200);
+    return () => window.clearInterval(timer);
+  }, [autoPlay, reducedMotion, onSelectIndex]);
+
+  // Synchronized Utensil-Driven Clip-Path Reveal (780ms)
+  useEffect(() => {
+    const previousIdx = lastIndexRef.current;
+    lastIndexRef.current = activeIndex;
+
+    if (wipeTimelineRef.current) {
+      wipeTimelineRef.current.kill();
+      wipeTimelineRef.current = null;
+    }
+
+    const maskEl = incomingMaskRef.current;
+    const utensilEl = utensilSweepRef.current;
+
+    if (previousIdx === activeIndex || reducedMotion || !maskEl || !utensilEl) {
+      if (maskEl) gsap.set(maskEl, { clipPath: 'inset(0% 0% 0% 0%)' });
+      if (utensilEl) gsap.set(utensilEl, { left: '96%', rotation: 16, y: 0, scale: 1 });
+      return;
+    }
+
+    const proxy = { progress: 0 };
+    const tl = gsap.timeline({
+      onComplete: () => {
+        setPrevIndex(null);
+      },
+    });
+
+    // Stage 1: Lift utensil to left rim (110ms)
+    tl.fromTo(
+      utensilEl,
+      { left: '96%', rotation: 16, y: 0, scale: 1 },
+      { left: '-4%', rotation: -6, y: -14, scale: 1.05, duration: 0.14, ease: 'power2.out' },
+      0,
+    );
+
+    // Set initial mask completely concealed on the left before sweep
+    gsap.set(maskEl, { clipPath: 'inset(0% 100% 0% 0%)' });
+
+    // Stage 2: Sweep utensil left-to-right across the stationary bowl, revealing incoming dish pixel-synced
+    tl.to(
+      proxy,
+      {
+        progress: 1,
+        duration: 0.62,
+        ease: 'power2.inOut',
+        onUpdate: () => {
+          const pct = proxy.progress * 100;
+          const rightClip = Math.max(0, 100 - pct);
+          maskEl.style.clipPath = `inset(0% ${rightClip}% 0% 0%)`;
+          utensilEl.style.left = `${-4 + pct * 1.02}%`;
+        },
+      },
+      0.12,
+    );
+
+    // Stage 3: Settle utensil back into resting diagonal beside right rim
+    tl.to(
+      utensilEl,
+      {
+        left: '96%',
+        rotation: 16,
+        y: 0,
+        scale: 1,
+        duration: 0.18,
+        ease: 'power2.out',
+      },
+      0.72,
+    );
+
+    // Synchronized editorial text mask reveal
+    if (metaRef.current) {
+      tl.fromTo(
+        metaRef.current,
+        { y: 10, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.36, ease: 'power2.out' },
+        0.1,
+      );
+    }
+    if (titleRef.current) {
+      tl.fromTo(
+        titleRef.current,
+        { yPercent: 105, opacity: 0.2 },
+        { yPercent: 0, opacity: 1, duration: 0.52, ease: 'power3.out' },
+        0.14,
+      );
+    }
+    if (subRef.current) {
+      tl.fromTo(
+        subRef.current,
+        { y: 12, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.44, ease: 'power2.out' },
+        0.2,
+      );
+    }
+
+    wipeTimelineRef.current = tl;
+    return () => {
+      tl.kill();
+    };
+  }, [activeIndex, reducedMotion]);
 
   return (
     <section
@@ -185,9 +175,12 @@ export function HeroShowcase({ reducedMotion }: HeroShowcaseProps) {
       ref={heroRef}
       className="v5-hero"
       aria-label="Sorotan hidangan utama"
+      onMouseEnter={() => {
+        if (autoPlay) setAutoPlay(false);
+      }}
     >
-      {/* Layer 1: Original illustrated Japanese washi backdrop */}
-      <div className="v3-hero-backdrop" aria-hidden="true">
+      {/* Layer 1: Original illustrated Japanese washi backdrop with gentle live drift */}
+      <div className={`v3-hero-backdrop${reducedMotion ? '' : ' v6-ambient-drift'}`} aria-hidden="true">
         <img
           src={assetUrl('images/texture/washi-editorial-bg.jpg')}
           alt=""
@@ -197,7 +190,7 @@ export function HeroShowcase({ reducedMotion }: HeroShowcaseProps) {
         />
       </div>
 
-      {/* Layer 2: Dish-specific atmospheric light wash */}
+      {/* Layer 2: Dish-specific atmospheric wash */}
       <div
         className="v5-hero-atmosphere"
         aria-hidden="true"
@@ -207,7 +200,7 @@ export function HeroShowcase({ reducedMotion }: HeroShowcaseProps) {
       />
 
       <div className="container v5-hero-grid">
-        {/* Left editorial typography column — fixed slots prevent even 1px scroll shift */}
+        {/* Left editorial typography column — fixed slots guarantee <= 2px scroll displacement */}
         <div className="v5-hero-copy">
           <div ref={metaRef} className="v5-hero-tag-row">
             <span className="v3-hero-tag">{current.categoryTag}</span>
@@ -247,7 +240,7 @@ export function HeroShowcase({ reducedMotion }: HeroShowcaseProps) {
                     role="tab"
                     aria-selected={isSelected}
                     className={`v3-switcher-tab${isSelected ? ' is-active' : ''}`}
-                    onClick={() => setActiveIndex(idx)}
+                    onClick={() => selectDish(idx)}
                   >
                     <span className="v3-switcher-num">{slide.indexLabel}</span>
                     <span className="v3-switcher-name">{slide.headline}</span>
@@ -257,6 +250,17 @@ export function HeroShowcase({ reducedMotion }: HeroShowcaseProps) {
             </div>
 
             <div className="v3-switcher-arrows">
+              {!reducedMotion ? (
+                <button
+                  type="button"
+                  className="icon-btn icon-btn-minimal"
+                  onClick={() => setAutoPlay((p) => !p)}
+                  aria-label={autoPlay ? 'Jeda rotasi hidangan otomatis' : 'Putar rotasi hidangan otomatis'}
+                  aria-pressed={autoPlay}
+                >
+                  {autoPlay ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
+                </button>
+              ) : null}
               <button
                 type="button"
                 className="icon-btn icon-btn-minimal"
@@ -277,32 +281,44 @@ export function HeroShowcase({ reducedMotion }: HeroShowcaseProps) {
           </div>
         </div>
 
-        {/* Right dominant floating overhead stoneware bowl (55–60% visual weight, zero clutter) */}
+        {/* Right stationary bowl anchor with utensil-driven clip-path mask transition */}
         <div className="v3-hero-stage">
           <div className="v3-hero-ring" aria-hidden="true" />
 
-          <div className="v4-hero-bowl-stack">
-            {HERO_SLIDES.map((slide, idx) => (
-              <div
-                key={slide.id}
-                ref={(node) => {
-                  bowlRefs.current[idx] = node;
-                }}
-                className="v4-hero-bowl-layer"
-                style={{
-                  opacity: idx === 0 ? 1 : 0,
-                  zIndex: idx === 0 ? 2 : 1,
-                }}
-                aria-hidden={idx !== activeIndex}
-              >
-                <OverheadBowl
-                  src={slide.overheadPath}
-                  alt={slide.imageAlt}
-                  priority
-                  cropScale={1.66}
-                />
+          <div
+            ref={heroBowlRef}
+            className="v6-hero-bowl-anchor"
+            style={{ visibility: bowlHiddenByScroll ? 'hidden' : 'visible' }}
+            data-testid="hero-bowl-anchor"
+          >
+            {/* Preload all 3 dish images offscreen so zero blank frames occur */}
+            <div className="v6-preload-hidden" aria-hidden="true">
+              {HERO_SLIDES.map((s) => (
+                <img key={s.id} src={s.overheadPath} alt="" loading="eager" />
+              ))}
+            </div>
+
+            {/* Outgoing dish layer (stays underneath while incoming wipes over it) */}
+            {outgoing ? (
+              <div className="v6-bowl-layer v6-bowl-layer--outgoing" aria-hidden="true">
+                <OverheadBowl src={outgoing.overheadPath} alt="" priority cropScale={1.66} />
               </div>
-            ))}
+            ) : null}
+
+            {/* Incoming / Active dish layer (revealed via synchronized clip-path wipe) */}
+            <div ref={incomingMaskRef} className="v6-bowl-layer v6-bowl-layer--incoming">
+              <OverheadBowl
+                src={current.overheadPath}
+                alt={current.imageAlt}
+                priority
+                cropScale={1.66}
+              />
+            </div>
+
+            {/* Independent Utensil Layer sweeping in lockstep with the clip-path boundary */}
+            <div ref={utensilSweepRef} className="v6-hero-utensil-wrap" aria-hidden="true">
+              <UtensilChopsticks />
+            </div>
           </div>
 
           <p className="v3-hero-caption">

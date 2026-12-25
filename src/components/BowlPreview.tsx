@@ -2,6 +2,7 @@ import { useDroppable } from '@dnd-kit/core';
 import { getMenuItemById } from '../data/menu';
 import { assetUrl } from '../utils/assetUrl';
 import { AssembledMeal } from './AssembledMeal';
+import { UtensilChopsticks } from './UtensilChopsticks';
 
 export const BOWL_DROPPABLE_ID = 'udon-bowl';
 
@@ -9,6 +10,7 @@ interface BowlPreviewProps {
   baseId: string | null;
   sideIds: readonly string[];
   inFlightSideIds: ReadonlySet<string>;
+  bowlHiddenByScroll: boolean;
   reducedMotion: boolean;
   bowlContainerRef: React.RefObject<HTMLDivElement | null>;
   onRemoveSide: (sideId: string) => void;
@@ -18,6 +20,7 @@ export function BowlPreview({
   baseId,
   sideIds,
   inFlightSideIds,
+  bowlHiddenByScroll,
   reducedMotion,
   bowlContainerRef,
   onRemoveSide,
@@ -40,17 +43,20 @@ export function BowlPreview({
         backgroundImage: `url(${assetUrl('images/texture/hinoki-tabletop.jpg')})`,
       }}
     >
-      {/* Realistic wooden chopsticks resting beside the bowl */}
-      <div className="v4-chopsticks" aria-hidden="true">
-        <span className="v4-chopstick" />
-        <span className="v4-chopstick" />
-        <span className="v4-chopstick-rest" />
+      {/* Original cedar & vermilion chopsticks resting beside the bowl (hidden during scroll handoff) */}
+      <div
+        className="v6-table-utensil"
+        style={{ visibility: bowlHiddenByScroll ? 'hidden' : 'visible' }}
+        aria-hidden="true"
+      >
+        <UtensilChopsticks />
       </div>
 
       {/* The udon bowl ITSELF is the droppable interactive food-composition target */}
       <div
         ref={setCombinedRef}
         className={`v4-bowl-dropzone${isOver ? ' is-over' : ''}`}
+        style={{ visibility: bowlHiddenByScroll ? 'hidden' : 'visible' }}
         data-testid="bowl-droppable"
         aria-label={
           baseItem

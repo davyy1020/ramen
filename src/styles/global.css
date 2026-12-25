@@ -3395,6 +3395,190 @@ a {
   }
 }
 
+/* ==========================================================================
+   V6 UTENSIL-DRIVEN HERO REVEAL, SCROLL BOWL HANDOFF & SHARED SUMMARY MODAL
+   ========================================================================== */
+.v6-preload-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.v6-ambient-drift {
+  animation: washiAmbientDrift 18s ease-in-out infinite alternate;
+}
+
+@keyframes washiAmbientDrift {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.035) translate3d(-10px, -6px, 0);
+  }
+}
+
+.v6-hero-bowl-anchor {
+  position: relative;
+  z-index: 2;
+  width: min(90%, 520px);
+  aspect-ratio: 1 / 1;
+}
+
+.v6-bowl-layer {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+
+.v6-bowl-layer--outgoing {
+  z-index: 1;
+}
+
+.v6-bowl-layer--incoming {
+  z-index: 2;
+  will-change: clip-path;
+}
+
+.v6-utensil {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 12px 18px rgba(20, 12, 8, 0.36));
+}
+
+.v6-utensil-svg {
+  height: 100%;
+  width: auto;
+  display: block;
+}
+
+.v6-hero-utensil-wrap {
+  position: absolute;
+  top: 50%;
+  left: 96%;
+  height: 92%;
+  z-index: 5;
+  transform: translate(-50%, -50%) rotate(16deg);
+  pointer-events: none;
+  will-change: left, transform;
+}
+
+.v6-table-utensil {
+  position: absolute;
+  right: 22px;
+  top: 22px;
+  bottom: 48px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Scroll-Driven Shared Bowl Portal (Hero -> Builder) */
+.v6-scroll-bowl-portal {
+  position: fixed;
+  inset: 0;
+  z-index: 65;
+  pointer-events: none;
+}
+
+.v6-scroll-bowl-frame {
+  position: fixed;
+  top: 0;
+  left: 0;
+  will-change: transform, width, height;
+}
+
+.v6-scroll-utensil {
+  position: absolute;
+  top: 50%;
+  left: -4%;
+  height: 104%;
+  z-index: 6;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  will-change: left, transform;
+}
+
+/* Shared-Element Builder -> Meal Summary Transformation Modal */
+.v6-summary-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 125;
+  background: rgba(25, 22, 17, 0.74);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(16px, 3vw, 32px);
+  overflow-y: auto;
+}
+
+.v6-summary-stage {
+  width: min(920px, 100%);
+  border-radius: var(--radius-editorial);
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  box-shadow: 0 32px 80px rgba(0, 0, 0, 0.45);
+}
+
+.v6-summary-left {
+  position: relative;
+  background: linear-gradient(148deg, var(--red) 0%, var(--deep-red) 100%);
+  color: var(--cream);
+  padding: clamp(24px, 3.5vw, 40px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  text-align: center;
+}
+
+.v6-summary-dish {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.65rem, 2.8vw, 2.35rem);
+  line-height: 1.05;
+}
+
+.v6-summary-bowl-slot {
+  width: min(260px, 78%);
+  will-change: transform;
+}
+
+.v6-summary-right {
+  background: var(--cream);
+  color: var(--ink);
+  padding: clamp(24px, 3.5vw, 38px);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+@media (max-width: 960px) {
+  .v6-hero-bowl-anchor {
+    width: min(84%, 360px);
+  }
+
+  .v6-summary-stage {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 767px) {
+  .v6-table-utensil {
+    display: none;
+  }
+
+  .v6-hero-utensil-wrap {
+    height: 82%;
+  }
+}
+
 /* Tighter Featured Menu Rhythm & Expandable Catalogue Button */
 .v3-featured-spread {
   padding-block: clamp(32px, 4.5vw, 56px);

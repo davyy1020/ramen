@@ -30,8 +30,9 @@ describe('Marugame Udon Redesign Prototype — Core User Flows', () => {
     await user.click(screen.getByTestId('side-option-chicken-katsu'));
 
     // Ingredients render directly inside the udon bowl (not a detached plate panel)
-    expect(screen.getByTestId('bowl-ingredient-ebi-tempura')).toBeInTheDocument();
-    expect(screen.getByTestId('bowl-ingredient-chicken-katsu')).toBeInTheDocument();
+    const bowl = screen.getByTestId('bowl-droppable');
+    expect(within(bowl).getByTestId('bowl-ingredient-ebi-tempura')).toBeInTheDocument();
+    expect(within(bowl).getByTestId('bowl-ingredient-chicken-katsu')).toBeInTheDocument();
 
     await user.click(screen.getByTestId('builder-save-btn'));
     expect(screen.getByTestId('header-bag-count')).toHaveTextContent('1');

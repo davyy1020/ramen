@@ -52,11 +52,15 @@ export function AssembledMeal({
       gsap.fromTo(
         el,
         {
+          xPercent: -50,
+          yPercent: -50,
           scale: 1.07,
           y: -5,
           rotation: layout.rotateDeg,
         },
         {
+          xPercent: -50,
+          yPercent: -50,
           scale: 1,
           y: 0,
           rotation: layout.rotateDeg,

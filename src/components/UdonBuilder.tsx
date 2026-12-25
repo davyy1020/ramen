@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import gsap from 'gsap';
 import {
@@ -12,7 +12,7 @@ import {
   type DragEndEvent,
   type DragStartEvent,
 } from '@dnd-kit/core';
-import { ArrowRight, Check, RotateCcw, ShoppingBag, X } from 'lucide-react';
+import { Check, RotateCcw, ShoppingBag } from 'lucide-react';
 import { BOWL_INGREDIENT_LAYOUTS } from '../data/bowlLayout';
 import {
   BUILDER_BASE_ITEMS,
@@ -21,26 +21,24 @@ import {
   type MenuItem,
 } from '../data/menu';
 import {
-  builderReducer,
   createBuilderSnapshot,
   initialBuilderState,
+  type BuilderAction,
+  type BuilderState,
 } from '../state/builder';
 import { OFFICIAL_PRICE_FALLBACK } from '../utils/formatCurrency';
-import { AssembledMeal } from './AssembledMeal';
 import { BOWL_DROPPABLE_ID, BowlPreview } from './BowlPreview';
 import { IngredientOption } from './IngredientOption';
+import { MealSummaryModal, type SavedMealSnapshot } from './MealSummaryModal';
 
 interface UdonBuilderProps {
+  builderState: BuilderState;
+  dispatchBuilder: React.Dispatch<BuilderAction>;
+  builderBowlRef: React.RefObject<HTMLDivElement | null>;
+  bowlHiddenByScroll: boolean;
   reducedMotion: boolean;
   onSaveCombination: (baseId: string, sideIds: string[]) => void;
   onOpenBag: (triggerEl: HTMLButtonElement | null) => void;
-}
-
-interface SavedMealSnapshot {
-  baseId: string;
-  baseName: string;
-  sideIds: string[];
-  sideNames: string[];
 }
 
 interface FlyingItemState {
@@ -58,19 +56,119 @@ interface FlyingItemState {
   fromDrag: boolean;
 }
 
+function FlyingIngredientSprite({
+  flight,
+  onDone,
+}: {
+  flight: FlyingItemState;
+  onDone: (key: string) => void;
+}) {
+  const nodeRef = useRef<HTMLDivElement | null>(null);
+  const onDoneRef = useRef(onDone);
+  onDoneRef.current = onDone;
+
+  useEffect(() => {
+    const node = nodeRef.current;
+    if (!node) {
+      onDoneRef.current(flight.key);
+      return;
+    }
+
+    const dx = flight.targetX - flight.startX;
+    const dy = flight.targetY - flight.startY;
+    const scaleRatio = flight.targetW / Math.max(flight.startW, 1);
+
+    const tl = gsap.timeline({
+      onComplete: () => {
+        onDoneRef.current(flight.key);
+      },
+    });
+
+    if (flight.fromDrag) {
+      tl.fromTo(
+        node,
+        { xPercent: -50, yPercent: -50, x: 0, y: 0, scale: 1.12, rotation: -6 },
+        {
+          xPercent: -50,
+          yPercent: -50,
+          x: dx,
+          y: dy,
+          scale: scaleRatio,
+          rotation: flight.targetRotate,
+          duration: 0.28,
+          ease: 'power3.out',
+        },
+      );
+    } else {
+      tl.fromTo(
+        node,
+        { xPercent: -50, yPercent: -50, x: 0, y: 0, scale: 1, rotation: 0 },
+        {
+          xPercent: -50,
+          yPercent: -50,
+          y: -16,
+          scale: 1.15,
+          rotation: -8,
+          duration: 0.1,
+          ease: 'power2.out',
+        },
+      )
+        .to(node, {
+          x: dx,
+          y: dy - 10,
+          scale: scaleRatio * 1.06,
+          rotation: flight.targetRotate + 4,
+          duration: 0.32,
+          ease: 'power3.inOut',
+        })
+        .to(node, {
+          y: dy,
+          scale: scaleRatio,
+          rotation: flight.targetRotate,
+          duration: 0.12,
+          ease: 'power2.out',
+        });
+    }
+
+    return () => {
+      tl.kill();
+    };
+  }, [flight]);
+
+  return (
+    <div
+      ref={nodeRef}
+      className="v5-flying-item"
+      style={{
+        left: `${flight.startX}px`,
+        top: `${flight.startY}px`,
+        width: `${flight.startW}px`,
+      }}
+    >
+      <img src={flight.src} alt="" className="v5-flying-png" draggable={false} />
+    </div>
+  );
+}
+
 export function UdonBuilder({
+  builderState: state,
+  dispatchBuilder: dispatch,
+  builderBowlRef,
+  bowlHiddenByScroll,
   reducedMotion,
   onSaveCombination,
   onOpenBag,
 }: UdonBuilderProps) {
-  const [state, dispatch] = useReducer(builderReducer, initialBuilderState);
   const [activeDragId, setActiveDragId] = useState<string | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
   const [savedMeal, setSavedMeal] = useState<SavedMealSnapshot | null>(null);
   const [flyingItems, setFlyingItems] = useState<FlyingItemState[]>([]);
 
-  const bowlContainerRef = useRef<HTMLDivElement | null>(null);
-  const flyingNodeRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const saveBtnRef = useRef<HTMLButtonElement | null>(null);
+
+  const handleFlightDone = useCallback((flightKey: string) => {
+    setFlyingItems((prev) => prev.filter((f) => f.key !== flightKey));
+  }, []);
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -90,22 +188,19 @@ export function UdonBuilder({
 
   const leftSides = BUILDER_SIDE_ITEMS.slice(0, 3);
   const rightSides = BUILDER_SIDE_ITEMS.slice(3);
-
   const inFlightSideIds = new Set(flyingItems.map((f) => f.sideId));
 
-  /**
-   * Launches a physical 3-phase GSAP flight (pickup -> arc travel -> settle)
-   * from a source screen rect into the exact normalized bowl coordinate.
-   */
   const launchIngredientFlight = useCallback(
-    (sideId: string, sourceRect: { left: number; top: number; width: number; height: number } | null, fromDrag: boolean) => {
+    (
+      sideId: string,
+      sourceRect: { left: number; top: number; width: number; height: number } | null,
+      fromDrag: boolean,
+    ) => {
       const item = getMenuItemById(sideId);
       const pngSrc = item?.isolatedPngPath ?? item?.imagePath;
-      const bowlEl = bowlContainerRef.current;
+      const bowlEl = builderBowlRef.current;
       const layout = BOWL_INGREDIENT_LAYOUTS[sideId];
 
-      // Always commit state immediately so UI/tests stay synchronized;
-      // inFlightSideIds hides the persistent layer until the flying PNG lands!
       dispatch({ type: 'ADD_SIDE', sideId });
       setConfirmReset(false);
 
@@ -141,76 +236,8 @@ export function UdonBuilder({
 
       setFlyingItems((prev) => [...prev.filter((f) => f.sideId !== sideId), flight]);
     },
-    [reducedMotion],
+    [builderBowlRef, dispatch, reducedMotion],
   );
-
-  useEffect(() => {
-    if (flyingItems.length === 0) return;
-
-    const activeTimelines: gsap.core.Timeline[] = [];
-
-    flyingItems.forEach((flight) => {
-      const node = flyingNodeRefs.current[flight.key];
-      if (!node || node.dataset.animating === 'true') return;
-      node.dataset.animating = 'true';
-
-      const dx = flight.targetX - flight.startX;
-      const dy = flight.targetY - flight.startY;
-      const scaleRatio = flight.targetW / Math.max(flight.startW, 1);
-
-      const tl = gsap.timeline({
-        onComplete: () => {
-          setFlyingItems((prev) => prev.filter((f) => f.key !== flight.key));
-        },
-      });
-
-      if (flight.fromDrag) {
-        // Released inside bowl -> smooth controlled glide & settle onto noodles
-        tl.fromTo(
-          node,
-          { x: 0, y: 0, scale: 1.12, rotation: -6 },
-          {
-            x: dx,
-            y: dy,
-            scale: scaleRatio,
-            rotation: flight.targetRotate,
-            duration: 0.28,
-            ease: 'power3.out',
-          },
-        );
-      } else {
-        // Click/Tap -> 3-phase physical choreography: Pickup (100ms) -> Travel (320ms) -> Land (110ms)
-        tl.to(node, {
-          y: -16,
-          scale: 1.15,
-          rotation: -8,
-          duration: 0.1,
-          ease: 'power2.out',
-        })
-          .to(node, {
-            x: dx,
-            y: dy - 10,
-            scale: scaleRatio * 1.06,
-            rotation: flight.targetRotate + 4,
-            duration: 0.32,
-            ease: 'power3.inOut',
-          })
-          .to(node, {
-            y: dy,
-            scale: scaleRatio,
-            rotation: flight.targetRotate,
-            duration: 0.12,
-            ease: 'power2.out',
-          });
-      }
-
-      activeTimelines.push(tl);
-    });
-
-    return () => {
-      activeTimelines.forEach((tl) => tl.kill());
-    };
-  }, [flyingItems]);
 
   const handleToggleSide = (sideId: string, sourceEl: HTMLElement | null) => {
     if (state.sideIds.includes(sideId)) {
@@ -245,21 +272,41 @@ export function UdonBuilder({
   const handleSave = () => {
     const snapshot = createBuilderSnapshot(state);
     if (!snapshot) return;
+    setFlyingItems([]);
     onSaveCombination(snapshot.baseId, snapshot.sideIds);
     const baseItem = getMenuItemById(snapshot.baseId);
     if (baseItem) {
       const sideNames = snapshot.sideIds
         .map((id) => getMenuItemById(id)?.name)
         .filter((name): name is string => Boolean(name));
+      const rect = builderBowlRef.current?.getBoundingClientRect();
       setSavedMeal({
         baseId: snapshot.baseId,
         baseName: baseItem.name,
         sideIds: [...snapshot.sideIds],
         sideNames,
+        originRect: rect
+          ? { left: rect.left, top: rect.top, width: rect.width, height: rect.height }
+          : null,
       });
     }
     setConfirmReset(false);
   };
+
+  const handleCloseSummary = useCallback(() => {
+    setSavedMeal(null);
+    requestAnimationFrame(() => {
+      saveBtnRef.current?.focus();
+    });
+  }, []);
+
+  const handleExploreMenuFromSummary = useCallback(() => {
+    setSavedMeal(null);
+    requestAnimationFrame(() => {
+      const menuEl = document.getElementById('menu');
+      menuEl?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
+    });
+  }, [reducedMotion]);
 
   const handleResetClick = () => {
     if (state.sideIds.length > 0 && !confirmReset) {
@@ -330,8 +377,9 @@ export function UdonBuilder({
               baseId={state.baseId}
               sideIds={state.sideIds}
               inFlightSideIds={inFlightSideIds}
+              bowlHiddenByScroll={bowlHiddenByScroll}
               reducedMotion={reducedMotion}
-              bowlContainerRef={bowlContainerRef}
+              bowlContainerRef={builderBowlRef}
               onRemoveSide={(sideId) => {
                 dispatch({ type: 'REMOVE_SIDE', sideId });
                 setConfirmReset(false);
@@ -364,25 +412,16 @@ export function UdonBuilder({
           </DragOverlay>
         </DndContext>
 
-        {/* Flying Ingredient Portal — Physical movement from selector/release point into bowl */}
+        {/* Flying Ingredient Portal — Each sprite owns its independent GSAP lifecycle */}
         {typeof document !== 'undefined' && flyingItems.length > 0
           ? createPortal(
               <div className="v5-flight-layer" aria-hidden="true">
                 {flyingItems.map((flight) => (
-                  <div
+                  <FlyingIngredientSprite
                     key={flight.key}
-                    ref={(node) => {
-                      flyingNodeRefs.current[flight.key] = node;
-                    }}
-                    className="v5-flying-item"
-                    style={{
-                      left: `${flight.startX}px`,
-                      top: `${flight.startY}px`,
-                      width: `${flight.startW}px`,
-                    }}
-                  >
-                    <img src={flight.src} alt="" className="v5-flying-png" draggable={false} />
-                  </div>
+                    flight={flight}
+                    onDone={handleFlightDone}
+                  />
                 ))}
               </div>,
               document.body,
@@ -417,6 +456,7 @@ export function UdonBuilder({
             </button>
 
             <button
+              ref={saveBtnRef}
               type="button"
               className="btn btn-primary"
               onClick={handleSave}
@@ -428,86 +468,16 @@ export function UdonBuilder({
             </button>
           </div>
         </div>
-
-        {/* V5 Editorial Menu-Spread Meal Summary (Immutable snapshot) */}
-        {savedMeal ? (
-          <div
-            className="v5-summary-spread"
-            role="region"
-            aria-label="Ringkasan racikan tersimpan (demo)"
-            data-testid="saved-receipt-card"
-          >
-            <div className="v5-summary-visual">
-              <div className="v5-summary-bowl">
-                <AssembledMeal
-                  baseId={savedMeal.baseId}
-                  sideIds={savedMeal.sideIds}
-                  size="md"
-                  reducedMotion={reducedMotion}
-                />
-              </div>
-            </div>
-
-            <div className="v5-summary-body">
-              <div className="v5-summary-top">
-                <div>
-                  <span className="eyebrow" style={{ marginBottom: 6 }}>
-                    RACIKAN TERSIMPAN · DEMO LOKAL
-                  </span>
-                  <h3 className="v5-summary-title">{savedMeal.baseName}</h3>
-                </div>
-                <button
-                  type="button"
-                  className="icon-btn icon-btn-minimal"
-                  aria-label="Tutup ringkasan racikan"
-                  onClick={() => setSavedMeal(null)}
-                >
-                  <X size={16} aria-hidden="true" />
-                </button>
-              </div>
-
-              <ul className="v5-summary-list">
-                <li>
-                  <span>{savedMeal.baseName}</span>
-                  <span>Udon Dasar</span>
-                </li>
-                {savedMeal.sideNames.length > 0 ? (
-                  savedMeal.sideNames.map((name) => (
-                    <li key={name}>
-                      <span>+ {name}</span>
-                      <span>Di mangkuk</span>
-                    </li>
-                  ))
-                ) : (
-                  <li className="is-muted">
-                    <span>Tanpa bahan tambahan</span>
-                    <span>—</span>
-                  </li>
-                )}
-              </ul>
-
-              <p className="v5-summary-note">
-                Snapshot racikan tersimpan lokal di browser ini · {OFFICIAL_PRICE_FALLBACK}
-              </p>
-
-              <div className="saved-receipt-actions">
-                <button
-                  type="button"
-                  className="btn btn-primary btn-sm"
-                  onClick={(e) => onOpenBag(e.currentTarget)}
-                >
-                  <ShoppingBag size={16} aria-hidden="true" />
-                  <span>Buka Bag Demo</span>
-                </button>
-                <a href="#menu" className="btn btn-editorial-outline btn-sm">
-                  <span>Jelajahi Menu</span>
-                  <ArrowRight size={15} aria-hidden="true" />
-                </a>
-              </div>
-            </div>
-          </div>
-        ) : null}
       </div>
+
+      {/* V6 Shared-Element Meal Summary Transformation Overlay (zero page push!) */}
+      <MealSummaryModal
+        meal={savedMeal}
+        reducedMotion={reducedMotion}
+        onClose={handleCloseSummary}
+        onOpenBag={onOpenBag}
+        onExploreMenu={handleExploreMenuFromSummary}
+      />
     </section>
   );
 }
