@@ -5,8 +5,8 @@ import { assetUrl } from '../utils/assetUrl';
 
 export function Footer() {
   return (
-    <footer className="v5-footer">
-      {/* Original Japanese woodblock & sumi-e Sanuki wheat + stoneware panorama artwork */}
+    <footer className="v5-footer v11-sunset-footer">
+      {/* Original Japanese sunset udon restaurant panorama + swaying blank noren curtains */}
       <div className="v5-footer-art-wrap" aria-hidden="true">
         <img
           src={assetUrl('images/texture/footer-wheat-craft-art.jpg')}
@@ -15,7 +15,23 @@ export function Footer() {
           loading="lazy"
           decoding="async"
         />
-        <div className="v5-footer-scrim" />
+        <div className="v11-sunset-glow" />
+        {/* Architectural wooden eave & blank indigo/vermilion noren curtains silhouette */}
+        <svg
+          className="v11-footer-noren-svg"
+          viewBox="0 0 1440 220"
+          fill="none"
+          preserveAspectRatio="xMidYMax slice"
+        >
+          <rect x="0" y="0" width="1440" height="10" fill="#2B1810" fillOpacity="0.7" />
+          <g className="v11-noren-panels" opacity="0.82">
+            <rect x="860" y="10" width="112" height="104" rx="2" fill="#183665" />
+            <rect x="980" y="10" width="112" height="104" rx="2" fill="#B71926" />
+            <rect x="1100" y="10" width="112" height="104" rx="2" fill="#183665" />
+            <rect x="1220" y="10" width="112" height="104" rx="2" fill="#B71926" />
+          </g>
+        </svg>
+        <div className="v11-footer-scrim" />
       </div>
 
       <div className="container v3-footer-inner">
@@ -24,7 +40,7 @@ export function Footer() {
             <span className="v3-footer-eyebrow">UNOFFICIAL EDITORIAL CONCEPT</span>
             <h2 className="v5-footer-wordmark">Marugame Udon</h2>
             <p className="v3-footer-desc">
-              Eksplorasi desain kuliner editorial dan perakitan udon interaktif untuk
+              Eksplorasi desain kuliner Jepang dan meja rakit udon interaktif untuk
               portofolio. Harga, ketersediaan menu, promo, dan transaksi resmi mengikuti
               situs serta aplikasi resmi Marugame Udon Indonesia.
             </p>

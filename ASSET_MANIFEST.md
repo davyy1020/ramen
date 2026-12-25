@@ -33,3 +33,11 @@ All visual assets in `public/images/` are **original conceptual AI culinary visu
 - `ssstik.io_1798113589639.mp4` (private local interaction reference only — never bundled or pushed)
 - `marugame-redesign-showcase.mp4` (local review recording — excluded)
 - `Marugame_Udon_AI_Kit.zip`, `marugame-ai-kit/` (excluded)
+
+## V11 Asset Generation Status & Transparent Disclosure
+- During the V11 pass, `gemini-nano-banana-3` returned **HTTP 503 UNAVAILABLE** (*"No capacity available on the server"*) for new image-generation requests.
+- Rather than shipping incomplete placeholders or static screenshots of the concept mockups, V11 implements:
+  - **`MasterCeramicRim.tsx`**: One reusable vector/glaze blue-and-white Japanese ceramic bowl rim (cobalt blue intersecting double-line & crescent brush motifs + warm caramel stoneware rim) framing our existing photorealistic Sanuki udon & broth interiors across all 5 Hero dishes, Scroll Handoff, Builder, Meal Summary, and BagDrawer with 100% identical geometry and zero rim split.
+  - **`TempuraServingPlate.tsx`**: Physical oval white glazed ceramic tempura plate with caramel rim + folded tempura parchment liner (`tenpira-gami`) holding our 5 matte-choked transparent PNG tempura cutouts.
+  - **`IngredientVisual.tsx`**: Uses all 8 matte-choked transparent PNG cutouts (`ebi-tempura`, `chicken-katsu`, `nori-tempura`, `kakiage-tempura`, `chikuwa`, `beef-sukiyaki`, `soft-egg`, `negi-scallions`) plus layered organic SVG garnish & sauce-drizzle visuals (`Tenkasu`, `Wakame`, `Bawang Sukiyaki`, `Wijen Sangrai`, `Bubuk Cabai`, `Nori Iris`, `Spicy Mayo`, `Tartar Mayo`, `Abura Sauce`, `Rayu Chili Oil`) clearly labeled as unofficial visual simulations.
+  - **Missing photorealistic PNGs (blocked by 503)**: Dedicated photographic cutouts for `Spicy Chicken`, `Teriyaki Chicken`, `Chikuwa Cheese`, `Beef Croquette`, `Skewered Tofu Roll`, `Tori Chili Tempura`, `Satsuma Butter`, and a fresh photographic sunset restaurant exterior can be swapped directly into `public/images/ingredients/` and `public/images/texture/` once image-generation capacity returns.

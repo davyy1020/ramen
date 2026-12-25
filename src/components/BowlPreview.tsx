@@ -1,8 +1,6 @@
 import { useDroppable } from '@dnd-kit/core';
 import { getMenuItemById } from '../data/menu';
-import { assetUrl } from '../utils/assetUrl';
 import { AssembledMeal } from './AssembledMeal';
-import { UtensilChopsticks } from './UtensilChopsticks';
 
 export const BOWL_DROPPABLE_ID = 'udon-bowl';
 
@@ -37,31 +35,16 @@ export function BowlPreview({
   };
 
   return (
-    <div
-      className={`v5-dining-table${isOver ? ' is-over' : ''}`}
-      style={{
-        backgroundImage: `url(${assetUrl('images/texture/hinoki-tabletop.jpg')})`,
-      }}
-    >
-      {/* Original cedar & vermilion chopsticks resting beside the bowl (hidden during scroll handoff) */}
-      <div
-        className="v6-table-utensil"
-        style={{ visibility: bowlHiddenByScroll ? 'hidden' : 'visible' }}
-        aria-hidden="true"
-      >
-        <UtensilChopsticks />
-      </div>
-
-      {/* The udon bowl ITSELF is the droppable interactive food-composition target */}
+    <div className="v11-center-bowl-col">
       <div
         ref={setCombinedRef}
-        className={`v4-bowl-dropzone${isOver ? ' is-over' : ''}`}
+        className={`v11-bowl-dropzone${isOver ? ' is-over' : ''}`}
         style={{ visibility: bowlHiddenByScroll ? 'hidden' : 'visible' }}
         data-testid="bowl-droppable"
         aria-label={
           baseItem
-            ? `Mangkuk ${baseItem.name}, lepaskan bahan ke dalam mangkuk`
-            : 'Area mangkuk udon, lepaskan bahan di sini'
+            ? `Mangkuk keramik ${baseItem.name}, lepaskan bahan ke dalam mangkuk`
+            : 'Mangkuk udon, lepaskan bahan di sini'
         }
       >
         <AssembledMeal
@@ -77,12 +60,12 @@ export function BowlPreview({
         {isOver ? <div className="v4-bowl-drop-ring" aria-hidden="true" /> : null}
       </div>
 
-      <span className="v4-table-hint" data-testid="preview-base-name">
+      <span className="v11-bowl-caption" data-testid="preview-base-name">
         {isOver
-          ? 'Lepaskan untuk meletakkan di atas udon'
+          ? 'Lepaskan ke dalam mangkuk'
           : baseItem
-            ? `${baseItem.name}${sideIds.length > 0 ? ` · ${sideIds.length} bahan (klik di mangkuk untuk melepas)` : ' · Tarik atau klik bahan ke mangkuk'}`
-            : 'Pilih udon dasar terlebih dahulu'}
+            ? `${baseItem.name} · klik bahan di mangkuk/piring untuk melepas`
+            : 'Pilih udon dasar'}
       </span>
     </div>
   );

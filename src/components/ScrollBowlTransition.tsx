@@ -4,6 +4,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { HERO_SLIDES } from '../data/menu';
 import { AssembledMeal } from './AssembledMeal';
+import { MasterCeramicRim } from './MasterCeramicRim';
 import { OverheadBowl } from './OverheadBowl';
 import { UtensilChopsticks } from './UtensilChopsticks';
 
@@ -30,11 +31,10 @@ function lerp(a: number, b: number, t: number): number {
 }
 
 /**
- * V7 Scroll-Driven Shared Bowl Handoff (Hero -> Builder):
- * - Curved organic visual trajectory (subtle horizontal arc) instead of linear diagonal movement.
- * - Strictly isolated stacking contexts + complementary clip-path masks on BOTH layers
- *   so customized builder toppings NEVER bleed over Hero dishes during forward or reverse scroll.
- * - Completes landing cleanly before builder Save/controls enter focus.
+ * V11 Shared Master Blue-and-White Ceramic Bowl Scroll Handoff (Vermilion Hero -> Hinoki Wood Table):
+ * - Single unbroken MasterCeramicRim rotates continuously during curved diagonal travel.
+ * - Interior-only complementary clip-path masks transform Hero dish -> Builder base with ZERO rim split
+ *   and ZERO reverse-scroll topping bleed.
  */
 export function ScrollBowlTransition({
   heroBowlRef,
@@ -69,7 +69,7 @@ export function ScrollBowlTransition({
     const st = ScrollTrigger.create({
       trigger: buildSection,
       start: 'top 92%',
-      end: 'top 30%',
+      end: 'top 28%',
       scrub: true,
       invalidateOnRefresh: true,
       onUpdate: (self) => {
@@ -95,15 +95,12 @@ export function ScrollBowlTransition({
         const bRect = builderEl.getBoundingClientRect();
         if (hRect.width <= 0 || bRect.width <= 0) return;
 
-        // Smooth eased interpolation with gentle organic curve (non-mechanical)
         const moveT = clamp01((p - 0.04) / 0.88);
         const easedMove =
-          moveT < 0.5
-            ? 2 * moveT * moveT
-            : 1 - Math.pow(-2 * moveT + 2, 2) / 2;
+          moveT < 0.5 ? 2 * moveT * moveT : 1 - Math.pow(-2 * moveT + 2, 2) / 2;
 
-        const arcX = Math.sin(easedMove * Math.PI) * -26;
-        const travelRot = Math.sin(easedMove * Math.PI) * -15;
+        const arcX = Math.sin(easedMove * Math.PI) * -24;
+        const travelRot = Math.sin(easedMove * Math.PI) * -14;
         const x = lerp(hRect.left, bRect.left, easedMove) + arcX;
         const y = lerp(hRect.top, bRect.top, easedMove);
         const size = lerp(hRect.width, bRect.width, easedMove);
@@ -116,7 +113,6 @@ export function ScrollBowlTransition({
           overlayRotRef.current.style.transform = `rotate(${travelRot}deg)`;
         }
 
-        // Complementary clip-path masks prevent ANY topping bleed during forward OR reverse scroll!
         const wipeT = clamp01((p - 0.26) / 0.52);
         const wipePct = wipeT * 100;
         const rightClip = Math.max(0, 100 - wipePct);
@@ -173,30 +169,34 @@ export function ScrollBowlTransition({
       data-testid="scroll-bowl-handoff"
     >
       <div ref={overlayBowlRef} className="v6-scroll-bowl-frame">
-        {/* V8 Rotating Scroll Bowl Layer (rotates continuously during Hero -> Builder travel) */}
         <div ref={overlayRotRef} className="v8-scroll-bowl-rot">
-          {/* Isolated Builder Composition Layer (clipped cleanly to left of chopsticks) */}
+          {/* Isolated Builder Interior Layer */}
           <div ref={builderMaskLayerRef} className="v7-handoff-layer v7-handoff-layer--builder">
             <AssembledMeal
               baseId={builderBaseId}
               sideIds={builderSideIds}
+              showCeramicRim={false}
               size="lg"
               reducedMotion
             />
           </div>
 
-          {/* Isolated Hero Dish Layer (clipped cleanly to right of chopsticks — zero topping bleed!) */}
+          {/* Isolated Hero Dish Interior Layer */}
           <div ref={heroMaskLayerRef} className="v7-handoff-layer v7-handoff-layer--hero">
             <OverheadBowl
               src={heroSlide.overheadPath}
+              dishId={heroSlide.id}
               alt=""
+              showCeramicRim={false}
               priority
-              cropScale={1.66}
+              cropScale={2.08}
             />
           </div>
+
+          {/* Single unbroken Master Blue-and-White Ceramic Rim above both masked interiors */}
+          <MasterCeramicRim />
         </div>
 
-        {/* Sweeping Vertical Chopsticks synchronized to the exact wipe edge */}
         <div ref={utensilRef} className="v6-scroll-utensil">
           <UtensilChopsticks />
         </div>

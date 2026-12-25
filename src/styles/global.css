@@ -3753,6 +3753,793 @@ a {
   color: var(--cream);
 }
 
+/* ==========================================================================
+   V11 MASTER BLUE-AND-WHITE CERAMIC BOWL, VERMILION RED HERO,
+   FULL-WIDTH HINOKI DINING TABLE, PHYSICAL TEMPURA PLATE & SUNSET FOOTER
+   ========================================================================== */
+.v11-master-bowl {
+  background: #f5efe4;
+}
+
+.v11-bowl-interior-clip {
+  position: absolute;
+  inset: 11.5%;
+  border-radius: 50%;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.v11-mala-broth-glaze {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(190, 24, 18, 0.34) 0%,
+    rgba(145, 14, 14, 0.56) 72%,
+    rgba(95, 8, 10, 0.65) 100%
+  );
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+.v11-ceramic-rim-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 12;
+  pointer-events: none;
+}
+
+.v11-interior-layers-clip {
+  inset: 12%;
+  border-radius: 50%;
+  overflow: hidden;
+  z-index: 6;
+}
+
+/* V11 Vermilion Red Hero */
+.v11-hero {
+  position: relative;
+  height: clamp(640px, calc(100svh - var(--header-height)), 860px);
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  overflow-anchor: none;
+  scroll-margin-top: var(--header-height);
+  color: #f8eedb;
+  transition: background 550ms var(--ease-out);
+}
+
+.v11-hero-art {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.v11-hero-wheat-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.v11-hero-wood-blend {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 54px;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(121, 15, 24, 0) 0%, rgba(214, 178, 134, 0.28) 100%);
+}
+
+.v11-hero-grid {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
+  gap: clamp(28px, 4vw, 56px);
+  align-items: center;
+}
+
+.v11-hero-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.v11-hero-brand-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.v11-hero-kicker {
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #f4d8a3;
+}
+
+.v11-hero-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-hero);
+  font-weight: 600;
+  line-height: 0.98;
+  letter-spacing: -0.028em;
+  color: #f8eedb;
+}
+
+.v11-hero-sub {
+  margin: 0;
+  font-size: clamp(1rem, 1.25vw, 1.16rem);
+  line-height: 1.58;
+  color: rgba(248, 238, 219, 0.88);
+  max-width: 40ch;
+}
+
+.v11-hero-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 30px;
+}
+
+.v11-btn-ivory {
+  background: #f8eedb;
+  color: #790f18;
+  border-color: #f8eedb;
+  font-weight: 700;
+  box-shadow: 0 12px 26px rgba(40, 4, 8, 0.28);
+}
+
+.v11-btn-ivory:hover:not(:disabled) {
+  background: #ffffff;
+  color: #630a12;
+}
+
+.v11-btn-ivory-ghost {
+  background: transparent;
+  color: #f8eedb;
+  border-color: rgba(248, 238, 219, 0.45);
+}
+
+.v11-btn-ivory-ghost:hover:not(:disabled) {
+  background: rgba(248, 238, 219, 0.14);
+  border-color: #f8eedb;
+}
+
+.v11-hero-switcher {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(248, 238, 219, 0.24);
+  width: 100%;
+}
+
+.v11-switcher-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 10px;
+}
+
+.v11-switcher-tab {
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 6px 2px;
+  min-height: 40px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: rgba(248, 238, 219, 0.76);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 150ms ease, border-color 150ms ease;
+}
+
+.v11-switcher-tab:hover {
+  color: #ffffff;
+}
+
+.v11-switcher-tab.is-active {
+  color: #ffffff;
+  border-bottom-color: #f8eedb;
+}
+
+.v11-arrow-btn {
+  min-width: 36px;
+  min-height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(248, 238, 219, 0.34);
+  background: rgba(25, 10, 12, 0.22);
+  color: #f8eedb;
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.v11-arrow-btn:hover {
+  background: rgba(248, 238, 219, 0.18);
+  border-color: #f8eedb;
+}
+
+.v11-hero-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.v11-enso-circle {
+  position: absolute;
+  width: min(98%, 590px);
+  aspect-ratio: 1 / 1;
+  transform: translate(22px, -8px) rotate(12deg);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.v11-hero-bowl-anchor {
+  width: min(88%, 535px);
+}
+
+.v11-bowl-shadow {
+  position: absolute;
+  inset: 4%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(30, 4, 8, 0.65) 0%, rgba(30, 4, 8, 0) 74%);
+  filter: blur(22px);
+  transform: translate(10px, 18px);
+  opacity: 0.52;
+  pointer-events: none;
+}
+
+.v11-hero-utensil-wrap {
+  position: absolute;
+  top: 52%;
+  left: 104%;
+  height: 92%;
+  z-index: 14;
+  transform: translate(-50%, -50%) rotate(14deg);
+  pointer-events: none;
+  will-change: left, transform;
+}
+
+/* ==========================================================================
+   V11 FULL-WIDTH SEAMLESS HINOKI WOODEN DINING TABLE BUILDER
+   ========================================================================== */
+.v11-builder-table {
+  position: relative;
+  padding-block: clamp(44px, 5.5vw, 76px);
+  scroll-margin-top: var(--header-height);
+  background-color: #dfbe93;
+  background-size: cover;
+  background-position: center;
+  color: #211d19;
+  overflow: hidden;
+  box-shadow: inset 0 18px 40px rgba(85, 36, 18, 0.16);
+}
+
+.v11-indigo-napkin {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: clamp(140px, 18vw, 250px);
+  pointer-events: none;
+  z-index: 1;
+  filter: drop-shadow(-4px 8px 14px rgba(24, 18, 12, 0.25));
+}
+
+.v11-napkin-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.v11-dining-grid {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.16fr) minmax(0, 0.72fr);
+  gap: clamp(20px, 2.8vw, 40px);
+  align-items: center;
+}
+
+.v11-builder-left {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.v11-builder-title {
+  margin: 0 0 4px;
+  font-family: var(--font-display);
+  font-size: clamp(2.1rem, 3.6vw, 3.2rem);
+  font-weight: 700;
+  font-style: italic;
+  line-height: 1.02;
+  color: #211d19;
+}
+
+.v11-builder-sub {
+  margin: 0;
+  font-size: 0.92rem;
+  color: #3d3126;
+}
+
+.v11-demo-tag {
+  display: inline-block;
+  font-size: 0.74rem;
+  color: #790f18;
+  font-weight: 600;
+}
+
+.v11-base-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.v11-base-pill {
+  min-height: 36px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(33, 29, 25, 0.24);
+  background: rgba(248, 238, 219, 0.65);
+  color: #211d19;
+  font-size: 0.8rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.v11-base-pill:hover {
+  background: rgba(248, 238, 219, 0.95);
+  border-color: #211d19;
+}
+
+.v11-base-pill.is-selected {
+  background: #b71926;
+  border-color: #b71926;
+  color: #f8eedb;
+}
+
+.v11-ing-tabs {
+  display: flex;
+  gap: 18px;
+  border-bottom: 1px solid rgba(33, 29, 25, 0.18);
+}
+
+.v11-ing-tab {
+  background: transparent;
+  border: none;
+  border-bottom: 2.5px solid transparent;
+  padding: 8px 2px;
+  min-height: 42px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #544538;
+  cursor: pointer;
+  transition: color 150ms ease, border-color 150ms ease;
+}
+
+.v11-ing-tab:hover {
+  color: #211d19;
+}
+
+.v11-ing-tab.is-active {
+  color: #b71926;
+  border-bottom-color: #b71926;
+}
+
+.v11-ing-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 10px;
+  min-height: 224px;
+  align-content: start;
+}
+
+/* Unboxed isolated food tile directly on Hinoki wood */
+.v11-ing-tile {
+  background: transparent;
+  border: none;
+  padding: 6px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  cursor: grab;
+  text-align: center;
+  transition: transform 160ms var(--ease-out), opacity 160ms ease;
+}
+
+.v11-ing-tile:hover {
+  transform: translateY(-4px);
+}
+
+.v11-ing-tile.is-dragging {
+  opacity: 0.3;
+  cursor: grabbing;
+}
+
+.v11-ing-thumb {
+  width: 74px;
+  height: 74px;
+  padding: 4px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.v11-ing-img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 8px rgba(48, 28, 12, 0.34));
+  transition: transform 160ms ease, opacity 160ms ease;
+}
+
+.v11-ing-tile.is-selected .v11-ing-img {
+  opacity: 0.72;
+  transform: scale(0.94);
+}
+
+.v11-ing-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #211d19;
+  line-height: 1.2;
+}
+
+.v11-ing-tick {
+  color: #b71926;
+  flex-shrink: 0;
+}
+
+.v11-builder-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.v11-save-btn {
+  padding-inline: 24px;
+  border-radius: 8px;
+  background: #b71926;
+  box-shadow: 0 10px 22px rgba(121, 15, 24, 0.26);
+}
+
+.v11-reset-btn {
+  background: rgba(248, 238, 219, 0.65);
+  border-color: rgba(33, 29, 25, 0.25);
+  color: #211d19;
+  border-radius: 8px;
+}
+
+.v11-price-note {
+  margin: 0;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #544538;
+}
+
+/* Center Master Blue-and-White Ceramic Bowl Column */
+.v11-center-bowl-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.v11-bowl-dropzone {
+  position: relative;
+  width: min(100%, 460px);
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  transition: transform 200ms var(--ease-out);
+}
+
+.v11-bowl-dropzone.is-over {
+  transform: scale(1.025);
+}
+
+.v11-bowl-caption {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #46382b;
+  background: rgba(248, 238, 219, 0.72);
+  padding: 4px 12px;
+  border-radius: 999px;
+}
+
+/* Right Physical White Ceramic Tempura Serving Plate + Chopsticks on Rest */
+.v11-table-right {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+.v11-tempura-plate {
+  position: relative;
+  width: min(100%, 245px);
+  aspect-ratio: 3 / 4;
+  transition: transform 200ms var(--ease-out);
+}
+
+.v11-tempura-plate.is-over {
+  transform: scale(1.04);
+}
+
+.v11-plate-ceramic {
+  position: absolute;
+  inset: 0;
+  border-radius: 48% / 44%;
+  background: linear-gradient(145deg, #fbf8f1 0%, #ede6d8 70%, #dcd2c0 100%);
+  border: 3px solid #9a6035;
+  box-shadow:
+    inset 0 4px 14px rgba(255, 255, 255, 0.8),
+    inset 0 -6px 14px rgba(100, 74, 48, 0.14),
+    10px 18px 28px rgba(45, 28, 12, 0.34);
+  display: grid;
+  place-items: center;
+  padding: 10%;
+}
+
+.v11-tempura-plate.is-over .v11-plate-ceramic {
+  border-color: #b71926;
+  box-shadow:
+    0 0 0 4px rgba(183, 25, 38, 0.25),
+    10px 18px 28px rgba(45, 28, 12, 0.38);
+}
+
+.v11-plate-well {
+  width: 100%;
+  height: 100%;
+  border-radius: 46% / 42%;
+  border: 1px solid rgba(130, 104, 78, 0.18);
+  display: grid;
+  place-items: center;
+}
+
+.v11-plate-parchment {
+  width: 74%;
+  height: 70%;
+  background: linear-gradient(135deg, #ffffff 0%, #f4efe6 100%);
+  transform: rotate(36deg);
+  box-shadow: 0 2px 6px rgba(40, 28, 16, 0.1);
+}
+
+.v11-plate-items {
+  position: absolute;
+  inset: 8%;
+  z-index: 3;
+}
+
+.v11-plate-empty-hint {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(84, 69, 56, 0.56);
+  text-align: center;
+  pointer-events: none;
+}
+
+.v11-plate-tempura-item {
+  position: absolute;
+  padding: 0;
+  border: none;
+  background: transparent;
+  display: block;
+}
+
+.v11-plate-tempura-item--removable {
+  cursor: pointer;
+}
+
+.v11-plate-tempura-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  transition: transform 160ms var(--ease-out);
+}
+
+.v11-plate-tempura-item--removable:hover .v11-plate-tempura-img {
+  transform: scale(1.06);
+}
+
+/* Horizontal Chopsticks Resting on Ceramic Hashioki */
+.v11-table-chopsticks {
+  position: relative;
+  width: 220px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.v11-hashioki {
+  position: absolute;
+  left: 34px;
+  width: 22px;
+  height: 40px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #faf6ee 0%, #e5dccb 100%);
+  border: 1.5px solid #183665;
+  box-shadow: 2px 5px 10px rgba(42, 26, 12, 0.28);
+}
+
+.v11-horizontal-utensil {
+  height: 220px;
+  transform: rotate(84deg);
+}
+
+/* Summary Modal Dual Visual Row (Bowl + Tempura Plate) */
+.v11-summary-visual-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  width: 100%;
+}
+
+.v11-summary-visual-row.has-plate .v6-summary-bowl-slot {
+  width: min(215px, 60%);
+}
+
+.v11-summary-plate-slot {
+  width: min(130px, 36%);
+}
+
+/* V11 Sunset Restaurant Footer */
+.v11-sunset-footer {
+  background: #1a1114;
+}
+
+.v11-sunset-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 72% 88%,
+    rgba(212, 166, 80, 0.34) 0%,
+    rgba(183, 25, 38, 0.28) 38%,
+    rgba(24, 54, 101, 0.24) 72%,
+    transparent 100%
+  );
+  mix-blend-mode: screen;
+}
+
+.v11-footer-noren-svg {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  width: 100%;
+  height: 150px;
+  pointer-events: none;
+}
+
+.v11-footer-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(22, 14, 16, 0.78) 0%,
+    rgba(22, 14, 16, 0.42) 52%,
+    rgba(22, 14, 16, 0.22) 82%,
+    rgba(22, 14, 16, 0.62) 100%
+  );
+}
+
+/* V11 Responsive Breakpoints */
+@media (max-width: 1120px) {
+  .v11-dining-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .v11-table-right {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    justify-content: center;
+  }
+
+  .v11-tempura-plate {
+    width: 190px;
+  }
+}
+
+@media (max-width: 960px) {
+  .v11-hero {
+    height: auto;
+    min-height: 0;
+    padding-block: 32px 54px;
+  }
+
+  .v11-hero-grid,
+  .v11-dining-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .v11-hero-stage {
+    order: -1;
+    margin-bottom: 12px;
+  }
+
+  .v11-hero-bowl-anchor {
+    width: min(82%, 360px);
+  }
+
+  .v11-enso-circle {
+    width: min(92%, 390px);
+    transform: translate(12px, -4px) rotate(12deg);
+  }
+
+  .v11-center-bowl-col {
+    order: -1;
+  }
+
+  .v11-bowl-dropzone {
+    width: min(100%, 320px);
+  }
+}
+
+@media (max-width: 767px) {
+  .v11-switcher-tabs {
+    flex-wrap: wrap;
+    gap: 8px 12px;
+  }
+
+  .v11-hero-utensil-wrap {
+    left: 96%;
+    height: 82%;
+  }
+
+  .v11-table-chopsticks {
+    display: none;
+  }
+
+  .v11-ing-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    min-height: 0;
+  }
+
+  .v11-ing-thumb {
+    width: 64px;
+    height: 64px;
+  }
+
+  .v11-tempura-plate {
+    width: 170px;
+  }
+}
+
 /* Tighter Featured Menu Rhythm & Expandable Catalogue Button */
 .v3-featured-spread {
   padding-block: clamp(32px, 4.5vw, 56px);

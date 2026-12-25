@@ -26,13 +26,19 @@ describe('Marugame Udon Redesign Prototype — Core User Flows', () => {
     render(<App />);
 
     await user.click(screen.getByTestId('base-option-niku'));
+    // Tempura items plate onto the physical ceramic serving plate
     await user.click(screen.getByTestId('side-option-ebi-tempura'));
     await user.click(screen.getByTestId('side-option-chicken-katsu'));
 
-    // Ingredients render directly inside the udon bowl (not a detached plate panel)
+    const plate = screen.getByTestId('tempura-plate-droppable');
+    expect(within(plate).getByTestId('plate-ingredient-ebi-tempura')).toBeInTheDocument();
+    expect(within(plate).getByTestId('plate-ingredient-chicken-katsu')).toBeInTheDocument();
+
+    // Topping items plate directly inside the blue-and-white ceramic udon bowl
+    await user.click(screen.getByRole('tab', { name: 'Topping' }));
+    await user.click(screen.getByTestId('side-option-demo-soft-egg'));
     const bowl = screen.getByTestId('bowl-droppable');
-    expect(within(bowl).getByTestId('bowl-ingredient-ebi-tempura')).toBeInTheDocument();
-    expect(within(bowl).getByTestId('bowl-ingredient-chicken-katsu')).toBeInTheDocument();
+    expect(within(bowl).getByTestId('bowl-ingredient-demo-soft-egg')).toBeInTheDocument();
 
     await user.click(screen.getByTestId('builder-save-btn'));
     expect(screen.getByTestId('header-bag-count')).toHaveTextContent('1');
@@ -40,6 +46,7 @@ describe('Marugame Udon Redesign Prototype — Core User Flows', () => {
     expect(within(receipt).getByRole('heading', { name: 'Niku Udon' })).toBeInTheDocument();
     expect(within(receipt).getByText('+ Ebi Tempura')).toBeInTheDocument();
     expect(within(receipt).getByTestId('assembled-meal-md')).toBeInTheDocument();
+    expect(within(receipt).getByTestId('summary-tempura-plate')).toBeInTheDocument();
 
     // Open bag drawer directly from the saved receipt card
     await user.click(within(receipt).getByRole('button', { name: /Buka Bag Demo/i }));

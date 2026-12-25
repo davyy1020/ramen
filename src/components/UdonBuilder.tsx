@@ -12,15 +12,18 @@ import {
   type DragEndEvent,
   type DragStartEvent,
 } from '@dnd-kit/core';
-import { Check, RotateCcw, ShoppingBag } from 'lucide-react';
-import { BOWL_INGREDIENT_LAYOUTS } from '../data/bowlLayout';
+import { ArrowRight, Check, RotateCcw } from 'lucide-react';
 import {
+  BOWL_INGREDIENT_LAYOUTS,
+  isPlateIngredient,
+  type IngredientTab,
+} from '../data/bowlLayout';
+import {
+  ALL_BUILDER_ITEMS,
   BUILDER_BASE_ITEMS,
-  BUILDER_DEMO_GARNISH_ITEMS,
-  BUILDER_SIDE_ITEMS,
   getBuilderIngredientById,
   getMenuItemById,
-  type MenuItem,
+  type BuilderIngredientItem,
 } from '../data/menu';
 import {
   createBuilderSnapshot,
@@ -28,10 +31,14 @@ import {
   type BuilderAction,
   type BuilderState,
 } from '../state/builder';
+import { assetUrl } from '../utils/assetUrl';
 import { OFFICIAL_PRICE_FALLBACK } from '../utils/formatCurrency';
 import { BOWL_DROPPABLE_ID, BowlPreview } from './BowlPreview';
 import { IngredientOption } from './IngredientOption';
+import { IngredientVisual } from './IngredientVisual';
 import { MealSummaryModal, type SavedMealSnapshot } from './MealSummaryModal';
+import { PLATE_DROPPABLE_ID, TempuraServingPlate } from './TempuraServingPlate';
+import { UtensilChopsticks } from './UtensilChopsticks';
 
 interface UdonBuilderProps {
   builderState: BuilderState;
@@ -46,8 +53,7 @@ interface UdonBuilderProps {
 interface FlyingItemState {
   key: string;
   sideId: string;
-  src: string;
-  name: string;
+  item: BuilderIngredientItem;
   startX: number;
   startY: number;
   startW: number;
@@ -57,6 +63,13 @@ interface FlyingItemState {
   targetRotate: number;
   fromDrag: boolean;
 }
+
+const BUILDER_TABS: Array<{ id: IngredientTab; label: string }> = [
+  { id: 'tempura', label: 'Tempura' },
+  { id: 'topping', label: 'Topping' },
+  { id: 'garnish', label: 'Garnish' },
+  { id: 'saus', label: 'Saus' },
+];
 
 function FlyingIngredientSprite({
   flight,
@@ -109,7 +122,7 @@ function FlyingIngredientSprite({
           xPercent: -50,
           yPercent: -50,
           y: -16,
-          scale: 1.15,
+          scale: 1.14,
           rotation: -8,
           duration: 0.1,
           ease: 'power2.out',
@@ -147,7 +160,13 @@ function FlyingIngredientSprite({
         width: `${flight.startW}px`,
       }}
     >
-      <img src={flight.src} alt="" className="v5-flying-png" draggable={false} />
+      <IngredientVisual
+        id={flight.item.id}
+        name={flight.item.name}
+        pngSrc={flight.item.isolatedPngPath ?? flight.item.imagePath}
+        visualKind={flight.item.visualKind}
+        className="v5-flying-png"
+      />
     </div>
   );
 }
@@ -165,8 +184,9 @@ export function UdonBuilder({
   const [confirmReset, setConfirmReset] = useState(false);
   const [savedMeal, setSavedMeal] = useState<SavedMealSnapshot | null>(null);
   const [flyingItems, setFlyingItems] = useState<FlyingItemState[]>([]);
-  const [ingCategory, setIngCategory] = useState<'tempura' | 'garnish'>('tempura');
+  const [activeTab, setActiveTab] = useState<IngredientTab>('tempura');
 
+  const plateContainerRef = useRef<HTMLDivElement | null>(null);
   const saveBtnRef = useRef<HTMLButtonElement | null>(null);
 
   const handleFlightDone = useCallback((flightKey: string) => {
@@ -184,16 +204,9 @@ export function UdonBuilder({
   );
 
   const selectedBase = state.baseId ? getMenuItemById(state.baseId) : undefined;
-  const selectedSides = state.sideIds
-    .map((id) => getBuilderIngredientById(id))
-    .filter((item): item is MenuItem => Boolean(item));
   const activeDragItem = activeDragId ? getBuilderIngredientById(activeDragId) : undefined;
-
-  const displayedItems =
-    ingCategory === 'tempura' ? BUILDER_SIDE_ITEMS : BUILDER_DEMO_GARNISH_ITEMS;
-  const splitIdx = Math.ceil(displayedItems.length / 2);
-  const leftSides = displayedItems.slice(0, splitIdx);
-  const rightSides = displayedItems.slice(splitIdx);
+  const tabItems = ALL_BUILDER_ITEMS.filter((item) => item.builderTab === activeTab);
+  const plateSideIds = state.sideIds.filter((id) => isPlateIngredient(id));
   const inFlightSideIds = new Set(flyingItems.map((f) => f.sideId));
 
   const launchIngredientFlight = useCallback(
@@ -203,36 +216,35 @@ export function UdonBuilder({
       fromDrag: boolean,
     ) => {
       const item = getBuilderIngredientById(sideId);
-      const pngSrc = item?.isolatedPngPath ?? item?.imagePath;
-      const bowlEl = builderBowlRef.current;
       const layout = BOWL_INGREDIENT_LAYOUTS[sideId];
 
       dispatch({ type: 'ADD_SIDE', sideId });
       setConfirmReset(false);
 
-      if (reducedMotion || !item || !pngSrc || !bowlEl || !layout || !sourceRect) {
+      if (reducedMotion || !item || !layout || !sourceRect) {
         return;
       }
 
-      const bowlRect = bowlEl.getBoundingClientRect();
-      if (bowlRect.width <= 0 || sourceRect.width <= 0) {
-        return;
-      }
+      const targetContainer =
+        layout.target === 'plate' ? plateContainerRef.current : builderBowlRef.current;
+      if (!targetContainer) return;
+
+      const targetRect = targetContainer.getBoundingClientRect();
+      if (targetRect.width <= 0 || sourceRect.width <= 0) return;
 
       const startX = sourceRect.left + sourceRect.width / 2;
       const startY = sourceRect.top + sourceRect.height / 2;
-      const targetX = bowlRect.left + (layout.leftPct / 100) * bowlRect.width;
-      const targetY = bowlRect.top + (layout.topPct / 100) * bowlRect.height;
-      const targetW = (layout.widthPct / 100) * bowlRect.width;
+      const targetX = targetRect.left + (layout.leftPct / 100) * targetRect.width;
+      const targetY = targetRect.top + (layout.topPct / 100) * targetRect.height;
+      const targetW = (layout.widthPct / 100) * targetRect.width;
 
       const flight: FlyingItemState = {
         key: `${sideId}-${Date.now()}`,
         sideId,
-        src: pngSrc,
-        name: item.name,
+        item,
         startX,
         startY,
-        startW: Math.min(sourceRect.width, 96),
+        startW: Math.min(sourceRect.width, 84),
         targetX,
         targetY,
         targetW,
@@ -264,7 +276,8 @@ export function UdonBuilder({
     const draggedId = String(event.active.id);
     setActiveDragId(null);
 
-    if (event.over && event.over.id === BOWL_DROPPABLE_ID) {
+    const overId = event.over?.id;
+    if (overId === BOWL_DROPPABLE_ID || overId === PLATE_DROPPABLE_ID) {
       if (state.sideIds.includes(draggedId)) return;
       const translated = event.active.rect.current.translated;
       launchIngredientFlight(draggedId, translated ?? null, true);
@@ -325,18 +338,51 @@ export function UdonBuilder({
   };
 
   return (
-    <section id="build" className="v4-builder-band" aria-labelledby="builder-heading">
-      <div className="container v4-builder-container">
-        <header className="v4-builder-header">
-          <div className="v4-builder-title-row">
-            <div>
-              <span className="v4-builder-eyebrow">MEJA RAKIT UDON · DEMO VISUAL NONRESMI</span>
-              <h2 id="builder-heading" className="v4-builder-title">
-                Rakit udonmu.
-              </h2>
-            </div>
+    <section
+      id="build"
+      className="v11-builder-table"
+      aria-labelledby="builder-heading"
+      style={{
+        backgroundImage: `url(${assetUrl('images/texture/hinoki-tabletop.jpg')})`,
+      }}
+    >
+      {/* Top-right Indigo Japanese Fabric Napkin with embroidered wheat motif */}
+      <div className="v11-indigo-napkin" aria-hidden="true">
+        <svg viewBox="0 0 220 140" fill="none" className="v11-napkin-svg">
+          <polygon points="30,0 220,0 220,130" fill="#183665" />
+          <g stroke="#E6D5B4" strokeWidth="1.6" strokeOpacity="0.65" fill="#E6D5B4" fillOpacity="0.65">
+            <path d="M126 62 Q156 38 192 14" fill="none" />
+            <ellipse cx="146" cy="46" rx="7" ry="2.6" transform="rotate(-38 146 46)" />
+            <ellipse cx="164" cy="34" rx="6.5" ry="2.4" transform="rotate(-38 164 34)" />
+            <ellipse cx="180" cy="22" rx="5.5" ry="2.2" transform="rotate(-38 180 22)" />
+            <ellipse cx="154" cy="54" rx="6.5" ry="2.4" transform="rotate(8 154 54)" />
+            <ellipse cx="172" cy="42" rx="6" ry="2.3" transform="rotate(8 172 42)" />
+          </g>
+        </svg>
+      </div>
 
-            <div className="v4-base-pills" role="radiogroup" aria-label="Pilihan udon dasar">
+      <DndContext
+        sensors={sensors}
+        onDragStart={handleDragStart}
+        onDragEnd={handleDragEnd}
+        onDragCancel={handleDragCancel}
+      >
+        <div className="container v11-dining-grid">
+          {/* LEFT 33%: Rakit udonmu editorial controls directly on the Hinoki table */}
+          <div className="v11-builder-left">
+            <header className="v11-builder-head">
+              <h2 id="builder-heading" className="v11-builder-title">
+                Rakit udonmu
+              </h2>
+              <p className="v11-builder-sub">
+                Pilih bahan untuk melengkapi{' '}
+                <strong>{selectedBase ? selectedBase.name : 'Udon'}</strong>.{' '}
+                <span className="v11-demo-tag">Simulasi visual nonresmi</span>
+              </p>
+            </header>
+
+            {/* Compact Base Selector Pills */}
+            <div className="v11-base-pills" role="radiogroup" aria-label="Pilihan udon dasar">
               {BUILDER_BASE_ITEMS.map((base) => {
                 const isSelected = state.baseId === base.id;
                 return (
@@ -345,158 +391,154 @@ export function UdonBuilder({
                     type="button"
                     role="radio"
                     aria-checked={isSelected}
-                    className={`v4-base-pill${isSelected ? ' is-selected' : ''}`}
+                    className={`v11-base-pill${isSelected ? ' is-selected' : ''}`}
                     onClick={() => {
                       dispatch({ type: 'CHOOSE_BASE', baseId: base.id });
                       setConfirmReset(false);
                     }}
                     data-testid={`base-option-${base.id}`}
                   >
-                    {isSelected ? <Check size={13} aria-hidden="true" /> : null}
-                    <span>{base.name}</span>
+                    {isSelected ? <Check size={12} aria-hidden="true" /> : null}
+                    <span>{base.name.replace(' Udon', '')}</span>
                   </button>
                 );
               })}
             </div>
-          </div>
-          <div className="v8-ing-category-tabs" role="tablist" aria-label="Kategori bahan rakit udon">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={ingCategory === 'tempura'}
-              className={`v8-ing-cat-btn${ingCategory === 'tempura' ? ' is-active' : ''}`}
-              onClick={() => setIngCategory('tempura')}
-            >
-              Tempura Terverifikasi (5)
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={ingCategory === 'garnish'}
-              className={`v8-ing-cat-btn${ingCategory === 'garnish' ? ' is-active' : ''}`}
-              onClick={() => setIngCategory('garnish')}
-            >
-              Garnish Ilustratif Demo (3)
-            </button>
-          </div>
-        </header>
 
-        <DndContext
-          sensors={sensors}
-          onDragStart={handleDragStart}
-          onDragEnd={handleDragEnd}
-          onDragCancel={handleDragCancel}
-        >
-          <div className="v4-dining-stage">
-            <div className="v4-ing-column" aria-label="Pilihan bahan kiri">
-              {leftSides.map((side) => (
+            {/* 4 Clean Editorial Tabs: Tempura | Topping | Garnish | Saus */}
+            <div className="v11-ing-tabs" role="tablist" aria-label="Kategori bahan rakit udon">
+              {BUILDER_TABS.map((tab) => {
+                const isActive = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    className={`v11-ing-tab${isActive ? ' is-active' : ''}`}
+                    onClick={() => setActiveTab(tab.id)}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Isolated Ingredient Options Directly on the Wooden Surface */}
+            <div className="v11-ing-grid" aria-label={`Daftar ${activeTab}`}>
+              {tabItems.map((item) => (
                 <IngredientOption
-                  key={side.id}
-                  item={side}
-                  selected={state.sideIds.includes(side.id)}
+                  key={item.id}
+                  item={item}
+                  selected={state.sideIds.includes(item.id)}
                   onToggle={handleToggleSide}
                 />
               ))}
             </div>
 
-            <BowlPreview
-              baseId={state.baseId}
-              sideIds={state.sideIds}
+            {/* Compact Save + Reset Action Row */}
+            <div className="v11-builder-actions">
+              <button
+                ref={saveBtnRef}
+                type="button"
+                className="btn btn-primary v11-save-btn"
+                onClick={handleSave}
+                disabled={!selectedBase}
+                data-testid="builder-save-btn"
+              >
+                <span>Simpan ke Bag</span>
+                <ArrowRight size={17} aria-hidden="true" />
+              </button>
+
+              <button
+                type="button"
+                className="btn v11-reset-btn"
+                onClick={handleResetClick}
+                disabled={state.baseId === initialBuilderState.baseId && state.sideIds.length === 0}
+                data-testid="builder-reset-btn"
+              >
+                <RotateCcw size={15} aria-hidden="true" />
+                <span>{confirmReset ? 'Yakin Reset?' : 'Reset'}</span>
+              </button>
+            </div>
+
+            <p className="v11-price-note">
+              {state.sideIds.length > 0
+                ? `${state.sideIds.length} bahan dipilih · `
+                : ''}
+              {OFFICIAL_PRICE_FALLBACK}
+            </p>
+          </div>
+
+          {/* CENTER 43%: Large Master Blue-and-White Ceramic Udon Bowl */}
+          <BowlPreview
+            baseId={state.baseId}
+            sideIds={state.sideIds}
+            inFlightSideIds={inFlightSideIds}
+            bowlHiddenByScroll={bowlHiddenByScroll || Boolean(savedMeal)}
+            reducedMotion={reducedMotion}
+            bowlContainerRef={builderBowlRef}
+            onRemoveSide={(sideId) => {
+              dispatch({ type: 'REMOVE_SIDE', sideId });
+              setConfirmReset(false);
+            }}
+          />
+
+          {/* RIGHT 24%: Physical White Ceramic Tempura Serving Plate + Chopsticks on Ceramic Rest */}
+          <div className="v11-table-right">
+            <TempuraServingPlate
+              plateSideIds={plateSideIds}
               inFlightSideIds={inFlightSideIds}
-              bowlHiddenByScroll={bowlHiddenByScroll || Boolean(savedMeal)}
-              reducedMotion={reducedMotion}
-              bowlContainerRef={builderBowlRef}
+              interactive
+              plateRef={plateContainerRef}
               onRemoveSide={(sideId) => {
                 dispatch({ type: 'REMOVE_SIDE', sideId });
                 setConfirmReset(false);
               }}
             />
 
-            <div className="v4-ing-column" aria-label="Pilihan bahan kanan">
-              {rightSides.map((side) => (
-                <IngredientOption
-                  key={side.id}
-                  item={side}
-                  selected={state.sideIds.includes(side.id)}
-                  onToggle={handleToggleSide}
-                />
-              ))}
+            {/* Wooden Chopsticks resting horizontally on a white ceramic chopstick rest (hashioki) */}
+            <div className="v11-table-chopsticks" aria-hidden="true">
+              <div className="v11-hashioki" />
+              <div className="v11-horizontal-utensil">
+                <UtensilChopsticks />
+              </div>
             </div>
           </div>
-
-          <DragOverlay dropAnimation={null}>
-            {activeDragItem && (activeDragItem.isolatedPngPath ?? activeDragItem.imagePath) ? (
-              <div className="v4-drag-overlay">
-                <img
-                  src={activeDragItem.isolatedPngPath ?? activeDragItem.imagePath}
-                  alt={activeDragItem.name}
-                  className="v4-drag-overlay-png"
-                  draggable={false}
-                />
-              </div>
-            ) : null}
-          </DragOverlay>
-        </DndContext>
-
-        {/* Flying Ingredient Portal — Each sprite owns its independent GSAP lifecycle */}
-        {typeof document !== 'undefined' && flyingItems.length > 0
-          ? createPortal(
-              <div className="v5-flight-layer" aria-hidden="true">
-                {flyingItems.map((flight) => (
-                  <FlyingIngredientSprite
-                    key={flight.key}
-                    flight={flight}
-                    onDone={handleFlightDone}
-                  />
-                ))}
-              </div>,
-              document.body,
-            )
-          : null}
-
-        {/* Compact Summary Action Bar */}
-        <div className="v4-builder-footer-bar">
-          <div className="v4-builder-summary">
-            <strong className="v4-builder-summary-name">
-              {selectedBase ? selectedBase.name : 'Pilih udon dasar'}
-              {selectedSides.length > 0 ? ` + ${selectedSides.length} bahan` : ''}
-            </strong>
-            <span className="v4-builder-summary-meta">
-              {selectedSides.length > 0
-                ? `${selectedSides.map((s) => s.name).join(', ')} · `
-                : ''}
-              {OFFICIAL_PRICE_FALLBACK} (Demo visual lokal)
-            </span>
-          </div>
-
-          <div className="v4-builder-actions">
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm"
-              onClick={handleResetClick}
-              disabled={state.baseId === initialBuilderState.baseId && state.sideIds.length === 0}
-              data-testid="builder-reset-btn"
-            >
-              <RotateCcw size={15} aria-hidden="true" />
-              <span>{confirmReset ? 'Konfirmasi Reset?' : 'Reset'}</span>
-            </button>
-
-            <button
-              ref={saveBtnRef}
-              type="button"
-              className="btn btn-primary"
-              onClick={handleSave}
-              disabled={!selectedBase}
-              data-testid="builder-save-btn"
-            >
-              <ShoppingBag size={17} aria-hidden="true" />
-              <span>Simpan ke Bag</span>
-            </button>
-          </div>
         </div>
-      </div>
 
-      {/* V6 Shared-Element Meal Summary Transformation Overlay (zero page push!) */}
+        <DragOverlay dropAnimation={null}>
+          {activeDragItem ? (
+            <div className="v4-drag-overlay">
+              <IngredientVisual
+                id={activeDragItem.id}
+                name={activeDragItem.name}
+                pngSrc={activeDragItem.isolatedPngPath ?? activeDragItem.imagePath}
+                visualKind={activeDragItem.visualKind}
+                className="v4-drag-overlay-png"
+              />
+            </div>
+          ) : null}
+        </DragOverlay>
+      </DndContext>
+
+      {/* Flying Ingredient Portal */}
+      {typeof document !== 'undefined' && flyingItems.length > 0
+        ? createPortal(
+            <div className="v5-flight-layer" aria-hidden="true">
+              {flyingItems.map((flight) => (
+                <FlyingIngredientSprite
+                  key={flight.key}
+                  flight={flight}
+                  onDone={handleFlightDone}
+                />
+              ))}
+            </div>,
+            document.body,
+          )
+        : null}
+
+      {/* V11 Shared-Element Meal Summary Modal (Bowl + Physical Tempura Plate!) */}
       <MealSummaryModal
         meal={savedMeal}
         reducedMotion={reducedMotion}

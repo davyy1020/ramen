@@ -252,65 +252,233 @@ export const BUILDER_BASE_ITEMS: MenuItem[] = BUILDER_BASE_IDS.map((id) =>
   MENU_BY_ID.get(id),
 ).filter((item): item is MenuItem => Boolean(item));
 
-export const BUILDER_SIDE_ITEMS: MenuItem[] = BUILDER_SIDE_IDS.map((id) =>
-  MENU_BY_ID.get(id),
-).filter((item): item is MenuItem => Boolean(item));
+export interface BuilderIngredientItem extends MenuItem {
+  builderTab: 'topping' | 'tempura' | 'garnish' | 'saus';
+  visualKind: 'png' | 'garnish-svg' | 'sauce-svg';
+  accentColor?: string;
+}
+
+export const BUILDER_SIDE_ITEMS: BuilderIngredientItem[] = BUILDER_SIDE_IDS.flatMap((id) => {
+  const item = MENU_BY_ID.get(id);
+  if (!item) return [];
+  const mapped: BuilderIngredientItem = {
+    ...item,
+    builderTab: 'tempura',
+    visualKind: 'png',
+  };
+  return [mapped];
+});
 
 /**
- * Explicitly labeled illustrative demo garnish options for the interactive builder only.
+ * Explicitly labeled illustrative demo toppings, garnishes, and sauces for the V11 builder.
  * Kept strictly separate from verified official MENU_ITEMS.
  */
-export const BUILDER_DEMO_GARNISH_ITEMS: MenuItem[] = [
+export const BUILDER_DEMO_GARNISH_ITEMS: BuilderIngredientItem[] = [
+  // TOPPING tab
   {
     id: 'demo-beef-sukiyaki',
-    name: 'Beef Sukiyaki (Demo)',
+    name: 'Beef Sukiyaki',
     category: 'Extra order',
-    description: 'Irisan daging sapi sukiyaki ilustratif untuk demo rakit udon.',
+    description: 'Irisan daging sapi sukiyaki manis gurih (simulasi visual).',
     priceIdr: null,
     availability: 'check_official',
     officialUrl: OFFICIAL_LINKS.menus,
     imagePath: assetUrl('images/ingredients/beef-sukiyaki.png'),
     isolatedPngPath: assetUrl('images/ingredients/beef-sukiyaki.png'),
-    imageSource: 'Garnish ilustratif demo (bukan add-on resmi)',
+    imageSource: 'Topping ilustratif demo (bukan add-on resmi)',
     imageIsIllustrative: true,
+    builderTab: 'topping',
+    visualKind: 'png',
   },
   {
     id: 'demo-soft-egg',
-    name: 'Telur Ajitama (Demo)',
+    name: 'Ajitama',
     category: 'Extra order',
-    description: 'Telur setengah matang ilustratif untuk demo rakit udon.',
+    description: 'Telur setengah matang ala Jepang (simulasi visual).',
     priceIdr: null,
     availability: 'check_official',
     officialUrl: OFFICIAL_LINKS.menus,
     imagePath: assetUrl('images/ingredients/soft-egg.png'),
     isolatedPngPath: assetUrl('images/ingredients/soft-egg.png'),
-    imageSource: 'Garnish ilustratif demo (bukan add-on resmi)',
+    imageSource: 'Topping ilustratif demo (bukan add-on resmi)',
     imageIsIllustrative: true,
+    builderTab: 'topping',
+    visualKind: 'png',
   },
   {
-    id: 'demo-negi',
-    name: 'Daun Bawang (Demo)',
+    id: 'demo-bawang-sukiyaki',
+    name: 'Bawang Sukiyaki',
     category: 'Extra order',
-    description: 'Irisan daun bawang segar ilustratif untuk demo rakit udon.',
+    description: 'Tumisan bawang bombay manis gurih (simulasi visual).',
+    priceIdr: null,
+    availability: 'check_official',
+    officialUrl: OFFICIAL_LINKS.menus,
+    imageSource: 'Topping ilustratif demo',
+    imageIsIllustrative: true,
+    builderTab: 'topping',
+    visualKind: 'garnish-svg',
+    accentColor: '#A66B36',
+  },
+
+  // GARNISH tab
+  {
+    id: 'demo-negi',
+    name: 'Daun Bawang',
+    category: 'Extra order',
+    description: 'Irisan daun bawang segar (simulasi visual).',
     priceIdr: null,
     availability: 'check_official',
     officialUrl: OFFICIAL_LINKS.menus,
     imagePath: assetUrl('images/ingredients/negi-scallions.png'),
     isolatedPngPath: assetUrl('images/ingredients/negi-scallions.png'),
-    imageSource: 'Garnish ilustratif demo (bukan add-on resmi)',
+    imageSource: 'Garnish ilustratif demo',
     imageIsIllustrative: true,
+    builderTab: 'garnish',
+    visualKind: 'png',
   },
+  {
+    id: 'demo-tenkasu',
+    name: 'Tenkasu',
+    category: 'Extra order',
+    description: 'Remahan tepung tempura renyah keemasan (simulasi visual).',
+    priceIdr: null,
+    availability: 'check_official',
+    officialUrl: OFFICIAL_LINKS.menus,
+    imageSource: 'Garnish ilustratif demo',
+    imageIsIllustrative: true,
+    builderTab: 'garnish',
+    visualKind: 'garnish-svg',
+    accentColor: '#E3B258',
+  },
+  {
+    id: 'demo-wakame',
+    name: 'Wakame',
+    category: 'Extra order',
+    description: 'Rumput laut wakame segar (simulasi visual).',
+    priceIdr: null,
+    availability: 'check_official',
+    officialUrl: OFFICIAL_LINKS.menus,
+    imageSource: 'Garnish ilustratif demo',
+    imageIsIllustrative: true,
+    builderTab: 'garnish',
+    visualKind: 'garnish-svg',
+    accentColor: '#2B4F33',
+  },
+  {
+    id: 'demo-sesame',
+    name: 'Wijen Sangrai',
+    category: 'Extra order',
+    description: 'Taburan wijen putih & hitam sangrai (simulasi visual).',
+    priceIdr: null,
+    availability: 'check_official',
+    officialUrl: OFFICIAL_LINKS.menus,
+    imageSource: 'Garnish ilustratif demo',
+    imageIsIllustrative: true,
+    builderTab: 'garnish',
+    visualKind: 'garnish-svg',
+    accentColor: '#E6D2A8',
+  },
+  {
+    id: 'demo-chili-powder',
+    name: 'Bubuk Cabai',
+    category: 'Extra order',
+    description: 'Taburan shichimi togarashi pedas aromatik (simulasi visual).',
+    priceIdr: null,
+    availability: 'check_official',
+    officialUrl: OFFICIAL_LINKS.menus,
+    imageSource: 'Garnish ilustratif demo',
+    imageIsIllustrative: true,
+    builderTab: 'garnish',
+    visualKind: 'garnish-svg',
+    accentColor: '#C42B22',
+  },
+  {
+    id: 'demo-nori-strips',
+    name: 'Nori Iris',
+    category: 'Extra order',
+    description: 'Potongan rumput laut panggang halus (simulasi visual).',
+    priceIdr: null,
+    availability: 'check_official',
+    officialUrl: OFFICIAL_LINKS.menus,
+    imageSource: 'Garnish ilustratif demo',
+    imageIsIllustrative: true,
+    builderTab: 'garnish',
+    visualKind: 'garnish-svg',
+    accentColor: '#1E2822',
+  },
+
+  // SAUS tab
+  {
+    id: 'demo-spicy-mayo',
+    name: 'Spicy Mayo',
+    category: 'Extra order',
+    description: 'Saus mayones pedas creamy (simulasi visual).',
+    priceIdr: null,
+    availability: 'check_official',
+    officialUrl: OFFICIAL_LINKS.menus,
+    imageSource: 'Saus ilustratif demo',
+    imageIsIllustrative: true,
+    builderTab: 'saus',
+    visualKind: 'sauce-svg',
+    accentColor: '#E87344',
+  },
+  {
+    id: 'demo-tartar-mayo',
+    name: 'Tartar Mayo',
+    category: 'Extra order',
+    description: 'Saus tartar creamy lembut (simulasi visual).',
+    priceIdr: null,
+    availability: 'check_official',
+    officialUrl: OFFICIAL_LINKS.menus,
+    imageSource: 'Saus ilustratif demo',
+    imageIsIllustrative: true,
+    builderTab: 'saus',
+    visualKind: 'sauce-svg',
+    accentColor: '#F6ECD4',
+  },
+  {
+    id: 'demo-abura-sauce',
+    name: 'Abura Sauce',
+    category: 'Extra order',
+    description: 'Saus abura gurih manis aromatik (simulasi visual).',
+    priceIdr: null,
+    availability: 'check_official',
+    officialUrl: OFFICIAL_LINKS.menus,
+    imageSource: 'Saus ilustratif demo',
+    imageIsIllustrative: true,
+    builderTab: 'saus',
+    visualKind: 'sauce-svg',
+    accentColor: '#5B2B15',
+  },
+  {
+    id: 'demo-chili-oil',
+    name: 'Rayu Chili Oil',
+    category: 'Extra order',
+    description: 'Minyak cabai Jepang pedas harum (simulasi visual).',
+    priceIdr: null,
+    availability: 'check_official',
+    officialUrl: OFFICIAL_LINKS.menus,
+    imageSource: 'Saus ilustratif demo',
+    imageIsIllustrative: true,
+    builderTab: 'saus',
+    visualKind: 'sauce-svg',
+    accentColor: '#C2241B',
+  },
+];
+
+export const ALL_BUILDER_ITEMS: BuilderIngredientItem[] = [
+  ...BUILDER_SIDE_ITEMS,
+  ...BUILDER_DEMO_GARNISH_ITEMS,
 ];
 
 export const BUILDER_DEMO_GARNISH_IDS: readonly string[] =
   BUILDER_DEMO_GARNISH_ITEMS.map((item) => item.id);
 
-const ALL_BUILDER_INGREDIENTS_BY_ID: ReadonlyMap<string, MenuItem> = new Map([
-  ...MENU_ITEMS.map((item) => [item.id, item] as const),
-  ...BUILDER_DEMO_GARNISH_ITEMS.map((item) => [item.id, item] as const),
-]);
+const ALL_BUILDER_INGREDIENTS_BY_ID: ReadonlyMap<string, BuilderIngredientItem> = new Map(
+  ALL_BUILDER_ITEMS.map((item) => [item.id, item] as const),
+);
 
-export function getBuilderIngredientById(id: string): MenuItem | undefined {
+export function getBuilderIngredientById(id: string): BuilderIngredientItem | undefined {
   return ALL_BUILDER_INGREDIENTS_BY_ID.get(id);
 }
 
@@ -322,12 +490,12 @@ export const HERO_SLIDES: HeroSlide[] = [
     categoryTag: 'SANUKI DASHI · SUKIYAKI',
     headline: 'Niku Udon',
     subcopy:
-      'Helai udon tebal buatan tangan dalam kuah kake dashi bening yang hangat, berpadu irisan daging sapi sukiyaki manis gurih.',
+      'Udon kenyal buatan tangan dalam kuah kake dashi hangat dan irisan daging sapi sukiyaki manis gurih.',
     flavorNote: 'Hangat · Dashi bersih · Sukiyaki manis gurih',
     overheadPath: assetUrl('images/hero/niku-udon-overhead.jpg'),
     imageAlt:
-      'Foto studio overhead konseptual Niku Udon dalam mangkuk keramik gelap dengan daging sapi sukiyaki dan daun bawang',
-    accentHue: '#B51E23',
+      'Mangkuk keramik biru-putih berisi Niku Udon dengan daging sapi sukiyaki dan daun bawang',
+    accentHue: '#B71926',
   },
   {
     id: 'beef-curry',
@@ -336,26 +504,54 @@ export const HERO_SLIDES: HeroSlide[] = [
     categoryTag: 'KARI JEPANG · REMPAH HANGAT',
     headline: 'Beef Curry Udon',
     subcopy:
-      'Kuah kari Jepang pekat beraroma rempah lembut menyelimuti setiap helai udon tebal bersama irisan daging sapi sukiyaki.',
+      'Kuah kari Jepang pekat beraroma rempah lembut menyelimuti helai udon tebal dan daging sapi sukiyaki.',
     flavorNote: 'Pekat · Aromatik · Mengenyangkan',
     overheadPath: assetUrl('images/hero/beef-curry-overhead.jpg'),
     imageAlt:
-      'Foto studio overhead konseptual Beef Curry Udon dengan kuah kari Jepang keemasan dan irisan daging sapi',
-    accentHue: '#A34A19',
+      'Mangkuk keramik biru-putih berisi Beef Curry Udon dengan kuah kari Jepang keemasan',
+    accentHue: '#9B5616',
   },
   {
     id: 'spicy-tori-baitan',
     item: MENU_BY_ID.get('spicy-tori-baitan')!,
     indexLabel: '03',
-    categoryTag: 'KALDU AYAM · PEDAS BERKARAKTER',
+    categoryTag: 'KALDU AYAM · PEDAS HANGAT',
     headline: 'Spicy Tori Baitan',
     subcopy:
-      'Kaldu ayam creamy yang kaya rasa berlapis sentuhan minyak cabai pedas hangat, potongan ayam berbumbu, dan jamur shiitake.',
+      'Kaldu ayam creamy yang kaya rasa berlapis minyak cabai pedas hangat, potongan ayam berbumbu, dan jamur.',
     flavorNote: 'Creamy · Pedas hangat · Kaldu ayam gurih',
     overheadPath: assetUrl('images/hero/spicy-tori-overhead.jpg'),
     imageAlt:
-      'Foto studio overhead konseptual Spicy Tori Baitan Udon dengan kuah ayam creamy, minyak cabai, ayam pedas, dan jamur',
-    accentHue: '#9B1B20',
+      'Mangkuk keramik biru-putih berisi Spicy Tori Baitan Udon dengan kaldu ayam pedas dan jamur',
+    accentHue: '#A8321A',
+  },
+  {
+    id: 'beef-mala',
+    item: MENU_BY_ID.get('beef-mala')!,
+    indexLabel: '04',
+    categoryTag: 'MALA PEDAS · SAPI SUKIYAKI',
+    headline: 'Beef Mala Udon',
+    subcopy:
+      'Sensasi kuah mala merah beraroma rempah pedas memikat berpadu udon kenyal dan irisan daging sapi.',
+    flavorNote: 'Pedas mala · Aromatik · Berkarakter',
+    overheadPath: assetUrl('images/hero/niku-udon-overhead.jpg'),
+    imageAlt:
+      'Mangkuk keramik biru-putih berisi Beef Mala Udon berkuah merah pedas dengan daging sapi',
+    accentHue: '#790F18',
+  },
+  {
+    id: 'chicken-katsu-curry',
+    item: MENU_BY_ID.get('chicken-katsu-curry')!,
+    indexLabel: '05',
+    categoryTag: 'KATSU RENYAH · KARI JEPANG',
+    headline: 'Katsu Curry Udon',
+    subcopy:
+      'Potongan chicken katsu renyah keemasan disajikan di atas udon kenyal dan kuah kari Jepang hangat.',
+    flavorNote: 'Renyah · Kari pekat · Gurih memuaskan',
+    overheadPath: assetUrl('images/hero/chicken-katsu-curry-overhead.jpg'),
+    imageAlt:
+      'Mangkuk keramik biru-putih berisi Chicken Katsu Curry Udon dengan potongan katsu renyah',
+    accentHue: '#8D5B15',
   },
 ];
 

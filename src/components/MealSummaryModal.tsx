@@ -2,8 +2,11 @@ import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import gsap from 'gsap';
 import { ArrowRight, Check, ShoppingBag, X } from 'lucide-react';
+import { isPlateIngredient } from '../data/bowlLayout';
+import { getBuilderIngredientById } from '../data/menu';
 import { OFFICIAL_PRICE_FALLBACK } from '../utils/formatCurrency';
 import { AssembledMeal } from './AssembledMeal';
+import { TempuraServingPlate } from './TempuraServingPlate';
 
 export interface SavedMealSnapshot {
   baseId: string;
@@ -21,11 +24,6 @@ interface MealSummaryModalProps {
   onExploreMenu: () => void;
 }
 
-/**
- * V6 Shared-Element Builder -> Meal Summary Transformation:
- * Lifts the exact assembled bowl from its builder rect into a dedicated editorial
- * presentation overlay (zero page height push!), and reverses cleanly on close.
- */
 export function MealSummaryModal({
   meal,
   reducedMotion,
@@ -53,7 +51,6 @@ export function MealSummaryModal({
     };
     window.addEventListener('keydown', onKeyDown);
 
-    // Shared-element entrance choreography (720ms)
     const cardEl = cardRef.current;
     const bowlEl = bowlSlotRef.current;
     const backdropEl = backdropRef.current;
@@ -67,7 +64,6 @@ export function MealSummaryModal({
           { opacity: 1, scale: 1, y: 0, duration: 0.48, ease: 'power3.out' },
         );
 
-        // FLIP-style shared bowl flight from the builder bowl's exact viewport rect!
         if (meal.originRect && meal.originRect.width > 0) {
           const destRect = bowlEl.getBoundingClientRect();
           if (destRect.width > 0) {
@@ -83,15 +79,8 @@ export function MealSummaryModal({
 
             gsap.fromTo(
               bowlEl,
-              { x: dx, y: dy, scale: scaleFrom, rotation: -4 },
-              {
-                x: 0,
-                y: 0,
-                scale: 1,
-                rotation: 0,
-                duration: 0.68,
-                ease: 'power3.inOut',
-              },
+              { x: dx, y: dy, scale: scaleFrom, rotation: -6 },
+              { x: 0, y: 0, scale: 1, rotation: 0, duration: 0.68, ease: 'power3.inOut' },
             );
           }
         }
@@ -100,14 +89,7 @@ export function MealSummaryModal({
         gsap.fromTo(
           listItems,
           { y: 12, opacity: 0 },
-          {
-            y: 0,
-            opacity: 1,
-            duration: 0.36,
-            stagger: 0.05,
-            delay: 0.22,
-            ease: 'power2.out',
-          },
+          { y: 0, opacity: 1, duration: 0.36, stagger: 0.05, delay: 0.22, ease: 'power2.out' },
         );
       });
 
@@ -126,6 +108,8 @@ export function MealSummaryModal({
 
   if (!meal || typeof document === 'undefined') return null;
 
+  const plateSideIds = meal.sideIds.filter((id) => isPlateIngredient(id));
+
   return createPortal(
     <div
       ref={backdropRef}
@@ -143,24 +127,32 @@ export function MealSummaryModal({
         aria-labelledby="v6-summary-heading"
         data-testid="saved-receipt-card"
       >
-        {/* Left Crimson Editorial Stage with Shared Assembled Bowl */}
+        {/* Left Crimson Editorial Stage with Shared Blue-and-White Bowl + Physical Tempura Plate */}
         <div className="v6-summary-left">
           <span className="saved-receipt-kicker">RACIKAN TERSIMPAN · DEMO LOKAL</span>
           <h3 id="v6-summary-heading" className="v6-summary-dish">
             {meal.baseName}
           </h3>
 
-          <div ref={bowlSlotRef} className="v6-summary-bowl-slot">
-            <AssembledMeal
-              baseId={meal.baseId}
-              sideIds={meal.sideIds}
-              size="md"
-              reducedMotion={reducedMotion}
-            />
+          <div className={`v11-summary-visual-row${plateSideIds.length > 0 ? ' has-plate' : ''}`}>
+            <div ref={bowlSlotRef} className="v6-summary-bowl-slot">
+              <AssembledMeal
+                baseId={meal.baseId}
+                sideIds={meal.sideIds}
+                size="md"
+                reducedMotion={reducedMotion}
+              />
+            </div>
+
+            {plateSideIds.length > 0 ? (
+              <div className="v11-summary-plate-slot">
+                <TempuraServingPlate plateSideIds={plateSideIds} interactive={false} />
+              </div>
+            ) : null}
           </div>
 
           <span className="saved-receipt-kicker">
-            1 Mangkuk · {meal.sideIds.length} Bahan Terpasang
+            1 Mangkuk · {meal.sideIds.length} Bahan Terpilih
           </span>
           <span className="saved-receipt-check" aria-hidden="true">
             <Check size={20} strokeWidth={3} />
@@ -194,13 +186,17 @@ export function MealSummaryModal({
               <span>{meal.baseName}</span>
               <span>Udon Dasar</span>
             </li>
-            {meal.sideNames.length > 0 ? (
-              meal.sideNames.map((name) => (
-                <li key={name} data-summary-stagger>
-                  <span>+ {name}</span>
-                  <span>Di mangkuk</span>
-                </li>
-              ))
+            {meal.sideIds.length > 0 ? (
+              meal.sideIds.map((id) => {
+                const item = getBuilderIngredientById(id);
+                const label = item?.name ?? id;
+                return (
+                  <li key={id} data-summary-stagger>
+                    <span>+ {label}</span>
+                    <span>{isPlateIngredient(id) ? 'Piring tempura' : 'Di mangkuk'}</span>
+                  </li>
+                );
+              })
             ) : (
               <li className="is-muted" data-summary-stagger>
                 <span>Tanpa bahan tambahan</span>
