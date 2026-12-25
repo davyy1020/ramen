@@ -118,6 +118,7 @@ export function AssembledMeal({
             widthPct: 24,
             rotateDeg: 0,
             zIndex: 4,
+            contactShadow: 'drop-shadow(3px 7px 10px rgba(18, 10, 6, 0.48))',
           };
           const pngSrc = side.isolatedPngPath ?? side.imagePath;
           if (!pngSrc) return null;
@@ -129,6 +130,9 @@ export function AssembledMeal({
             zIndex: layout.zIndex,
             transform: `translate(-50%, -50%) rotate(${layout.rotateDeg}deg)`,
           };
+
+          const imgStyle: React.CSSProperties | undefined =
+            size === 'sm' ? undefined : { filter: layout.contactShadow };
 
           if (onRemoveSide) {
             return (
@@ -149,6 +153,7 @@ export function AssembledMeal({
                   src={pngSrc}
                   alt={side.name}
                   className="assembled-ingredient-img"
+                  style={imgStyle}
                   draggable={false}
                 />
               </button>
@@ -169,6 +174,7 @@ export function AssembledMeal({
                 src={pngSrc}
                 alt={side.name}
                 className="assembled-ingredient-img"
+                style={imgStyle}
                 draggable={false}
               />
             </div>

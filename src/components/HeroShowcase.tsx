@@ -15,11 +15,17 @@ interface HeroShowcaseProps {
 }
 
 const DISH_ATMOSPHERES: Record<string, string> = {
-  niku: 'radial-gradient(circle at 72% 46%, rgba(196, 154, 108, 0.25) 0%, rgba(244, 233, 210, 0) 62%)',
+  niku: 'radial-gradient(circle at 72% 46%, rgba(196, 154, 108, 0.26) 0%, rgba(244, 233, 210, 0) 62%)',
   'beef-curry':
-    'radial-gradient(circle at 72% 46%, rgba(184, 126, 46, 0.28) 0%, rgba(244, 233, 210, 0) 64%)',
+    'radial-gradient(circle at 72% 46%, rgba(184, 126, 46, 0.3) 0%, rgba(244, 233, 210, 0) 64%)',
   'spicy-tori-baitan':
-    'radial-gradient(circle at 72% 46%, rgba(184, 34, 39, 0.22) 0%, rgba(244, 233, 210, 0) 64%)',
+    'radial-gradient(circle at 72% 46%, rgba(184, 34, 39, 0.24) 0%, rgba(244, 233, 210, 0) 64%)',
+};
+
+const COMPACT_TAB_LABELS: Record<string, string> = {
+  niku: 'Niku',
+  'beef-curry': 'Beef Curry',
+  'spicy-tori-baitan': 'Spicy Tori',
 };
 
 export function HeroShowcase({
@@ -35,7 +41,8 @@ export function HeroShowcase({
   const outgoing = prevIndex !== null && prevIndex !== activeIndex ? HERO_SLIDES[prevIndex] : null;
 
   const heroRef = useRef<HTMLElement | null>(null);
-  const titleRef = useRef<HTMLHeadingElement | null>(null);
+  const incomingTitleRef = useRef<HTMLHeadingElement | null>(null);
+  const outgoingTitleRef = useRef<HTMLSpanElement | null>(null);
   const metaRef = useRef<HTMLDivElement | null>(null);
   const subRef = useRef<HTMLParagraphElement | null>(null);
   const incomingMaskRef = useRef<HTMLDivElement | null>(null);
@@ -59,7 +66,6 @@ export function HeroShowcase({
     selectDish(nextIdx);
   };
 
-  // Optional accessible auto-cycle when user enables Play (pauses under reduced motion)
   useEffect(() => {
     if (!autoPlay || reducedMotion) return;
     const timer = window.setInterval(() => {
@@ -69,7 +75,7 @@ export function HeroShowcase({
     return () => window.clearInterval(timer);
   }, [autoPlay, reducedMotion, onSelectIndex]);
 
-  // Synchronized Utensil-Driven Clip-Path Reveal (780ms)
+  // Synchronized Utensil-Driven Clip-Path Reveal + Overlapping Outgoing/Incoming Headlines (Zero Empty Flash!)
   useEffect(() => {
     const previousIdx = lastIndexRef.current;
     lastIndexRef.current = activeIndex;
@@ -95,18 +101,17 @@ export function HeroShowcase({
       },
     });
 
-    // Stage 1: Lift utensil to left rim (110ms)
+    // Stage 1: Lift utensil to left rim
     tl.fromTo(
       utensilEl,
       { left: '96%', rotation: 16, y: 0, scale: 1 },
-      { left: '-4%', rotation: -6, y: -14, scale: 1.05, duration: 0.14, ease: 'power2.out' },
+      { left: '-4%', rotation: -7, y: -16, scale: 1.06, duration: 0.14, ease: 'power2.out' },
       0,
     );
 
-    // Set initial mask completely concealed on the left before sweep
     gsap.set(maskEl, { clipPath: 'inset(0% 100% 0% 0%)' });
 
-    // Stage 2: Sweep utensil left-to-right across the stationary bowl, revealing incoming dish pixel-synced
+    // Stage 2: Sweep utensil left-to-right synced pixel-for-pixel with incoming food mask
     tl.to(
       proxy,
       {
@@ -123,7 +128,7 @@ export function HeroShowcase({
       0.12,
     );
 
-    // Stage 3: Settle utensil back into resting diagonal beside right rim
+    // Stage 3: Settle utensil back to resting diagonal
     tl.to(
       utensilEl,
       {
@@ -137,29 +142,37 @@ export function HeroShowcase({
       0.72,
     );
 
-    // Synchronized editorial text mask reveal
-    if (metaRef.current) {
+    // Overlapping outgoing + incoming headline transition (never blank!)
+    if (outgoingTitleRef.current) {
       tl.fromTo(
-        metaRef.current,
-        { y: 10, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.36, ease: 'power2.out' },
+        outgoingTitleRef.current,
+        { yPercent: 0, opacity: 1 },
+        { yPercent: -102, opacity: 0, duration: 0.38, ease: 'power2.in' },
+        0.06,
+      );
+    }
+    if (incomingTitleRef.current) {
+      tl.fromTo(
+        incomingTitleRef.current,
+        { yPercent: 102, opacity: 0.35 },
+        { yPercent: 0, opacity: 1, duration: 0.48, ease: 'power3.out' },
         0.1,
       );
     }
-    if (titleRef.current) {
+    if (metaRef.current) {
       tl.fromTo(
-        titleRef.current,
-        { yPercent: 105, opacity: 0.2 },
-        { yPercent: 0, opacity: 1, duration: 0.52, ease: 'power3.out' },
-        0.14,
+        metaRef.current,
+        { y: 8, opacity: 0.3 },
+        { y: 0, opacity: 1, duration: 0.34, ease: 'power2.out' },
+        0.08,
       );
     }
     if (subRef.current) {
       tl.fromTo(
         subRef.current,
-        { y: 12, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.44, ease: 'power2.out' },
-        0.2,
+        { y: 10, opacity: 0.25 },
+        { y: 0, opacity: 1, duration: 0.42, ease: 'power2.out' },
+        0.14,
       );
     }
 
@@ -190,7 +203,7 @@ export function HeroShowcase({
         />
       </div>
 
-      {/* Layer 2: Dish-specific atmospheric wash */}
+      {/* Layer 2: Dish-specific atmospheric light wash */}
       <div
         className="v5-hero-atmosphere"
         aria-hidden="true"
@@ -200,14 +213,23 @@ export function HeroShowcase({
       />
 
       <div className="container v5-hero-grid">
-        {/* Left editorial typography column — fixed slots guarantee <= 2px scroll displacement */}
+        {/* Left editorial typography column — tight rhythm, overlapping titles, single-row tabs */}
         <div className="v5-hero-copy">
           <div ref={metaRef} className="v5-hero-tag-row">
             <span className="v3-hero-tag">{current.categoryTag}</span>
           </div>
 
-          <div className="v5-hero-title-mask">
-            <h1 ref={titleRef} className="v3-hero-title">
+          <div className="v7-hero-title-mask">
+            {outgoing ? (
+              <span
+                ref={outgoingTitleRef}
+                className="v3-hero-title v7-hero-title-outgoing"
+                aria-hidden="true"
+              >
+                {outgoing.headline}
+              </span>
+            ) : null}
+            <h1 ref={incomingTitleRef} className="v3-hero-title v7-hero-title-incoming">
               {current.headline}
             </h1>
           </div>
@@ -228,9 +250,9 @@ export function HeroShowcase({
             </a>
           </div>
 
-          {/* Stationary editorial dish controls */}
-          <div className="v3-hero-switcher" aria-label="Pilih hidangan unggulan">
-            <div className="v3-switcher-tabs" role="tablist" aria-label="Pilih hidangan hero">
+          {/* Compact single-row dish switcher — zero awkward 2nd-row wrap */}
+          <div className="v7-hero-switcher" aria-label="Pilih hidangan unggulan">
+            <div className="v7-switcher-tabs" role="tablist" aria-label="Pilih hidangan hero">
               {HERO_SLIDES.map((slide, idx) => {
                 const isSelected = idx === activeIndex;
                 return (
@@ -243,7 +265,9 @@ export function HeroShowcase({
                     onClick={() => selectDish(idx)}
                   >
                     <span className="v3-switcher-num">{slide.indexLabel}</span>
-                    <span className="v3-switcher-name">{slide.headline}</span>
+                    <span className="v3-switcher-name">
+                      {COMPACT_TAB_LABELS[slide.id] ?? slide.headline}
+                    </span>
                   </button>
                 );
               })}
@@ -258,7 +282,7 @@ export function HeroShowcase({
                   aria-label={autoPlay ? 'Jeda rotasi hidangan otomatis' : 'Putar rotasi hidangan otomatis'}
                   aria-pressed={autoPlay}
                 >
-                  {autoPlay ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
+                  {autoPlay ? <Pause size={15} aria-hidden="true" /> : <Play size={15} aria-hidden="true" />}
                 </button>
               ) : null}
               <button
@@ -281,9 +305,13 @@ export function HeroShowcase({
           </div>
         </div>
 
-        {/* Right stationary bowl anchor with utensil-driven clip-path mask transition */}
+        {/* Right stationary bowl anchor with utensil-driven clip-path mask + subtle rising steam */}
         <div className="v3-hero-stage">
           <div className="v3-hero-ring" aria-hidden="true" />
+
+          {!reducedMotion && !bowlHiddenByScroll ? (
+            <div className="v7-bowl-steam" aria-hidden="true" />
+          ) : null}
 
           <div
             ref={heroBowlRef}
@@ -291,21 +319,18 @@ export function HeroShowcase({
             style={{ visibility: bowlHiddenByScroll ? 'hidden' : 'visible' }}
             data-testid="hero-bowl-anchor"
           >
-            {/* Preload all 3 dish images offscreen so zero blank frames occur */}
             <div className="v6-preload-hidden" aria-hidden="true">
               {HERO_SLIDES.map((s) => (
                 <img key={s.id} src={s.overheadPath} alt="" loading="eager" />
               ))}
             </div>
 
-            {/* Outgoing dish layer (stays underneath while incoming wipes over it) */}
             {outgoing ? (
               <div className="v6-bowl-layer v6-bowl-layer--outgoing" aria-hidden="true">
                 <OverheadBowl src={outgoing.overheadPath} alt="" priority cropScale={1.66} />
               </div>
             ) : null}
 
-            {/* Incoming / Active dish layer (revealed via synchronized clip-path wipe) */}
             <div ref={incomingMaskRef} className="v6-bowl-layer v6-bowl-layer--incoming">
               <OverheadBowl
                 src={current.overheadPath}
@@ -315,7 +340,6 @@ export function HeroShowcase({
               />
             </div>
 
-            {/* Independent Utensil Layer sweeping in lockstep with the clip-path boundary */}
             <div ref={utensilSweepRef} className="v6-hero-utensil-wrap" aria-hidden="true">
               <UtensilChopsticks />
             </div>

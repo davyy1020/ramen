@@ -377,7 +377,7 @@ export function UdonBuilder({
               baseId={state.baseId}
               sideIds={state.sideIds}
               inFlightSideIds={inFlightSideIds}
-              bowlHiddenByScroll={bowlHiddenByScroll}
+              bowlHiddenByScroll={bowlHiddenByScroll || Boolean(savedMeal)}
               reducedMotion={reducedMotion}
               bowlContainerRef={builderBowlRef}
               onRemoveSide={(sideId) => {

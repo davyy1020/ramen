@@ -22,6 +22,7 @@ All visual assets in `public/images/` are **original conceptual AI culinary visu
 | `texture/hinoki-tabletop.jpg` | Interactive Builder dining tabletop | 90° Overhead 16:9 Studio JPEG | Original natural Japanese Hinoki cypress wood planks photograph |
 | `texture/footer-wheat-craft-art.jpg` | Artistic Footer full-bleed panorama | 16:9 Editorial Woodblock JPEG | Original Sanuki wheat stalks, stoneware bowls, steam & vermilion sun on charcoal paper |
 | `craft/handmade-udon.jpg` | Craft Story Chapter 01 | 4:3 Editorial JPEG | Original conceptual handmade udon dough photography |
+| `craft/crispy-tempura-editorial.jpg` | Craft Story Chapter 03 (Tempura) | 4:3 Editorial JPEG | Original conceptual warm editorial tempura assortment photography |
 | `craft/outlet-atmosphere.jpg` | Outlet Section 50/50 split | 16:9 Architectural JPEG | Original conceptual Japanese open-kitchen interior |
 | `menu/rice-donburi-concept.jpg` | Rice category catalogue | 4:3 Editorial JPEG | Original conceptual Japanese donburi photography |
 

@@ -30,10 +30,11 @@ function lerp(a: number, b: number, t: number): number {
 }
 
 /**
- * V6 Scroll-Driven Shared Bowl Handoff (Hero -> Builder):
- * Interpolates a single fixed visual bowl across the boundary between #home and #build
- * using live getBoundingClientRect() measurements + synchronized chopsticks clip-path wipe
- * transforming the finished Hero dish into the Builder base bowl (preserving any user toppings).
+ * V7 Scroll-Driven Shared Bowl Handoff (Hero -> Builder):
+ * - Curved organic visual trajectory (subtle horizontal arc) instead of linear diagonal movement.
+ * - Strictly isolated stacking contexts + complementary clip-path masks on BOTH layers
+ *   so customized builder toppings NEVER bleed over Hero dishes during forward or reverse scroll.
+ * - Completes landing cleanly before builder Save/controls enter focus.
  */
 export function ScrollBowlTransition({
   heroBowlRef,
@@ -46,6 +47,7 @@ export function ScrollBowlTransition({
 }: ScrollBowlTransitionProps) {
   const [handoffActive, setHandoffActive] = useState(false);
   const overlayBowlRef = useRef<HTMLDivElement | null>(null);
+  const builderMaskLayerRef = useRef<HTMLDivElement | null>(null);
   const heroMaskLayerRef = useRef<HTMLDivElement | null>(null);
   const utensilRef = useRef<HTMLDivElement | null>(null);
   const isActiveRef = useRef(false);
@@ -65,8 +67,8 @@ export function ScrollBowlTransition({
 
     const st = ScrollTrigger.create({
       trigger: buildSection,
-      start: 'top 94%',
-      end: 'top 22%',
+      start: 'top 92%',
+      end: 'top 30%',
       scrub: true,
       invalidateOnRefresh: true,
       onUpdate: (self) => {
@@ -82,7 +84,8 @@ export function ScrollBowlTransition({
         const heroEl = heroBowlRef.current;
         const builderEl = builderBowlRef.current;
         const overlayEl = overlayBowlRef.current;
-        const maskEl = heroMaskLayerRef.current;
+        const builderMaskEl = builderMaskLayerRef.current;
+        const heroMaskEl = heroMaskLayerRef.current;
         const utensilEl = utensilRef.current;
 
         if (!active || !heroEl || !builderEl || !overlayEl) return;
@@ -91,13 +94,15 @@ export function ScrollBowlTransition({
         const bRect = builderEl.getBoundingClientRect();
         if (hRect.width <= 0 || bRect.width <= 0) return;
 
-        // Smooth eased position & scale interpolation across section boundary
-        const moveT = clamp01((p - 0.05) / 0.85);
-        const easedMove = moveT < 0.5
-          ? 2 * moveT * moveT
-          : 1 - Math.pow(-2 * moveT + 2, 2) / 2;
+        // Smooth eased interpolation with gentle organic curve (non-mechanical)
+        const moveT = clamp01((p - 0.04) / 0.88);
+        const easedMove =
+          moveT < 0.5
+            ? 2 * moveT * moveT
+            : 1 - Math.pow(-2 * moveT + 2, 2) / 2;
 
-        const x = lerp(hRect.left, bRect.left, easedMove);
+        const arcX = Math.sin(easedMove * Math.PI) * -26;
+        const x = lerp(hRect.left, bRect.left, easedMove) + arcX;
         const y = lerp(hRect.top, bRect.top, easedMove);
         const size = lerp(hRect.width, bRect.width, easedMove);
 
@@ -105,19 +110,21 @@ export function ScrollBowlTransition({
         overlayEl.style.width = `${size}px`;
         overlayEl.style.height = `${size}px`;
 
-        // Progress 0.30 -> 0.78: chopsticks sweep left->right across bowl,
-        // concealing the finished hero dish and revealing the builder base bowl beneath!
-        const wipeT = clamp01((p - 0.28) / 0.5);
+        // Complementary clip-path masks prevent ANY topping bleed during forward OR reverse scroll!
+        const wipeT = clamp01((p - 0.26) / 0.52);
         const wipePct = wipeT * 100;
+        const rightClip = Math.max(0, 100 - wipePct);
 
-        if (maskEl) {
-          maskEl.style.clipPath = `inset(0% 0% 0% ${wipePct}%)`;
+        if (heroMaskEl) {
+          heroMaskEl.style.clipPath = `inset(0% 0% 0% ${wipePct}%)`;
+        }
+        if (builderMaskEl) {
+          builderMaskEl.style.clipPath = `inset(0% ${rightClip}% 0% 0%)`;
         }
 
         if (utensilEl) {
-          // Utensil moves from left edge (-4%) to right tabletop edge (104%) in lockstep with wipePct
           const utensilLeft = -4 + wipePct * 1.08;
-          const rot = lerp(-4, 0, wipeT);
+          const rot = lerp(-5, 0, wipeT);
           utensilEl.style.left = `${utensilLeft}%`;
           utensilEl.style.transform = `translate(-50%, -50%) rotate(${rot}deg)`;
         }
@@ -160,8 +167,8 @@ export function ScrollBowlTransition({
       data-testid="scroll-bowl-handoff"
     >
       <div ref={overlayBowlRef} className="v6-scroll-bowl-frame">
-        {/* Target Layer: Current Builder Bowl (preserves any existing user toppings!) */}
-        <div className="v6-bowl-layer">
+        {/* Isolated Builder Composition Layer (clipped cleanly to left of chopsticks) */}
+        <div ref={builderMaskLayerRef} className="v7-handoff-layer v7-handoff-layer--builder">
           <AssembledMeal
             baseId={builderBaseId}
             sideIds={builderSideIds}
@@ -170,8 +177,8 @@ export function ScrollBowlTransition({
           />
         </div>
 
-        {/* Outgoing Layer: Finished Hero Dish progressively masked away by sweeping chopsticks */}
-        <div ref={heroMaskLayerRef} className="v6-bowl-layer v6-bowl-layer--incoming">
+        {/* Isolated Hero Dish Layer (clipped cleanly to right of chopsticks — zero topping bleed!) */}
+        <div ref={heroMaskLayerRef} className="v7-handoff-layer v7-handoff-layer--hero">
           <OverheadBowl
             src={heroSlide.overheadPath}
             alt=""

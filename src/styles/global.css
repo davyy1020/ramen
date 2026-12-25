@@ -3341,7 +3341,7 @@ a {
   height: 100%;
   object-fit: cover;
   object-position: center bottom;
-  opacity: 0.72;
+  opacity: 0.96;
 }
 
 .v5-footer-scrim {
@@ -3349,9 +3349,10 @@ a {
   inset: 0;
   background: linear-gradient(
     180deg,
-    rgba(20, 17, 15, 0.82) 0%,
-    rgba(20, 17, 15, 0.52) 55%,
-    rgba(20, 17, 15, 0.78) 100%
+    rgba(20, 17, 15, 0.8) 0%,
+    rgba(20, 17, 15, 0.44) 48%,
+    rgba(20, 17, 15, 0.16) 82%,
+    rgba(20, 17, 15, 0.56) 100%
   );
 }
 
@@ -3507,8 +3508,8 @@ a {
   position: fixed;
   inset: 0;
   z-index: 125;
-  background: rgba(25, 22, 17, 0.74);
-  backdrop-filter: blur(8px);
+  background: rgba(25, 22, 17, 0.56);
+  backdrop-filter: blur(3px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -3576,6 +3577,110 @@ a {
 
   .v6-hero-utensil-wrap {
     height: 82%;
+  }
+}
+
+/* ==========================================================================
+   V7 ISOLATED HANDOFF LAYERS, OVERLAPPING HERO HEADLINE, STEAM & SINGLE-ROW TABS
+   ========================================================================== */
+.v7-handoff-layer {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  isolation: isolate;
+  will-change: clip-path;
+}
+
+.v7-handoff-layer--builder {
+  z-index: 1;
+}
+
+.v7-handoff-layer--hero {
+  z-index: 3;
+}
+
+.v7-hero-title-mask {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  min-height: calc(var(--text-hero) * 2.02);
+  margin-bottom: 8px;
+}
+
+.v7-hero-title-outgoing {
+  position: absolute;
+  inset: 0 0 auto 0;
+  margin: 0;
+  pointer-events: none;
+}
+
+.v7-hero-title-incoming {
+  position: relative;
+  margin: 0;
+}
+
+.v7-hero-switcher {
+  width: 100%;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.v7-switcher-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 16px;
+}
+
+.v7-bowl-steam {
+  position: absolute;
+  top: 4%;
+  left: 50%;
+  width: 60%;
+  height: 44%;
+  transform: translateX(-50%);
+  z-index: 4;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 38% 60%, rgba(255, 250, 242, 0.22), transparent 62%),
+    radial-gradient(ellipse at 64% 45%, rgba(255, 250, 242, 0.18), transparent 58%);
+  filter: blur(12px);
+  animation: v7SteamRise 7s ease-in-out infinite;
+}
+
+@keyframes v7SteamRise {
+  0%,
+  100% {
+    opacity: 0.28;
+    transform: translateX(-50%) translateY(6px) scale(0.96);
+  }
+  50% {
+    opacity: 0.55;
+    transform: translateX(-48%) translateY(-12px) scale(1.04);
+  }
+}
+
+@media (max-width: 767px) {
+  .v7-hero-title-mask {
+    min-height: 5.5rem;
+  }
+
+  .v7-hero-switcher {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .v7-switcher-tabs {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .v7-bowl-steam {
+    display: none;
   }
 }
 

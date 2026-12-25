@@ -10,7 +10,7 @@ describe('Marugame Udon Redesign Prototype — Core User Flows', () => {
 
     expect(screen.getByRole('heading', { level: 1, name: 'Niku Udon' })).toBeInTheDocument();
 
-    await user.click(screen.getByRole('tab', { name: /Beef Curry Udon/i }));
+    await user.click(screen.getByRole('tab', { name: /Beef Curry/i }));
     expect(
       screen.getByRole('heading', { level: 1, name: 'Beef Curry Udon' }),
     ).toBeInTheDocument();

@@ -35,9 +35,9 @@ const CRAFT_CHAPTERS = [
     title: 'Kontras renyah di sisi mangkuk.',
     description:
       'Ebi Tempura, Chicken Katsu, Kakiage, Nori Tempura, dan Chikuwa menghadirkan tekstur renyah keemasan yang melengkapi kelembutan mie udon.',
-    imagePath: assetUrl('images/hero/beef-curry-udon.jpg'),
+    imagePath: assetUrl('images/craft/crispy-tempura-editorial.jpg'),
     imageAlt:
-      'Ilustrasi konseptual sajian udon dan pelengkap kuliner Jepang dalam pencahayaan hangat',
+      'Ilustrasi konseptual aneka tempura renyah keemasan termasuk Ebi Tempura, Kakiage, dan Chicken Katsu di atas piring keramik gelap',
   },
 ];
 

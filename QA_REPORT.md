@@ -36,6 +36,13 @@ Tested in Chrome across **7 viewports**:
 - **Network 404s**: `0` (all 29 assets returned `200`/`304`)
 
 ## 4. Known Minor Limitations
-- Under close high-zoom inspection on dark broth, a very faint soft underside highlight can still appear on individual de-fringed tempura cutouts; no rectangular borders or harsh white halos remain.
 - Local outlet examples are verified Jakarta locations only; nationwide outlet search and live official pricing/ordering are routed to `https://www.marugameudon.co.id/`.
 - Automated Lighthouse CLI and Playwright E2E packages are not installed in this workspace; browser QA was performed directly in Chrome via DevTools.
+
+## 5. V6–V7 Motion Continuity & Visual Realism Addendum
+- **Hero V7 (`1440×900`, `1366×768`)**: **PASS** — Compact single-row tabs (`01 Niku`, `02 Beef Curry`, `03 Spicy Tori`), tight eyebrow-to-headline rhythm, overlapping outgoing/incoming headlines (never blank), utensil-driven clip-path reveal, subtle rising bowl steam, and `scrollY = 0`.
+- **Reverse-Scroll Topping Bleed Fix**: **PASS** — Isolated stacking contexts (`isolation: isolate`) + complementary clip-path masks on both Builder and Hero layers keep all 5 customized toppings strictly on the Builder side of the vertical chopsticks sweep during forward and reverse scroll; Hero renders pure featured dishes at `scrollY = 0` while Builder retains all 5 toppings.
+- **Matte-Choked Transparent PNGs & Natural Culinary Plating**: **PASS** — 2-pixel inward matte-choke + dark-edge color decontamination eliminated white edge halos; asymmetrical coordinates + individualized directional contact shadows (`src/data/bowlLayout.ts`) create natural plated depth.
+- **Summary Modal Zero Ghosting**: **PASS** — Underlying builder bowl hides cleanly while `.v6-summary-stage` is open over a grounded warm scrim; Escape restores builder state.
+- **Tempura Craft Story Photo & Vivid Artistic Footer**: **PASS** — Dedicated `crispy-tempura-editorial.jpg` (`200 OK`) in Chapter 03; brightened Footer panorama (`opacity: 0.96` with directional top scrim) showcases golden Sanuki wheat, stoneware bowls, and vermilion sun with crisp link legibility.
+- **Responsive (`1920`, `1440`, `1366`, `390`, `360`)**: **PASS** — 0 console errors, 0 network 404s, 0 horizontal overflow.

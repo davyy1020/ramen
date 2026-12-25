@@ -4,17 +4,54 @@ export interface PlatedCoordinate {
   widthPct: number;
   rotateDeg: number;
   zIndex: number;
+  /** Individualized directional contact shadow so each tempura feels seated on warm udon */
+  contactShadow: string;
 }
 
 /**
- * Calibrated normalized bowl-canvas coordinates (0–100%) so all 5 tempura ingredients
- * sit naturally INSIDE the inner stoneware rim with realistic relative proportions
- * and generous visible handmade udon noodles in the center.
+ * V7 Natural Culinary Composition Engine:
+ * Asymmetrical chef-plated coordinates with natural scale variation, controlled overlap,
+ * and individualized directional contact shadows — keeping handmade noodles visible in center.
  */
 export const BOWL_INGREDIENT_LAYOUTS: Readonly<Record<string, PlatedCoordinate>> = {
-  'nori-tempura': { leftPct: 30, topPct: 31, widthPct: 21, rotateDeg: -16, zIndex: 2 },
-  chikuwa: { leftPct: 50, topPct: 26, widthPct: 22, rotateDeg: -12, zIndex: 3 },
-  'ebi-tempura': { leftPct: 68, topPct: 36, widthPct: 28, rotateDeg: 14, zIndex: 5 },
-  'chicken-katsu': { leftPct: 35, topPct: 65, widthPct: 30, rotateDeg: -10, zIndex: 4 },
-  'kakiage-tempura': { leftPct: 66, topPct: 64, widthPct: 25, rotateDeg: 8, zIndex: 6 },
+  'nori-tempura': {
+    leftPct: 29,
+    topPct: 30,
+    widthPct: 20,
+    rotateDeg: -22,
+    zIndex: 2,
+    contactShadow: 'drop-shadow(3px 5px 7px rgba(18, 10, 6, 0.48))',
+  },
+  chikuwa: {
+    leftPct: 52,
+    topPct: 27,
+    widthPct: 23,
+    rotateDeg: 18,
+    zIndex: 3,
+    contactShadow: 'drop-shadow(3px 6px 8px rgba(18, 10, 6, 0.5))',
+  },
+  'ebi-tempura': {
+    leftPct: 69,
+    topPct: 39,
+    widthPct: 31,
+    rotateDeg: 11,
+    zIndex: 5,
+    contactShadow: 'drop-shadow(4px 8px 11px rgba(18, 10, 6, 0.54))',
+  },
+  'chicken-katsu': {
+    leftPct: 34,
+    topPct: 64,
+    widthPct: 33,
+    rotateDeg: -8,
+    zIndex: 4,
+    contactShadow: 'drop-shadow(4px 9px 12px rgba(18, 10, 6, 0.56))',
+  },
+  'kakiage-tempura': {
+    leftPct: 66,
+    topPct: 67,
+    widthPct: 25,
+    rotateDeg: 14,
+    zIndex: 6,
+    contactShadow: 'drop-shadow(4px 7px 10px rgba(18, 10, 6, 0.52))',
+  },
 };
