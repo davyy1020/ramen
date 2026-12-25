@@ -38,3 +38,13 @@ Default eases: power2.out for reveal, power3.inOut for hero; spring damping 24�
 
 ## Scroll choreography
 Homepage starts in normal document flow: hero → craft → builder → featured menu → catalogue → visit → app/footer. Provide full access without JS animations. Prefer one or two major GSAP scroll-driven sequences; do not pin every section. Hero optional sticky visual only if tested at small heights. For ScrollTrigger pin, reserve height, avoid nested overflow, kill triggers on breakpoint change. Use gsap.matchMedia for reduced motion/desktop. No animations that hide content before load in JS-disabled fallback.
+
+---
+
+## V5 Implemented Motion & Physical Flight Architecture
+- **Hero Zero-Shift Transitions (`HeroShowcase.tsx`)**: Fixed desktop hero height (`clamp(640px, calc(100svh - var(--header-height)), 860px)`), `overflow-anchor: none`, reserved headline mask (`overflow: hidden`) & subcopy height slots, preloaded absolute-stacked overhead bowls, and `gsap.killTweensOf(...)` before every transition so rapid consecutive clicks produce `<= 2px` vertical scroll displacement. Outgoing bowl exits (`450ms`, scale `0.88`, ±11° rotate, ±42px X), incoming bowl enters (`640ms`, `power3.out`), synchronized with `yPercent: 105 → 0` clipped title reveal and per-dish atmospheric light wash.
+- **Physical Ingredient Flight & Landing (`UdonBuilder.tsx` + `AssembledMeal.tsx`)**:
+  - *Click/Tap*: Captures source element `getBoundingClientRect()` and computes normalized bowl target coordinates from `src/data/bowlLayout.ts`, spawns a `position: fixed` transparent PNG portal (`z-index: 160`), and runs a 3-phase GSAP timeline: **Pickup (`100ms`) → Arc Travel (`320ms`, `power3.inOut`) → Landing Settle (`120ms`, `power2.out`)**. The persistent layer inside `<AssembledMeal />` is masked via `inFlightSideIds` until landing completes to prevent duplicate visuals.
+  - *Drag-and-Drop*: `@dnd-kit/core` `DragOverlay` lifts the exact transparent PNG (`scale(1.12)`, floating drop-shadow); releasing inside `udon-bowl` glides smoothly (`280ms`) from release coordinates to the plated bowl position; releasing outside cancels with zero state change.
+  - *Removal*: Clicking an ingredient inside the bowl animates `scale: 0.72, y: -14, opacity: 0` (`180ms`) before committing removal.
+- **Editorial Scroll Choreography (`MenuExplorer.tsx`, `CraftStory.tsx`)**: GSAP `ScrollTrigger` with `gsap.matchMedia('(prefers-reduced-motion: no-preference)')` for featured dish bowl rotation scrub (`-10° → +6°`) and alternating story row entrances, fully cleaned up via `ctx.revert()` on unmount.

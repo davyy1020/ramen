@@ -9,13 +9,23 @@ interface HeroShowcaseProps {
   reducedMotion: boolean;
 }
 
+const DISH_ATMOSPHERES: Record<string, string> = {
+  niku: 'radial-gradient(circle at 72% 46%, rgba(196, 154, 108, 0.24) 0%, rgba(244, 233, 210, 0) 62%)',
+  'beef-curry':
+    'radial-gradient(circle at 72% 46%, rgba(184, 126, 46, 0.28) 0%, rgba(244, 233, 210, 0) 64%)',
+  'spicy-tori-baitan':
+    'radial-gradient(circle at 72% 46%, rgba(184, 34, 39, 0.2) 0%, rgba(244, 233, 210, 0) 64%)',
+};
+
 export function HeroShowcase({ reducedMotion }: HeroShowcaseProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const prevIndexRef = useRef(0);
   const current = HERO_SLIDES[activeIndex];
 
   const heroRef = useRef<HTMLElement | null>(null);
-  const copyWrapRef = useRef<HTMLDivElement | null>(null);
+  const titleRef = useRef<HTMLHeadingElement | null>(null);
+  const metaRef = useRef<HTMLDivElement | null>(null);
+  const subRef = useRef<HTMLParagraphElement | null>(null);
   const bowlRefs = useRef<Array<HTMLDivElement | null>>([]);
   const isFirstMount = useRef(true);
 
@@ -26,15 +36,15 @@ export function HeroShowcase({ reducedMotion }: HeroShowcaseProps) {
     const bowls = bowlRefs.current;
     const incomingBowl = bowls[activeIndex];
     const outgoingBowl = prevIdx !== activeIndex ? bowls[prevIdx] : null;
-    const copyEl = copyWrapRef.current;
 
-    if (reducedMotion || isFirstMount.current) {
+    if (reducedMotion) {
       isFirstMount.current = false;
       bowls.forEach((el, idx) => {
         if (!el) return;
         gsap.set(el, {
           opacity: idx === activeIndex ? 1 : 0,
-          scale: idx === activeIndex ? 1 : 0.92,
+          scale: 1,
+          x: 0,
           rotate: 0,
           zIndex: idx === activeIndex ? 2 : 1,
           pointerEvents: idx === activeIndex ? 'auto' : 'none',
@@ -52,57 +62,108 @@ export function HeroShowcase({ reducedMotion }: HeroShowcaseProps) {
             ? 1
             : -1;
 
-    // Kill any in-flight tweens cleanly to support rapid repeated clicks with zero conflict
     bowls.forEach((el) => {
       if (el) gsap.killTweensOf(el);
     });
-    if (copyEl) {
-      gsap.killTweensOf(copyEl.querySelectorAll('[data-hero-anim]'));
-    }
+    if (titleRef.current) gsap.killTweensOf(titleRef.current);
+    if (metaRef.current) gsap.killTweensOf(metaRef.current);
+    if (subRef.current) gsap.killTweensOf(subRef.current);
 
     const ctx = gsap.context(() => {
+      if (isFirstMount.current) {
+        isFirstMount.current = false;
+        bowls.forEach((el, idx) => {
+          if (!el) return;
+          gsap.set(el, {
+            opacity: idx === activeIndex ? 1 : 0,
+            scale: idx === activeIndex ? 1 : 0.9,
+            x: 0,
+            rotate: 0,
+            zIndex: idx === activeIndex ? 2 : 1,
+            pointerEvents: idx === activeIndex ? 'auto' : 'none',
+          });
+        });
+
+        const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+        if (titleRef.current) {
+          tl.fromTo(titleRef.current, { yPercent: 105, opacity: 0.2 }, { yPercent: 0, opacity: 1, duration: 0.65 }, 0.05);
+        }
+        if (incomingBowl) {
+          tl.fromTo(
+            incomingBowl,
+            { scale: 0.92, rotate: -8, opacity: 0.2 },
+            { scale: 1, rotate: 0, opacity: 1, duration: 0.8 },
+            0.08,
+          );
+        }
+        if (subRef.current) {
+          tl.fromTo(subRef.current, { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5 }, 0.18);
+        }
+        return;
+      }
+
       bowls.forEach((el, idx) => {
         if (!el || idx === activeIndex || idx === prevIdx) return;
-        gsap.set(el, { opacity: 0, scale: 0.9, zIndex: 0, pointerEvents: 'none' });
+        gsap.set(el, { opacity: 0, scale: 0.9, x: 0, zIndex: 0, pointerEvents: 'none' });
       });
+
+      const tl = gsap.timeline();
 
       if (outgoingBowl) {
         gsap.set(outgoingBowl, { zIndex: 1, pointerEvents: 'none' });
-        gsap.to(outgoingBowl, {
-          opacity: 0,
-          scale: 0.88,
-          rotate: direction * 12,
-          duration: 0.45,
-          ease: 'power2.inOut',
-        });
+        tl.to(
+          outgoingBowl,
+          {
+            opacity: 0,
+            x: direction * -42,
+            scale: 0.88,
+            rotate: direction * 11,
+            duration: 0.45,
+            ease: 'power2.inOut',
+          },
+          0,
+        );
       }
 
       if (incomingBowl) {
         gsap.set(incomingBowl, { zIndex: 2, pointerEvents: 'auto' });
-        gsap.fromTo(
+        tl.fromTo(
           incomingBowl,
-          { opacity: 0, scale: 1.07, rotate: direction * -12 },
+          { opacity: 0, x: direction * 48, scale: 1.05, rotate: direction * -11 },
           {
             opacity: 1,
+            x: 0,
             scale: 1,
             rotate: 0,
-            duration: 0.62,
+            duration: 0.64,
             ease: 'power3.out',
           },
+          0.06,
         );
       }
 
-      if (copyEl) {
-        gsap.fromTo(
-          copyEl.querySelectorAll('[data-hero-anim]'),
-          { y: 14, opacity: 0 },
-          {
-            y: 0,
-            opacity: 1,
-            duration: 0.42,
-            stagger: 0.05,
-            ease: 'power2.out',
-          },
+      if (metaRef.current) {
+        tl.fromTo(
+          metaRef.current,
+          { y: 10, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.36, ease: 'power2.out' },
+          0.05,
+        );
+      }
+      if (titleRef.current) {
+        tl.fromTo(
+          titleRef.current,
+          { yPercent: 105, opacity: 0.15 },
+          { yPercent: 0, opacity: 1, duration: 0.52, ease: 'power3.out' },
+          0.08,
+        );
+      }
+      if (subRef.current) {
+        tl.fromTo(
+          subRef.current,
+          { y: 12, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.44, ease: 'power2.out' },
+          0.14,
         );
       }
     }, heroRef);
@@ -122,10 +183,10 @@ export function HeroShowcase({ reducedMotion }: HeroShowcaseProps) {
     <section
       id="home"
       ref={heroRef}
-      className="v3-hero"
+      className="v5-hero"
       aria-label="Sorotan hidangan utama"
     >
-      {/* Original illustrated Japanese washi editorial backdrop */}
+      {/* Layer 1: Original illustrated Japanese washi backdrop */}
       <div className="v3-hero-backdrop" aria-hidden="true">
         <img
           src={assetUrl('images/texture/washi-editorial-bg.jpg')}
@@ -136,31 +197,33 @@ export function HeroShowcase({ reducedMotion }: HeroShowcaseProps) {
         />
       </div>
 
-      <div className="container v3-hero-grid">
-        {/* Left editorial typography column with reserved stable height slots (zero CLS / scroll jump) */}
-        <div ref={copyWrapRef} className="v3-hero-copy">
-          <div className="v3-hero-meta" data-hero-anim>
-            <span className="v3-hanko-inline" aria-hidden="true">
-              手打
-            </span>
+      {/* Layer 2: Dish-specific atmospheric light wash */}
+      <div
+        className="v5-hero-atmosphere"
+        aria-hidden="true"
+        style={{
+          background: DISH_ATMOSPHERES[current.id] ?? DISH_ATMOSPHERES.niku,
+        }}
+      />
+
+      <div className="container v5-hero-grid">
+        {/* Left editorial typography column — fixed slots prevent even 1px scroll shift */}
+        <div className="v5-hero-copy">
+          <div ref={metaRef} className="v5-hero-tag-row">
             <span className="v3-hero-tag">{current.categoryTag}</span>
           </div>
 
-          <div className="v4-hero-title-slot">
-            <h1 className="v3-hero-title" data-hero-anim>
+          <div className="v5-hero-title-mask">
+            <h1 ref={titleRef} className="v3-hero-title">
               {current.headline}
             </h1>
           </div>
 
-          <div className="v4-hero-sub-slot">
-            <p className="v3-hero-sub" data-hero-anim>
+          <div className="v5-hero-sub-slot">
+            <p ref={subRef} className="v3-hero-sub">
               {current.subcopy}
             </p>
           </div>
-
-          <p className="v3-hero-note" data-hero-anim>
-            {current.flavorNote}
-          </p>
 
           <div className="v3-hero-ctas">
             <a href="#build" className="btn btn-primary">
@@ -172,7 +235,7 @@ export function HeroShowcase({ reducedMotion }: HeroShowcaseProps) {
             </a>
           </div>
 
-          {/* Minimal editorial dish switcher */}
+          {/* Stationary editorial dish controls */}
           <div className="v3-hero-switcher" aria-label="Pilih hidangan unggulan">
             <div className="v3-switcher-tabs" role="tablist" aria-label="Pilih hidangan hero">
               {HERO_SLIDES.map((slide, idx) => {
@@ -214,7 +277,7 @@ export function HeroShowcase({ reducedMotion }: HeroShowcaseProps) {
           </div>
         </div>
 
-        {/* Right dominant floating overhead stoneware bowl — all 3 preloaded & stacked in fixed geometry */}
+        {/* Right dominant floating overhead stoneware bowl (55–60% visual weight, zero clutter) */}
         <div className="v3-hero-stage">
           <div className="v3-hero-ring" aria-hidden="true" />
 
@@ -242,15 +305,8 @@ export function HeroShowcase({ reducedMotion }: HeroShowcaseProps) {
             ))}
           </div>
 
-          <div className="v3-hero-hanko" aria-hidden="true">
-            <div className="v3-hero-hanko-inner">
-              <span className="v3-hero-hanko-jp">丸亀</span>
-              <span className="v3-hero-hanko-sub">CONCEPT</span>
-            </div>
-          </div>
-
           <p className="v3-hero-caption">
-            <strong>{current.item.name}</strong> · Visual studio konseptual (bukan foto resmi)
+            <strong>{current.item.name}</strong> · Visual konseptual
           </p>
         </div>
       </div>

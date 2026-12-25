@@ -127,8 +127,9 @@ export function BagDrawer({
 
         <div className="drawer-body">
           <div className="drawer-notice">
-            Kombinasi tersimpan secara lokal di browser ini (demo). Harga, ketersediaan,
-            dan pemesanan resmi dilakukan melalui outlet atau aplikasi resmi Marugame Udon.
+            Kombinasi tersimpan lokal di browser ini (demo nonresmi). Daftar ini tidak
+            otomatis terkirim ke aplikasi resmi; harga &amp; pemesanan mengikuti kanal resmi
+            Marugame Udon Indonesia.
           </div>
 
           {cart.lines.length === 0 ? (
@@ -186,17 +187,11 @@ export function BagDrawer({
                   </div>
 
                   {line.kind === 'custom' ? (
-                    sideNames.length > 0 ? (
-                      <div className="bag-sides-chips" aria-label="Pendamping terpilih">
-                        {sideNames.map((name) => (
-                          <span key={name} className="bag-side-chip">
-                            + {name}
-                          </span>
-                        ))}
-                      </div>
-                    ) : (
-                      <small style={{ color: 'var(--muted)' }}>Tanpa pendamping tambahan</small>
-                    )
+                    <p className="bag-sides-inline">
+                      {sideNames.length > 0
+                        ? `Tambahan: ${sideNames.join(', ')}`
+                        : 'Tanpa bahan tambahan'}
+                    </p>
                   ) : null}
 
                   <div className="bag-line-controls">

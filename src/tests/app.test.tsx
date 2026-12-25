@@ -36,7 +36,7 @@ describe('Marugame Udon Redesign Prototype — Core User Flows', () => {
     await user.click(screen.getByTestId('builder-save-btn'));
     expect(screen.getByTestId('header-bag-count')).toHaveTextContent('1');
     const receipt = screen.getByTestId('saved-receipt-card');
-    expect(within(receipt).getByText('Niku Udon')).toBeInTheDocument();
+    expect(within(receipt).getByRole('heading', { name: 'Niku Udon' })).toBeInTheDocument();
     expect(within(receipt).getByText('+ Ebi Tempura')).toBeInTheDocument();
     expect(within(receipt).getByTestId('assembled-meal-md')).toBeInTheDocument();
 
@@ -45,8 +45,7 @@ describe('Marugame Udon Redesign Prototype — Core User Flows', () => {
     const drawer = screen.getByTestId('bag-drawer');
     expect(within(drawer).getByText('Racikan Niku Udon')).toBeInTheDocument();
     expect(within(drawer).getByTestId('assembled-meal-sm')).toBeInTheDocument();
-    expect(within(drawer).getByText('+ Ebi Tempura')).toBeInTheDocument();
-    expect(within(drawer).getByText('+ Chicken Katsu')).toBeInTheDocument();
+    expect(within(drawer).getByText(/Chicken Katsu.*Ebi Tempura/i)).toBeInTheDocument();
 
     // Increment qty
     await user.click(within(drawer).getByRole('button', { name: /Tambah jumlah Racikan Niku Udon/i }));

@@ -5,7 +5,7 @@ import type { MenuItem } from '../data/menu';
 interface IngredientOptionProps {
   item: MenuItem;
   selected: boolean;
-  onToggle: (id: string) => void;
+  onToggle: (id: string, sourceEl: HTMLElement | null) => void;
 }
 
 export function IngredientOption({ item, selected, onToggle }: IngredientOptionProps) {
@@ -21,7 +21,7 @@ export function IngredientOption({ item, selected, onToggle }: IngredientOptionP
       ref={setNodeRef}
       type="button"
       className={`v4-ing-item${selected ? ' is-selected' : ''}${isDragging ? ' is-dragging' : ''}`}
-      onClick={() => onToggle(item.id)}
+      onClick={(e) => onToggle(item.id, e.currentTarget)}
       data-testid={`side-option-${item.id}`}
       {...listeners}
       {...attributes}

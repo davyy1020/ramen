@@ -1,4 +1,6 @@
-import { useReducer, useState } from 'react';
+import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import gsap from 'gsap';
 import {
   DndContext,
   DragOverlay,
@@ -11,6 +13,7 @@ import {
   type DragStartEvent,
 } from '@dnd-kit/core';
 import { ArrowRight, Check, RotateCcw, ShoppingBag, X } from 'lucide-react';
+import { BOWL_INGREDIENT_LAYOUTS } from '../data/bowlLayout';
 import {
   BUILDER_BASE_ITEMS,
   BUILDER_SIDE_ITEMS,
@@ -40,6 +43,21 @@ interface SavedMealSnapshot {
   sideNames: string[];
 }
 
+interface FlyingItemState {
+  key: string;
+  sideId: string;
+  src: string;
+  name: string;
+  startX: number;
+  startY: number;
+  startW: number;
+  targetX: number;
+  targetY: number;
+  targetW: number;
+  targetRotate: number;
+  fromDrag: boolean;
+}
+
 export function UdonBuilder({
   reducedMotion,
   onSaveCombination,
@@ -49,6 +67,10 @@ export function UdonBuilder({
   const [activeDragId, setActiveDragId] = useState<string | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
   const [savedMeal, setSavedMeal] = useState<SavedMealSnapshot | null>(null);
+  const [flyingItems, setFlyingItems] = useState<FlyingItemState[]>([]);
+
+  const bowlContainerRef = useRef<HTMLDivElement | null>(null);
+  const flyingNodeRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -69,6 +91,138 @@ export function UdonBuilder({
   const leftSides = BUILDER_SIDE_ITEMS.slice(0, 3);
   const rightSides = BUILDER_SIDE_ITEMS.slice(3);
 
+  const inFlightSideIds = new Set(flyingItems.map((f) => f.sideId));
+
+  /**
+   * Launches a physical 3-phase GSAP flight (pickup -> arc travel -> settle)
+   * from a source screen rect into the exact normalized bowl coordinate.
+   */
+  const launchIngredientFlight = useCallback(
+    (sideId: string, sourceRect: { left: number; top: number; width: number; height: number } | null, fromDrag: boolean) => {
+      const item = getMenuItemById(sideId);
+      const pngSrc = item?.isolatedPngPath ?? item?.imagePath;
+      const bowlEl = bowlContainerRef.current;
+      const layout = BOWL_INGREDIENT_LAYOUTS[sideId];
+
+      // Always commit state immediately so UI/tests stay synchronized;
+      // inFlightSideIds hides the persistent layer until the flying PNG lands!
+      dispatch({ type: 'ADD_SIDE', sideId });
+      setConfirmReset(false);
+
+      if (reducedMotion || !item || !pngSrc || !bowlEl || !layout || !sourceRect) {
+        return;
+      }
+
+      const bowlRect = bowlEl.getBoundingClientRect();
+      if (bowlRect.width <= 0 || sourceRect.width <= 0) {
+        return;
+      }
+
+      const startX = sourceRect.left + sourceRect.width / 2;
+      const startY = sourceRect.top + sourceRect.height / 2;
+      const targetX = bowlRect.left + (layout.leftPct / 100) * bowlRect.width;
+      const targetY = bowlRect.top + (layout.topPct / 100) * bowlRect.height;
+      const targetW = (layout.widthPct / 100) * bowlRect.width;
+
+      const flight: FlyingItemState = {
+        key: `${sideId}-${Date.now()}`,
+        sideId,
+        src: pngSrc,
+        name: item.name,
+        startX,
+        startY,
+        startW: Math.min(sourceRect.width, 96),
+        targetX,
+        targetY,
+        targetW,
+        targetRotate: layout.rotateDeg,
+        fromDrag,
+      };
+
+      setFlyingItems((prev) => [...prev.filter((f) => f.sideId !== sideId), flight]);
+    },
+    [reducedMotion],
+  );
+
+  useEffect(() => {
+    if (flyingItems.length === 0) return;
+
+    const activeTimelines: gsap.core.Timeline[] = [];
+
+    flyingItems.forEach((flight) => {
+      const node = flyingNodeRefs.current[flight.key];
+      if (!node || node.dataset.animating === 'true') return;
+      node.dataset.animating = 'true';
+
+      const dx = flight.targetX - flight.startX;
+      const dy = flight.targetY - flight.startY;
+      const scaleRatio = flight.targetW / Math.max(flight.startW, 1);
+
+      const tl = gsap.timeline({
+        onComplete: () => {
+          setFlyingItems((prev) => prev.filter((f) => f.key !== flight.key));
+        },
+      });
+
+      if (flight.fromDrag) {
+        // Released inside bowl -> smooth controlled glide & settle onto noodles
+        tl.fromTo(
+          node,
+          { x: 0, y: 0, scale: 1.12, rotation: -6 },
+          {
+            x: dx,
+            y: dy,
+            scale: scaleRatio,
+            rotation: flight.targetRotate,
+            duration: 0.28,
+            ease: 'power3.out',
+          },
+        );
+      } else {
+        // Click/Tap -> 3-phase physical choreography: Pickup (100ms) -> Travel (320ms) -> Land (110ms)
+        tl.to(node, {
+          y: -16,
+          scale: 1.15,
+          rotation: -8,
+          duration: 0.1,
+          ease: 'power2.out',
+        })
+          .to(node, {
+            x: dx,
+            y: dy - 10,
+            scale: scaleRatio * 1.06,
+            rotation: flight.targetRotate + 4,
+            duration: 0.32,
+            ease: 'power3.inOut',
+          })
+          .to(node, {
+            y: dy,
+            scale: scaleRatio,
+            rotation: flight.targetRotate,
+            duration: 0.12,
+            ease: 'power2.out',
+          });
+      }
+
+      activeTimelines.push(tl);
+    });
+
+    return () => {
+      activeTimelines.forEach((tl) => tl.kill());
+    };
+  }, [flyingItems]);
+
+  const handleToggleSide = (sideId: string, sourceEl: HTMLElement | null) => {
+    if (state.sideIds.includes(sideId)) {
+      dispatch({ type: 'REMOVE_SIDE', sideId });
+      setFlyingItems((prev) => prev.filter((f) => f.sideId !== sideId));
+      setConfirmReset(false);
+      return;
+    }
+    const rect = sourceEl ? sourceEl.getBoundingClientRect() : null;
+    launchIngredientFlight(sideId, rect, false);
+  };
+
   const handleDragStart = (event: DragStartEvent) => {
     setActiveDragId(String(event.active.id));
   };
@@ -78,8 +232,9 @@ export function UdonBuilder({
     setActiveDragId(null);
 
     if (event.over && event.over.id === BOWL_DROPPABLE_ID) {
-      dispatch({ type: 'ADD_SIDE', sideId: draggedId });
-      setConfirmReset(false);
+      if (state.sideIds.includes(draggedId)) return;
+      const translated = event.active.rect.current.translated;
+      launchIngredientFlight(draggedId, translated ?? null, true);
     }
   };
 
@@ -112,6 +267,7 @@ export function UdonBuilder({
       return;
     }
     dispatch({ type: 'RESET' });
+    setFlyingItems([]);
     setConfirmReset(false);
   };
 
@@ -121,13 +277,12 @@ export function UdonBuilder({
         <header className="v4-builder-header">
           <div className="v4-builder-title-row">
             <div>
-              <span className="v4-builder-eyebrow">MEJA RAKIT UDON · DEMO KONSEP</span>
+              <span className="v4-builder-eyebrow">MEJA RAKIT UDON · DEMO VISUAL NONRESMI</span>
               <h2 id="builder-heading" className="v4-builder-title">
                 Rakit udonmu.
               </h2>
             </div>
 
-            {/* Compact inline base pills so the entire builder fits on 1 desktop screen */}
             <div className="v4-base-pills" role="radiogroup" aria-label="Pilihan udon dasar">
               {BUILDER_BASE_ITEMS.map((base) => {
                 const isSelected = state.baseId === base.id;
@@ -160,49 +315,41 @@ export function UdonBuilder({
           onDragCancel={handleDragCancel}
         >
           <div className="v4-dining-stage">
-            {/* Left Floating Transparent Ingredients */}
             <div className="v4-ing-column" aria-label="Pilihan bahan kiri">
               {leftSides.map((side) => (
                 <IngredientOption
                   key={side.id}
                   item={side}
                   selected={state.sideIds.includes(side.id)}
-                  onToggle={(sideId) => {
-                    dispatch({ type: 'TOGGLE_SIDE', sideId });
-                    setConfirmReset(false);
-                  }}
+                  onToggle={handleToggleSide}
                 />
               ))}
             </div>
 
-            {/* Center Wooden Dining Table + Interactive Droppable Udon Bowl */}
             <BowlPreview
               baseId={state.baseId}
               sideIds={state.sideIds}
+              inFlightSideIds={inFlightSideIds}
               reducedMotion={reducedMotion}
+              bowlContainerRef={bowlContainerRef}
               onRemoveSide={(sideId) => {
                 dispatch({ type: 'REMOVE_SIDE', sideId });
                 setConfirmReset(false);
               }}
             />
 
-            {/* Right Floating Transparent Ingredients */}
             <div className="v4-ing-column" aria-label="Pilihan bahan kanan">
               {rightSides.map((side) => (
                 <IngredientOption
                   key={side.id}
                   item={side}
                   selected={state.sideIds.includes(side.id)}
-                  onToggle={(sideId) => {
-                    dispatch({ type: 'TOGGLE_SIDE', sideId });
-                    setConfirmReset(false);
-                  }}
+                  onToggle={handleToggleSide}
                 />
               ))}
             </div>
           </div>
 
-          {/* DragOverlay renders the EXACT isolated transparent PNG lifting off the table */}
           <DragOverlay dropAnimation={null}>
             {activeDragItem && (activeDragItem.isolatedPngPath ?? activeDragItem.imagePath) ? (
               <div className="v4-drag-overlay">
@@ -217,7 +364,32 @@ export function UdonBuilder({
           </DragOverlay>
         </DndContext>
 
-        {/* Compact Summary Action Bar — visible within 1 desktop screen */}
+        {/* Flying Ingredient Portal — Physical movement from selector/release point into bowl */}
+        {typeof document !== 'undefined' && flyingItems.length > 0
+          ? createPortal(
+              <div className="v5-flight-layer" aria-hidden="true">
+                {flyingItems.map((flight) => (
+                  <div
+                    key={flight.key}
+                    ref={(node) => {
+                      flyingNodeRefs.current[flight.key] = node;
+                    }}
+                    className="v5-flying-item"
+                    style={{
+                      left: `${flight.startX}px`,
+                      top: `${flight.startY}px`,
+                      width: `${flight.startW}px`,
+                    }}
+                  >
+                    <img src={flight.src} alt="" className="v5-flying-png" draggable={false} />
+                  </div>
+                ))}
+              </div>,
+              document.body,
+            )
+          : null}
+
+        {/* Compact Summary Action Bar */}
         <div className="v4-builder-footer-bar">
           <div className="v4-builder-summary">
             <strong className="v4-builder-summary-name">
@@ -228,7 +400,7 @@ export function UdonBuilder({
               {selectedSides.length > 0
                 ? `${selectedSides.map((s) => s.name).join(', ')} · `
                 : ''}
-              {OFFICIAL_PRICE_FALLBACK} (Demo lokal)
+              {OFFICIAL_PRICE_FALLBACK} (Demo visual lokal)
             </span>
           </div>
 
@@ -257,18 +429,16 @@ export function UdonBuilder({
           </div>
         </div>
 
-        {/* Visual Meal Summary — Renders the EXACT immutable assembled meal snapshot! */}
+        {/* V5 Editorial Menu-Spread Meal Summary (Immutable snapshot) */}
         {savedMeal ? (
           <div
-            className="saved-receipt-card"
+            className="v5-summary-spread"
             role="region"
             aria-label="Ringkasan racikan tersimpan (demo)"
             data-testid="saved-receipt-card"
           >
-            <div className="saved-receipt-visual">
-              <span className="saved-receipt-kicker">RACIKAN TERSIMPAN · DEMO LOKAL</span>
-              <h3 className="saved-receipt-title">{savedMeal.baseName}</h3>
-              <div className="saved-receipt-bowl-v4">
+            <div className="v5-summary-visual">
+              <div className="v5-summary-bowl">
                 <AssembledMeal
                   baseId={savedMeal.baseId}
                   sideIds={savedMeal.sideIds}
@@ -276,21 +446,15 @@ export function UdonBuilder({
                   reducedMotion={reducedMotion}
                 />
               </div>
-              <span className="saved-receipt-kicker">
-                1 Mangkuk · {savedMeal.sideIds.length} Bahan Terpasang
-              </span>
-              <span className="saved-receipt-check" aria-hidden="true">
-                <Check size={20} strokeWidth={3} />
-              </span>
             </div>
 
-            <div className="saved-receipt-details">
-              <div className="saved-receipt-head">
+            <div className="v5-summary-body">
+              <div className="v5-summary-top">
                 <div>
-                  <h4 className="saved-receipt-heading">Ringkasan Pilihanmu</h4>
-                  <small className="saved-receipt-disclaimer">
-                    Snapshot racikan lokal, bukan transaksi resmi — harga cek di aplikasi resmi
-                  </small>
+                  <span className="eyebrow" style={{ marginBottom: 6 }}>
+                    RACIKAN TERSIMPAN · DEMO LOKAL
+                  </span>
+                  <h3 className="v5-summary-title">{savedMeal.baseName}</h3>
                 </div>
                 <button
                   type="button"
@@ -302,25 +466,29 @@ export function UdonBuilder({
                 </button>
               </div>
 
-              <ul className="saved-receipt-list">
+              <ul className="v5-summary-list">
                 <li>
-                  <span>{savedMeal.baseName} (Udon Dasar)</span>
-                  <span className="menu-card-price">1×</span>
+                  <span>{savedMeal.baseName}</span>
+                  <span>Udon Dasar</span>
                 </li>
                 {savedMeal.sideNames.length > 0 ? (
                   savedMeal.sideNames.map((name) => (
                     <li key={name}>
                       <span>+ {name}</span>
-                      <span className="menu-card-price">Di mangkuk</span>
+                      <span>Di mangkuk</span>
                     </li>
                   ))
                 ) : (
-                  <li style={{ color: 'var(--muted)', fontWeight: 500 }}>
+                  <li className="is-muted">
                     <span>Tanpa bahan tambahan</span>
                     <span>—</span>
                   </li>
                 )}
               </ul>
+
+              <p className="v5-summary-note">
+                Snapshot racikan tersimpan lokal di browser ini · {OFFICIAL_PRICE_FALLBACK}
+              </p>
 
               <div className="saved-receipt-actions">
                 <button

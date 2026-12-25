@@ -1,5 +1,6 @@
 import { useDroppable } from '@dnd-kit/core';
 import { getMenuItemById } from '../data/menu';
+import { assetUrl } from '../utils/assetUrl';
 import { AssembledMeal } from './AssembledMeal';
 
 export const BOWL_DROPPABLE_ID = 'udon-bowl';
@@ -7,14 +8,18 @@ export const BOWL_DROPPABLE_ID = 'udon-bowl';
 interface BowlPreviewProps {
   baseId: string | null;
   sideIds: readonly string[];
+  inFlightSideIds: ReadonlySet<string>;
   reducedMotion: boolean;
+  bowlContainerRef: React.RefObject<HTMLDivElement | null>;
   onRemoveSide: (sideId: string) => void;
 }
 
 export function BowlPreview({
   baseId,
   sideIds,
+  inFlightSideIds,
   reducedMotion,
+  bowlContainerRef,
   onRemoveSide,
 }: BowlPreviewProps) {
   const { isOver, setNodeRef } = useDroppable({
@@ -23,9 +28,19 @@ export function BowlPreview({
 
   const baseItem = baseId ? getMenuItemById(baseId) : undefined;
 
+  const setCombinedRef = (node: HTMLDivElement | null) => {
+    setNodeRef(node);
+    (bowlContainerRef as React.MutableRefObject<HTMLDivElement | null>).current = node;
+  };
+
   return (
-    <div className={`v4-dining-table${isOver ? ' is-over' : ''}`}>
-      {/* Decorative wooden chopsticks resting beside the bowl */}
+    <div
+      className={`v5-dining-table${isOver ? ' is-over' : ''}`}
+      style={{
+        backgroundImage: `url(${assetUrl('images/texture/hinoki-tabletop.jpg')})`,
+      }}
+    >
+      {/* Realistic wooden chopsticks resting beside the bowl */}
       <div className="v4-chopsticks" aria-hidden="true">
         <span className="v4-chopstick" />
         <span className="v4-chopstick" />
@@ -34,7 +49,7 @@ export function BowlPreview({
 
       {/* The udon bowl ITSELF is the droppable interactive food-composition target */}
       <div
-        ref={setNodeRef}
+        ref={setCombinedRef}
         className={`v4-bowl-dropzone${isOver ? ' is-over' : ''}`}
         data-testid="bowl-droppable"
         aria-label={
@@ -46,22 +61,21 @@ export function BowlPreview({
         <AssembledMeal
           baseId={baseId}
           sideIds={sideIds}
+          inFlightSideIds={inFlightSideIds}
           size="lg"
           animated
           reducedMotion={reducedMotion}
           onRemoveSide={onRemoveSide}
         />
 
-        {isOver ? (
-          <div className="v4-bowl-drop-ring" aria-hidden="true" />
-        ) : null}
+        {isOver ? <div className="v4-bowl-drop-ring" aria-hidden="true" /> : null}
       </div>
 
       <span className="v4-table-hint" data-testid="preview-base-name">
         {isOver
           ? 'Lepaskan untuk meletakkan di atas udon'
           : baseItem
-            ? `${baseItem.name}${sideIds.length > 0 ? ` · ${sideIds.length} bahan di mangkuk (klik bahan untuk melepas)` : ' · Tarik atau klik bahan ke mangkuk'}`
+            ? `${baseItem.name}${sideIds.length > 0 ? ` · ${sideIds.length} bahan (klik di mangkuk untuk melepas)` : ' · Tarik atau klik bahan ke mangkuk'}`
             : 'Pilih udon dasar terlebih dahulu'}
       </span>
     </div>

@@ -108,3 +108,11 @@ Reduced motion: Semua alur berjalan dengan transisi minimal tanpa pinning/parall
 
 ## 11. Definition of done
 Source code lengkap, lockfile, README run/test, data & sumber, assets dengan asal/izin, build sukses, bukti QA desktop/mobile, minimal unit tests builder & cart, daftar trade-off. Jangan menyatakan selesai hanya karena hero terlihat bagus. Jadikan situs usable tanpa animation library bila gagal memuat.
+
+---
+
+## 12. V5 Creative Direction & Architecture Update
+Pada iterasi V5, pengalaman utama ditingkatkan dari katalog web standar menjadi pengalaman kuliner editorial Jepang:
+- **Urutan Narasi**: Hero zero-shift (`#home`) → Meja Rakit Udon Interaktif dengan pendaratan bahan fisik langsung ke dalam mangkuk (`#build`) → Ringkasan Racikan Editorial (`saved-receipt-card`) → 3 Kampanye Menu Unggulan (`#menu`) + Katalog 32 Item yang dapat diperluas → Kisah Udon Buatan Tangan bergaya editorial bergantian (`#craft`) → Strip Promosi & PoinMU (`#promotions`) → Outlet Jakarta Split 50/50 (`#visit`) → Footer Ilustrasi Panorama Gandum Sanuki & Keramik.
+- **Reusable `<AssembledMeal />`**: Satu komponen komposisi berlapis dipakai bersama di Builder, Ringkasan Racikan Tersimpan, dan thumbnail mini BagDrawer menggunakan snapshot immutable dan 5 aset PNG transparan murni (de-fringed).
+- **Kompatibilitas GitHub Pages**: Konfigurasi `base: './'`, helper `assetUrl()`, dan GitHub Actions workflow `.github/workflows/deploy.yml` untuk publikasi di `https://davyy1020.github.io/ramen/`.

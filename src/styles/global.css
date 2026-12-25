@@ -6,6 +6,7 @@
 
 html {
   scroll-behavior: smooth;
+  scrollbar-gutter: stable;
   background-color: var(--paper);
   color: var(--ink);
   font-family: var(--font-body);
@@ -2982,9 +2983,416 @@ a {
 }
 
 .bag-line-meal-thumb {
-  width: 60px;
-  height: 60px;
+  width: 76px;
+  height: 76px;
   flex-shrink: 0;
+}
+
+.bag-sides-inline {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+/* ==========================================================================
+   V5 ZERO-SHIFT HERO, REAL HINOKI TABLETOP, PHYSICAL FLIGHT & EDITORIAL FINISH
+   ========================================================================== */
+.v5-hero {
+  position: relative;
+  height: clamp(640px, calc(100svh - var(--header-height)), 860px);
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  overflow-anchor: none;
+  scroll-margin-top: var(--header-height);
+}
+
+.v5-hero-atmosphere {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  transition: background 550ms var(--ease-out);
+}
+
+.v5-hero-grid {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+  gap: clamp(28px, 4vw, 60px);
+  align-items: center;
+}
+
+.v5-hero-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.v5-hero-tag-row {
+  min-height: 1.4rem;
+  margin-bottom: 12px;
+}
+
+.v5-hero-title-mask {
+  overflow: hidden;
+  min-height: calc(var(--text-hero) * 2.02);
+  display: flex;
+  align-items: flex-end;
+  margin-bottom: 14px;
+}
+
+.v5-hero-title-mask .v3-hero-title {
+  margin: 0;
+}
+
+.v5-hero-sub-slot {
+  min-height: 5.4rem;
+  margin-bottom: 20px;
+}
+
+.v5-hero-sub-slot .v3-hero-sub {
+  margin: 0;
+}
+
+/* Real Japanese Hinoki Cypress Wooden Dining Table */
+.v5-dining-table {
+  position: relative;
+  border-radius: 10px;
+  padding: clamp(24px, 3vw, 38px) clamp(24px, 3.2vw, 44px);
+  background-color: #d6b286;
+  background-size: cover;
+  background-position: center;
+  box-shadow:
+    inset 0 0 60px rgba(32, 20, 10, 0.22),
+    0 26px 60px rgba(0, 0, 0, 0.45);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  transition: box-shadow 200ms ease, transform 200ms var(--ease-out);
+}
+
+.v5-dining-table.is-over {
+  box-shadow:
+    inset 0 0 0 3px rgba(184, 34, 39, 0.55),
+    0 0 0 4px rgba(184, 34, 39, 0.28),
+    0 28px 64px rgba(0, 0, 0, 0.52);
+}
+
+/* Flying Ingredient Portal Layer */
+.v5-flight-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 160;
+  pointer-events: none;
+}
+
+.v5-flying-item {
+  position: fixed;
+  transform: translate(-50%, -50%);
+  will-change: transform;
+  pointer-events: none;
+}
+
+.v5-flying-png {
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 20px 26px rgba(18, 10, 6, 0.48));
+}
+
+/* V5 Editorial Culinary Menu Spread Meal Summary */
+.v5-summary-spread {
+  max-width: 960px;
+  margin: 20px auto 0;
+  background: var(--cream);
+  color: var(--ink);
+  border: 1px solid var(--wood);
+  border-top: 3px solid var(--red);
+  border-radius: var(--radius-card);
+  padding: clamp(22px, 3vw, 34px);
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: clamp(20px, 3.5vw, 40px);
+  align-items: center;
+  box-shadow: var(--shadow-floating);
+  animation: receiptReveal 320ms var(--ease-out);
+}
+
+.v5-summary-visual {
+  display: flex;
+  justify-content: center;
+}
+
+.v5-summary-bowl {
+  width: min(240px, 82%);
+}
+
+.v5-summary-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.v5-summary-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.v5-summary-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 2.4vw, 2.05rem);
+  line-height: 1.08;
+  color: var(--ink);
+}
+
+.v5-summary-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.v5-summary-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.94rem;
+  font-weight: 600;
+  padding-bottom: 6px;
+  border-bottom: 1px dashed var(--line);
+}
+
+.v5-summary-list li span:last-child {
+  font-size: 0.78rem;
+  color: var(--deep-red);
+}
+
+.v5-summary-list li.is-muted {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.v5-summary-note {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+
+/* V5 Distinct Featured Dish Campaigns */
+.v5-campaign--niku {
+  background: var(--paper);
+}
+
+.v5-campaign--beef-curry {
+  background: linear-gradient(125deg, #efe2c8 0%, #e4cfa9 100%);
+}
+
+.v5-campaign--beef-curry .v3-spread-title {
+  color: #6b3410;
+}
+
+.v5-campaign--spicy-tori-baitan {
+  background: linear-gradient(125deg, #f8ece6 0%, #f1ddd5 100%);
+}
+
+.v5-campaign--spicy-tori-baitan .v3-spread-title {
+  color: var(--red);
+}
+
+/* V5 Asymmetric Alternating Culinary Story */
+.v5-story-section {
+  padding-block: clamp(56px, 7vw, 96px);
+  background: var(--cream);
+  border-top: 1px solid var(--line);
+  scroll-margin-top: var(--header-height);
+}
+
+.v5-story-flow {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(36px, 5vw, 64px);
+}
+
+.v5-story-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: clamp(24px, 4.5vw, 64px);
+  align-items: center;
+}
+
+.v5-story-row.is-reversed {
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+}
+
+.v5-story-row.is-reversed .v5-story-media {
+  order: 2;
+}
+
+.v5-story-media {
+  overflow: hidden;
+  border-radius: var(--radius-control);
+  aspect-ratio: 16 / 10;
+  background: var(--ink);
+}
+
+.v5-story-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 600ms var(--ease-out);
+}
+
+.v5-story-row:hover .v5-story-media img {
+  transform: scale(1.03);
+}
+
+.v5-story-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.v5-story-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.55rem, 2.5vw, 2.25rem);
+  line-height: 1.12;
+  color: var(--ink);
+}
+
+.v5-story-desc {
+  margin: 0;
+  font-size: var(--text-body);
+  color: var(--muted);
+  max-width: 44ch;
+}
+
+/* V5 Compact Integrated Promotions & PoinMU Editorial Strip */
+.v5-promo-strip {
+  padding-block: clamp(40px, 5vw, 64px);
+  background: var(--paper);
+  border-top: 1px solid var(--line);
+  scroll-margin-top: var(--header-height);
+}
+
+.v5-promo-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(24px, 4vw, 56px);
+}
+
+.v5-promo-block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding-top: 18px;
+  border-top: 2px solid var(--ink);
+}
+
+.v5-promo-block--app {
+  border-top-color: var(--red);
+}
+
+.v5-promo-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.45rem, 2.2vw, 1.95rem);
+  line-height: 1.12;
+}
+
+.v5-promo-desc {
+  margin: 0 0 8px;
+  font-size: 0.94rem;
+  color: var(--muted);
+  max-width: 48ch;
+}
+
+/* V5 Full-Bleed Artistic Illustrated Footer */
+.v5-footer {
+  position: relative;
+  overflow: hidden;
+  background: #14110f;
+  color: var(--cream);
+  padding-top: clamp(68px, 8vw, 110px);
+  padding-bottom: clamp(40px, 5vw, 64px);
+}
+
+.v5-footer-art-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.v5-footer-art-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center bottom;
+  opacity: 0.72;
+}
+
+.v5-footer-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(20, 17, 15, 0.82) 0%,
+    rgba(20, 17, 15, 0.52) 55%,
+    rgba(20, 17, 15, 0.78) 100%
+  );
+}
+
+.v5-footer-wordmark {
+  margin: 0 0 14px;
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 5vw, 4.2rem);
+  font-weight: 600;
+  line-height: 0.98;
+  letter-spacing: -0.025em;
+  color: var(--cream);
+}
+
+@media (max-width: 960px) {
+  .v5-hero {
+    height: auto;
+    min-height: 0;
+    padding-block: 28px 48px;
+  }
+
+  .v5-hero-grid,
+  .v5-summary-spread,
+  .v5-story-row,
+  .v5-story-row.is-reversed,
+  .v5-promo-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .v5-story-row.is-reversed .v5-story-media {
+    order: 0;
+  }
+}
+
+@media (max-width: 767px) {
+  .v5-hero-title-mask {
+    min-height: 5.8rem;
+  }
+
+  .v5-hero-sub-slot {
+    min-height: 6.2rem;
+  }
 }
 
 /* Tighter Featured Menu Rhythm & Expandable Catalogue Button */

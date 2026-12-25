@@ -1,0 +1,31 @@
+# Asset Manifest — Marugame Udon Indonesia Redesign Concept (V5)
+
+All visual assets in `public/images/` are **original conceptual AI culinary visuals** or **original generated editorial artwork**, explicitly labeled as conceptual in the UI. Zero official Marugame product photography, zero copyrighted Nami Ramen assets, zero reference video frames, and zero audio files are shipped in `public/` or `dist/`.
+
+| Asset Path (`public/images/...`) | Purpose | Perspective / Format | Origin & Processing |
+|---|---|---|---|
+| `hero/niku-udon-overhead.jpg` | Hero Slide 01, Builder Base (`niku`), Featured Dish 01 | 90° Overhead 1:1 JPEG | Original conceptual AI studio render |
+| `hero/beef-curry-overhead.jpg` | Hero Slide 02, Builder Base (`beef-curry`), Featured Dish 02 | 90° Overhead 1:1 JPEG | Original conceptual AI studio render |
+| `hero/spicy-tori-overhead.jpg` | Hero Slide 03, Featured Dish 03 | 90° Overhead 1:1 JPEG | Original conceptual AI studio render |
+| `hero/kake-udon-overhead.jpg` | Builder Base (`kake`), Dashi Udon catalogue | 90° Overhead 1:1 JPEG | Original conceptual AI studio render |
+| `hero/tori-baitan-overhead.jpg` | Builder Base (`tori-baitan`) | 90° Overhead 1:1 JPEG | Original conceptual AI studio render |
+| `hero/chicken-katsu-curry-overhead.jpg` | Catalogue (`chicken-katsu-curry`) | 90° Overhead 1:1 JPEG | Original conceptual AI studio render |
+| `hero/niku-udon-concept.png` | Craft Story Chapter 02 | 3/4 Editorial PNG | Included kit conceptual asset (`assets/udon-hero-concept.png`) |
+| `hero/beef-curry-udon.jpg` | Craft Story Chapter 03 | 3/4 Editorial JPEG | Original conceptual AI studio render |
+| `hero/spicy-tori-baitan-udon.jpg` | Secondary visual backup | 3/4 Editorial JPEG | Original conceptual AI studio render |
+| `ingredients/ebi-tempura.png` | Builder / AssembledMeal / Catalogue | 90° Overhead 32-bit Transparent PNG | Extracted & de-fringed (alpha erosion + RGB edge decontamination) from kit atlas |
+| `ingredients/chicken-katsu.png` | Builder / AssembledMeal / Catalogue | 90° Overhead 32-bit Transparent PNG | Extracted & de-fringed from kit atlas |
+| `ingredients/nori-tempura.png` | Builder / AssembledMeal / Catalogue | 90° Overhead 32-bit Transparent PNG | Extracted, shadow-cleaned & de-fringed from original conceptual atlas |
+| `ingredients/kakiage-tempura.png` | Builder / AssembledMeal / Catalogue | 90° Overhead 32-bit Transparent PNG | Extracted, shadow-cleaned & de-fringed from original conceptual atlas |
+| `ingredients/chikuwa.png` | Builder / AssembledMeal / Catalogue | 90° Overhead 32-bit Transparent PNG | Extracted, shadow-cleaned & de-fringed from original conceptual atlas |
+| `texture/washi-editorial-bg.jpg` | Hero atmospheric backdrop | 16:9 Editorial Illustration JPEG | Original Japanese sumi-e bamboo, mist, & vermilion sun on washi paper |
+| `texture/hinoki-tabletop.jpg` | Interactive Builder dining tabletop | 90° Overhead 16:9 Studio JPEG | Original natural Japanese Hinoki cypress wood planks photograph |
+| `texture/footer-wheat-craft-art.jpg` | Artistic Footer full-bleed panorama | 16:9 Editorial Woodblock JPEG | Original Sanuki wheat stalks, stoneware bowls, steam & vermilion sun on charcoal paper |
+| `craft/handmade-udon.jpg` | Craft Story Chapter 01 | 4:3 Editorial JPEG | Original conceptual handmade udon dough photography |
+| `craft/outlet-atmosphere.jpg` | Outlet Section 50/50 split | 16:9 Architectural JPEG | Original conceptual Japanese open-kitchen interior |
+| `menu/rice-donburi-concept.jpg` | Rice category catalogue | 4:3 Editorial JPEG | Original conceptual Japanese donburi photography |
+
+## Excluded Private Assets (`.gitignore`)
+- `ssstik.io_1798113589639.mp4` (private local interaction reference only — never bundled or pushed)
+- `marugame-redesign-showcase.mp4` (local review recording — excluded)
+- `Marugame_Udon_AI_Kit.zip`, `marugame-ai-kit/` (excluded)

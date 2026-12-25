@@ -120,7 +120,7 @@ export function MenuExplorer({ reducedMotion, onAddMenu }: MenuExplorerProps) {
         {FEATURED_DISHES.map((featured, index) => (
           <article
             key={featured.item.id}
-            className={`v3-featured-spread${index % 2 === 1 ? ' is-reversed' : ''}`}
+            className={`v3-featured-spread v5-campaign v5-campaign--${featured.item.id}${index % 2 === 1 ? ' is-reversed' : ''}`}
           >
             <div className="container v3-spread-grid">
               <div className="v3-spread-visual">
@@ -232,8 +232,10 @@ export function MenuExplorer({ reducedMotion, onAddMenu }: MenuExplorerProps) {
 
         <div className="catalogue-status" aria-live="polite">
           <span>
-            Menampilkan <strong>{filteredItems.length}</strong> dari {MENU_ITEMS.length} menu
-            terverifikasi
+            Menampilkan <strong>{visibleItems.length}</strong>
+            {visibleItems.length < filteredItems.length
+              ? ` dari ${filteredItems.length} menu cocok (${MENU_ITEMS.length} total terverifikasi)`
+              : ` dari ${MENU_ITEMS.length} menu terverifikasi`}
             {selectedCategory !== 'Semua' ? ` · ${selectedCategory}` : ''}
             {searchQuery.trim() ? ` · "${searchQuery.trim()}"` : ''}
           </span>

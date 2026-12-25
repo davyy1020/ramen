@@ -1,31 +1,14 @@
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
+import { BOWL_INGREDIENT_LAYOUTS } from '../data/bowlLayout';
 import { getMenuItemById, type MenuItem } from '../data/menu';
 import { OverheadBowl } from './OverheadBowl';
-
-export interface PlatedCoordinate {
-  leftPct: number;
-  topPct: number;
-  widthPct: number;
-  rotateDeg: number;
-  zIndex: number;
-}
-
-/**
- * Calibrated normalized bowl-canvas coordinates so each transparent tempura
- * lands naturally on top of the handmade udon noodles while keeping broth & noodles visible.
- */
-const BOWL_INGREDIENT_LAYOUTS: Readonly<Record<string, PlatedCoordinate>> = {
-  'nori-tempura': { leftPct: 26, topPct: 29, widthPct: 25, rotateDeg: -16, zIndex: 2 },
-  chikuwa: { leftPct: 50, topPct: 24, widthPct: 26, rotateDeg: -10, zIndex: 3 },
-  'ebi-tempura': { leftPct: 71, topPct: 33, widthPct: 34, rotateDeg: 14, zIndex: 5 },
-  'chicken-katsu': { leftPct: 33, topPct: 68, widthPct: 36, rotateDeg: -10, zIndex: 4 },
-  'kakiage-tempura': { leftPct: 69, topPct: 67, widthPct: 30, rotateDeg: 8, zIndex: 6 },
-};
 
 interface AssembledMealProps {
   baseId: string | null;
   sideIds: readonly string[];
+  /** Ingredient IDs currently mid-flight in the flying overlay (hidden here until landing to avoid duplicates) */
+  inFlightSideIds?: ReadonlySet<string>;
   size?: 'lg' | 'md' | 'sm';
   animated?: boolean;
   reducedMotion?: boolean;
@@ -36,6 +19,7 @@ interface AssembledMealProps {
 export function AssembledMeal({
   baseId,
   sideIds,
+  inFlightSideIds,
   size = 'lg',
   animated = false,
   reducedMotion = false,
@@ -44,20 +28,22 @@ export function AssembledMeal({
 }: AssembledMealProps) {
   const baseItem = baseId ? getMenuItemById(baseId) : undefined;
   const sideItems = sideIds
+    .filter((id) => !inFlightSideIds?.has(id))
     .map((id) => getMenuItemById(id))
     .filter((item): item is MenuItem => Boolean(item));
 
-  const prevSidesRef = useRef<string[]>([...sideIds]);
+  const prevVisibleRef = useRef<string[]>(sideItems.map((s) => s.id));
   const layerRefs = useRef<Record<string, HTMLElement | null>>({});
 
   useEffect(() => {
-    const prev = prevSidesRef.current;
-    const newlyAdded = sideIds.filter((id) => !prev.includes(id));
-    prevSidesRef.current = [...sideIds];
+    const currentVisible = sideItems.map((s) => s.id);
+    const prev = prevVisibleRef.current;
+    const newlyLanded = currentVisible.filter((id) => !prev.includes(id));
+    prevVisibleRef.current = currentVisible;
 
-    if (!animated || reducedMotion || newlyAdded.length === 0) return;
+    if (!animated || reducedMotion || newlyLanded.length === 0) return;
 
-    newlyAdded.forEach((id) => {
+    newlyLanded.forEach((id) => {
       const el = layerRefs.current[id];
       const layout = BOWL_INGREDIENT_LAYOUTS[id];
       if (!el || !layout) return;
@@ -66,29 +52,45 @@ export function AssembledMeal({
       gsap.fromTo(
         el,
         {
-          scale: 1.24,
-          y: -24,
-          rotation: layout.rotateDeg - 12,
-          opacity: 0.15,
+          scale: 1.07,
+          y: -5,
+          rotation: layout.rotateDeg,
         },
         {
           scale: 1,
           y: 0,
           rotation: layout.rotateDeg,
-          opacity: 1,
-          duration: 0.36,
-          ease: 'power3.out',
+          duration: 0.16,
+          ease: 'power2.out',
         },
       );
     });
-  }, [sideIds, animated, reducedMotion]);
+  }, [sideItems, animated, reducedMotion]);
+
+  const handleAnimatedRemove = (sideId: string) => {
+    if (!onRemoveSide) return;
+    const el = layerRefs.current[sideId];
+    if (!el || reducedMotion) {
+      onRemoveSide(sideId);
+      return;
+    }
+    gsap.killTweensOf(el);
+    gsap.to(el, {
+      scale: 0.72,
+      y: -14,
+      opacity: 0,
+      duration: 0.18,
+      ease: 'power2.in',
+      onComplete: () => onRemoveSide(sideId),
+    });
+  };
 
   return (
     <div
       className={`assembled-meal assembled-meal--${size} ${className}`}
       data-testid={`assembled-meal-${size}`}
     >
-      {/* Layer 2 & 3: Overhead dark ceramic bowl + base broth & handmade udon noodles */}
+      {/* Layer 1 & 2: Overhead stoneware bowl + base broth & handmade udon noodles */}
       {baseItem && baseItem.overheadPath ? (
         <div className="assembled-meal-base" key={baseItem.id}>
           <OverheadBowl
@@ -103,13 +105,13 @@ export function AssembledMeal({
         </div>
       )}
 
-      {/* Layer 4 & 5: Transparent PNG ingredients plated directly onto the udon + contact shadows */}
-      <div className="assembled-meal-layers" aria-label="Topping di dalam mangkuk">
+      {/* Layer 3 & 4: Clean de-fringed transparent PNG ingredients + realistic contact shadows */}
+      <div className="assembled-meal-layers" aria-label="Bahan di dalam mangkuk">
         {sideItems.map((side) => {
           const layout = BOWL_INGREDIENT_LAYOUTS[side.id] ?? {
             leftPct: 50,
             topPct: 50,
-            widthPct: 28,
+            widthPct: 24,
             rotateDeg: 0,
             zIndex: 4,
           };
@@ -134,7 +136,7 @@ export function AssembledMeal({
                 type="button"
                 className="assembled-ingredient assembled-ingredient--removable"
                 style={commonStyle}
-                onClick={() => onRemoveSide(side.id)}
+                onClick={() => handleAnimatedRemove(side.id)}
                 aria-label={`Hapus ${side.name} dari mangkuk`}
                 title={`Klik untuk melepas ${side.name}`}
                 data-testid={`bowl-ingredient-${side.id}`}
