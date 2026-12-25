@@ -54,4 +54,28 @@ export const BOWL_INGREDIENT_LAYOUTS: Readonly<Record<string, PlatedCoordinate>>
     zIndex: 6,
     contactShadow: 'drop-shadow(4px 7px 10px rgba(18, 10, 6, 0.52))',
   },
+  'demo-beef-sukiyaki': {
+    leftPct: 37,
+    topPct: 45,
+    widthPct: 28,
+    rotateDeg: -6,
+    zIndex: 4,
+    contactShadow: 'drop-shadow(3px 6px 9px rgba(18, 10, 6, 0.5))',
+  },
+  'demo-soft-egg': {
+    leftPct: 58,
+    topPct: 54,
+    widthPct: 22,
+    rotateDeg: 12,
+    zIndex: 7,
+    contactShadow: 'drop-shadow(3px 6px 8px rgba(18, 10, 6, 0.46))',
+  },
+  'demo-negi': {
+    leftPct: 48,
+    topPct: 47,
+    widthPct: 20,
+    rotateDeg: -8,
+    zIndex: 8,
+    contactShadow: 'drop-shadow(2px 4px 6px rgba(18, 10, 6, 0.42))',
+  },
 };

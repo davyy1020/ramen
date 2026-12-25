@@ -47,6 +47,7 @@ export function ScrollBowlTransition({
 }: ScrollBowlTransitionProps) {
   const [handoffActive, setHandoffActive] = useState(false);
   const overlayBowlRef = useRef<HTMLDivElement | null>(null);
+  const overlayRotRef = useRef<HTMLDivElement | null>(null);
   const builderMaskLayerRef = useRef<HTMLDivElement | null>(null);
   const heroMaskLayerRef = useRef<HTMLDivElement | null>(null);
   const utensilRef = useRef<HTMLDivElement | null>(null);
@@ -102,6 +103,7 @@ export function ScrollBowlTransition({
             : 1 - Math.pow(-2 * moveT + 2, 2) / 2;
 
         const arcX = Math.sin(easedMove * Math.PI) * -26;
+        const travelRot = Math.sin(easedMove * Math.PI) * -15;
         const x = lerp(hRect.left, bRect.left, easedMove) + arcX;
         const y = lerp(hRect.top, bRect.top, easedMove);
         const size = lerp(hRect.width, bRect.width, easedMove);
@@ -109,6 +111,10 @@ export function ScrollBowlTransition({
         overlayEl.style.transform = `translate3d(${x}px, ${y}px, 0)`;
         overlayEl.style.width = `${size}px`;
         overlayEl.style.height = `${size}px`;
+
+        if (overlayRotRef.current) {
+          overlayRotRef.current.style.transform = `rotate(${travelRot}deg)`;
+        }
 
         // Complementary clip-path masks prevent ANY topping bleed during forward OR reverse scroll!
         const wipeT = clamp01((p - 0.26) / 0.52);
@@ -167,24 +173,27 @@ export function ScrollBowlTransition({
       data-testid="scroll-bowl-handoff"
     >
       <div ref={overlayBowlRef} className="v6-scroll-bowl-frame">
-        {/* Isolated Builder Composition Layer (clipped cleanly to left of chopsticks) */}
-        <div ref={builderMaskLayerRef} className="v7-handoff-layer v7-handoff-layer--builder">
-          <AssembledMeal
-            baseId={builderBaseId}
-            sideIds={builderSideIds}
-            size="lg"
-            reducedMotion
-          />
-        </div>
+        {/* V8 Rotating Scroll Bowl Layer (rotates continuously during Hero -> Builder travel) */}
+        <div ref={overlayRotRef} className="v8-scroll-bowl-rot">
+          {/* Isolated Builder Composition Layer (clipped cleanly to left of chopsticks) */}
+          <div ref={builderMaskLayerRef} className="v7-handoff-layer v7-handoff-layer--builder">
+            <AssembledMeal
+              baseId={builderBaseId}
+              sideIds={builderSideIds}
+              size="lg"
+              reducedMotion
+            />
+          </div>
 
-        {/* Isolated Hero Dish Layer (clipped cleanly to right of chopsticks — zero topping bleed!) */}
-        <div ref={heroMaskLayerRef} className="v7-handoff-layer v7-handoff-layer--hero">
-          <OverheadBowl
-            src={heroSlide.overheadPath}
-            alt=""
-            priority
-            cropScale={1.66}
-          />
+          {/* Isolated Hero Dish Layer (clipped cleanly to right of chopsticks — zero topping bleed!) */}
+          <div ref={heroMaskLayerRef} className="v7-handoff-layer v7-handoff-layer--hero">
+            <OverheadBowl
+              src={heroSlide.overheadPath}
+              alt=""
+              priority
+              cropScale={1.66}
+            />
+          </div>
         </div>
 
         {/* Sweeping Vertical Chopsticks synchronized to the exact wipe edge */}

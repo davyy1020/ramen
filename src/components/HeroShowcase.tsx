@@ -41,108 +41,209 @@ export function HeroShowcase({
   const outgoing = prevIndex !== null && prevIndex !== activeIndex ? HERO_SLIDES[prevIndex] : null;
 
   const heroRef = useRef<HTMLElement | null>(null);
+  // Dedicated nested transform layers (zero overwrite between travel, rotation, shadow & utensil)
+  const bowlTravelRef = useRef<HTMLDivElement | null>(null);
+  const bowlRotationRef = useRef<HTMLDivElement | null>(null);
+  const bowlShadowRef = useRef<HTMLDivElement | null>(null);
+  const incomingMaskRef = useRef<HTMLDivElement | null>(null);
+  const utensilSweepRef = useRef<HTMLDivElement | null>(null);
+
   const incomingTitleRef = useRef<HTMLHeadingElement | null>(null);
   const outgoingTitleRef = useRef<HTMLSpanElement | null>(null);
   const metaRef = useRef<HTMLDivElement | null>(null);
   const subRef = useRef<HTMLParagraphElement | null>(null);
-  const incomingMaskRef = useRef<HTMLDivElement | null>(null);
-  const utensilSweepRef = useRef<HTMLDivElement | null>(null);
-  const wipeTimelineRef = useRef<gsap.core.Timeline | null>(null);
-  const lastIndexRef = useRef(activeIndex);
 
-  const selectDish = (nextIdx: number) => {
+  const activeTimelineRef = useRef<gsap.core.Timeline | null>(null);
+  const isAnimatingRef = useRef(false);
+  const lastIndexRef = useRef(activeIndex);
+  const directionRef = useRef<1 | -1>(1);
+
+  const selectDish = (nextIdx: number, explicitDir?: 1 | -1) => {
     if (nextIdx === activeIndex) return;
+    if (explicitDir) {
+      directionRef.current = explicitDir;
+    } else {
+      directionRef.current = nextIdx > activeIndex ? 1 : -1;
+    }
     setPrevIndex(activeIndex);
     onSelectIndex(nextIdx);
   };
 
   const handlePrev = () => {
     const nextIdx = activeIndex === 0 ? HERO_SLIDES.length - 1 : activeIndex - 1;
-    selectDish(nextIdx);
+    selectDish(nextIdx, -1);
   };
 
   const handleNext = () => {
     const nextIdx = activeIndex === HERO_SLIDES.length - 1 ? 0 : activeIndex + 1;
-    selectDish(nextIdx);
+    selectDish(nextIdx, 1);
   };
 
   useEffect(() => {
     if (!autoPlay || reducedMotion) return;
     const timer = window.setInterval(() => {
+      directionRef.current = 1;
       setPrevIndex(lastIndexRef.current);
       onSelectIndex((lastIndexRef.current + 1) % HERO_SLIDES.length);
     }, 6200);
     return () => window.clearInterval(timer);
   }, [autoPlay, reducedMotion, onSelectIndex]);
 
-  // Synchronized Utensil-Driven Clip-Path Reveal + Overlapping Outgoing/Incoming Headlines (Zero Empty Flash!)
+  // Subtle desktop pointer parallax on BowlTravelLayer when idle
+  const handleHeroPointerMove = (e: React.PointerEvent<HTMLElement>) => {
+    if (reducedMotion || isAnimatingRef.current || e.pointerType !== 'mouse') return;
+    const travelEl = bowlTravelRef.current;
+    const heroEl = heroRef.current;
+    if (!travelEl || !heroEl) return;
+
+    const rect = heroEl.getBoundingClientRect();
+    const nx = (e.clientX - rect.left) / Math.max(rect.width, 1) - 0.5;
+    const ny = (e.clientY - rect.top) / Math.max(rect.height, 1) - 0.5;
+
+    gsap.to(travelEl, {
+      x: nx * 10,
+      y: ny * 8,
+      duration: 0.65,
+      ease: 'power2.out',
+      overwrite: 'auto',
+    });
+  };
+
+  const handleHeroPointerLeave = () => {
+    if (reducedMotion || isAnimatingRef.current || !bowlTravelRef.current) return;
+    gsap.to(bowlTravelRef.current, {
+      x: 0,
+      y: 0,
+      duration: 0.6,
+      ease: 'power2.out',
+      overwrite: 'auto',
+    });
+  };
+
+  // V8 4-Phase 1.15s Coordinated Hero Bowl Rotation + Utensil Mask Timeline
   useEffect(() => {
     const previousIdx = lastIndexRef.current;
     lastIndexRef.current = activeIndex;
 
-    if (wipeTimelineRef.current) {
-      wipeTimelineRef.current.kill();
-      wipeTimelineRef.current = null;
+    if (activeTimelineRef.current) {
+      activeTimelineRef.current.kill();
+      activeTimelineRef.current = null;
     }
 
+    const travelEl = bowlTravelRef.current;
+    const rotEl = bowlRotationRef.current;
+    const shadowEl = bowlShadowRef.current;
     const maskEl = incomingMaskRef.current;
     const utensilEl = utensilSweepRef.current;
 
-    if (previousIdx === activeIndex || reducedMotion || !maskEl || !utensilEl) {
+    if (previousIdx === activeIndex || reducedMotion || !travelEl || !rotEl || !maskEl || !utensilEl) {
+      isAnimatingRef.current = false;
+      if (travelEl) gsap.set(travelEl, { x: 0, y: 0, scale: 1 });
+      if (rotEl) gsap.set(rotEl, { rotation: 0 });
+      if (shadowEl) gsap.set(shadowEl, { scale: 1, opacity: 0.42, x: 0, y: 0 });
       if (maskEl) gsap.set(maskEl, { clipPath: 'inset(0% 0% 0% 0%)' });
       if (utensilEl) gsap.set(utensilEl, { left: '96%', rotation: 16, y: 0, scale: 1 });
       return;
     }
 
+    const dir = directionRef.current;
+    const sweepRightToLeft = dir < 0;
     const proxy = { progress: 0 };
+    isAnimatingRef.current = true;
+
     const tl = gsap.timeline({
       onComplete: () => {
+        isAnimatingRef.current = false;
         setPrevIndex(null);
       },
     });
 
-    // Stage 1: Lift utensil to left rim
-    tl.fromTo(
-      utensilEl,
-      { left: '96%', rotation: 16, y: 0, scale: 1 },
-      { left: '-4%', rotation: -7, y: -16, scale: 1.06, duration: 0.14, ease: 'power2.out' },
-      0,
-    );
+    // Initial mask completely closed on the incoming side
+    gsap.set(maskEl, {
+      clipPath: sweepRightToLeft ? 'inset(0% 0% 0% 100%)' : 'inset(0% 100% 0% 0%)',
+    });
 
-    gsap.set(maskEl, { clipPath: 'inset(0% 100% 0% 0%)' });
-
-    // Stage 2: Sweep utensil left-to-right synced pixel-for-pixel with incoming food mask
-    tl.to(
-      proxy,
-      {
-        progress: 1,
-        duration: 0.62,
-        ease: 'power2.inOut',
-        onUpdate: () => {
-          const pct = proxy.progress * 100;
-          const rightClip = Math.max(0, 100 - pct);
-          maskEl.style.clipPath = `inset(0% ${rightClip}% 0% 0%)`;
-          utensilEl.style.left = `${-4 + pct * 1.02}%`;
+    // PHASE A — Anticipation (0–160ms): counter-rotate bowl -6deg, slight scale down, lift chopsticks
+    tl.to(rotEl, { rotation: -6 * dir, duration: 0.16, ease: 'power2.out' }, 0)
+      .to(travelEl, { x: -8 * dir, y: 3, scale: 0.97, duration: 0.16, ease: 'power2.out' }, 0)
+      .to(
+        utensilEl,
+        {
+          left: sweepRightToLeft ? '104%' : '-4%',
+          rotation: sweepRightToLeft ? 8 : -8,
+          y: -16,
+          scale: 1.06,
+          duration: 0.16,
+          ease: 'power2.out',
         },
-      },
-      0.12,
+        0,
+      );
+
+    if (shadowEl) {
+      tl.to(shadowEl, { scale: 0.93, opacity: 0.3, x: -6 * dir, y: 6, duration: 0.16 }, 0);
+    }
+
+    // PHASE B — Main Bowl Rotation & Synchronized Utensil Wipe (160–640ms)
+    tl.to(rotEl, { rotation: 22 * dir, duration: 0.48, ease: 'power2.inOut' }, 0.16)
+      .to(travelEl, { x: 14 * dir, y: -4, scale: 0.94, duration: 0.48, ease: 'power2.inOut' }, 0.16)
+      .to(
+        proxy,
+        {
+          progress: 1,
+          duration: 0.5,
+          ease: 'power2.inOut',
+          onUpdate: () => {
+            const pct = proxy.progress * 100;
+            if (sweepRightToLeft) {
+              const leftClip = Math.max(0, 100 - pct);
+              maskEl.style.clipPath = `inset(0% 0% 0% ${leftClip}%)`;
+              utensilEl.style.left = `${104 - pct * 1.08}%`;
+            } else {
+              const rightClip = Math.max(0, 100 - pct);
+              maskEl.style.clipPath = `inset(0% ${rightClip}% 0% 0%)`;
+              utensilEl.style.left = `${-4 + pct * 1.08}%`;
+            }
+          },
+        },
+        0.15,
+      );
+
+    if (shadowEl) {
+      tl.to(shadowEl, { scale: 0.9, opacity: 0.25, x: 12 * dir, y: 12, duration: 0.48 }, 0.16);
+    }
+
+    // PHASE C — Arrival & Subtle Overshoot (640–940ms)
+    tl.to(rotEl, { rotation: -2.5 * dir, duration: 0.3, ease: 'power3.out' }, 0.64)
+      .to(travelEl, { x: 0, y: 0, scale: 1.015, duration: 0.3, ease: 'power3.out' }, 0.64)
+      .to(
+        utensilEl,
+        {
+          left: '96%',
+          rotation: 16,
+          y: 0,
+          scale: 1,
+          duration: 0.28,
+          ease: 'power3.out',
+        },
+        0.68,
+      );
+
+    if (shadowEl) {
+      tl.to(shadowEl, { scale: 1.02, opacity: 0.46, x: 0, y: 0, duration: 0.3 }, 0.64);
+    }
+
+    // PHASE D — Physical Grounded Settle (940–1160ms)
+    tl.to(rotEl, { rotation: 0, duration: 0.22, ease: 'power2.out' }, 0.94).to(
+      travelEl,
+      { scale: 1, duration: 0.22, ease: 'power2.out' },
+      0.94,
     );
 
-    // Stage 3: Settle utensil back to resting diagonal
-    tl.to(
-      utensilEl,
-      {
-        left: '96%',
-        rotation: 16,
-        y: 0,
-        scale: 1,
-        duration: 0.18,
-        ease: 'power2.out',
-      },
-      0.72,
-    );
+    if (shadowEl) {
+      tl.to(shadowEl, { scale: 1, opacity: 0.42, duration: 0.22 }, 0.94);
+    }
 
-    // Overlapping outgoing + incoming headline transition (never blank!)
+    // Synchronized overlapping headlines (zero blank frame!)
     if (outgoingTitleRef.current) {
       tl.fromTo(
         outgoingTitleRef.current,
@@ -154,29 +255,29 @@ export function HeroShowcase({
     if (incomingTitleRef.current) {
       tl.fromTo(
         incomingTitleRef.current,
-        { yPercent: 102, opacity: 0.35 },
-        { yPercent: 0, opacity: 1, duration: 0.48, ease: 'power3.out' },
-        0.1,
+        { yPercent: 102, opacity: 0.3 },
+        { yPercent: 0, opacity: 1, duration: 0.52, ease: 'power3.out' },
+        0.12,
       );
     }
     if (metaRef.current) {
       tl.fromTo(
         metaRef.current,
         { y: 8, opacity: 0.3 },
-        { y: 0, opacity: 1, duration: 0.34, ease: 'power2.out' },
-        0.08,
+        { y: 0, opacity: 1, duration: 0.36, ease: 'power2.out' },
+        0.1,
       );
     }
     if (subRef.current) {
       tl.fromTo(
         subRef.current,
         { y: 10, opacity: 0.25 },
-        { y: 0, opacity: 1, duration: 0.42, ease: 'power2.out' },
-        0.14,
+        { y: 0, opacity: 1, duration: 0.44, ease: 'power2.out' },
+        0.16,
       );
     }
 
-    wipeTimelineRef.current = tl;
+    activeTimelineRef.current = tl;
     return () => {
       tl.kill();
     };
@@ -188,11 +289,12 @@ export function HeroShowcase({
       ref={heroRef}
       className="v5-hero"
       aria-label="Sorotan hidangan utama"
+      onPointerMove={handleHeroPointerMove}
+      onPointerLeave={handleHeroPointerLeave}
       onMouseEnter={() => {
         if (autoPlay) setAutoPlay(false);
       }}
     >
-      {/* Layer 1: Original illustrated Japanese washi backdrop with gentle live drift */}
       <div className={`v3-hero-backdrop${reducedMotion ? '' : ' v6-ambient-drift'}`} aria-hidden="true">
         <img
           src={assetUrl('images/texture/washi-editorial-bg.jpg')}
@@ -203,7 +305,6 @@ export function HeroShowcase({
         />
       </div>
 
-      {/* Layer 2: Dish-specific atmospheric light wash */}
       <div
         className="v5-hero-atmosphere"
         aria-hidden="true"
@@ -213,7 +314,6 @@ export function HeroShowcase({
       />
 
       <div className="container v5-hero-grid">
-        {/* Left editorial typography column — tight rhythm, overlapping titles, single-row tabs */}
         <div className="v5-hero-copy">
           <div ref={metaRef} className="v5-hero-tag-row">
             <span className="v3-hero-tag">{current.categoryTag}</span>
@@ -250,7 +350,6 @@ export function HeroShowcase({
             </a>
           </div>
 
-          {/* Compact single-row dish switcher — zero awkward 2nd-row wrap */}
           <div className="v7-hero-switcher" aria-label="Pilih hidangan unggulan">
             <div className="v7-switcher-tabs" role="tablist" aria-label="Pilih hidangan hero">
               {HERO_SLIDES.map((slide, idx) => {
@@ -305,7 +404,7 @@ export function HeroShowcase({
           </div>
         </div>
 
-        {/* Right stationary bowl anchor with utensil-driven clip-path mask + subtle rising steam */}
+        {/* Right V8 Nested HeroBowlScene */}
         <div className="v3-hero-stage">
           <div className="v3-hero-ring" aria-hidden="true" />
 
@@ -325,21 +424,35 @@ export function HeroShowcase({
               ))}
             </div>
 
-            {outgoing ? (
-              <div className="v6-bowl-layer v6-bowl-layer--outgoing" aria-hidden="true">
-                <OverheadBowl src={outgoing.overheadPath} alt="" priority cropScale={1.66} />
-              </div>
-            ) : null}
+            {/* Layer 1: BowlTravelLayer (translation, scale, desktop pointer parallax) */}
+            <div ref={bowlTravelRef} className="v8-bowl-travel">
+              {/* Dynamic Contact Shadow */}
+              <div ref={bowlShadowRef} className="v8-bowl-shadow" aria-hidden="true" />
 
-            <div ref={incomingMaskRef} className="v6-bowl-layer v6-bowl-layer--incoming">
-              <OverheadBowl
-                src={current.overheadPath}
-                alt={current.imageAlt}
-                priority
-                cropScale={1.66}
-              />
+              {/* Layer 2: BowlRotationLayer (center-origin rotation of bowl + food contents together!) */}
+              <div
+                ref={bowlRotationRef}
+                className="v8-bowl-rotation"
+                data-testid="hero-bowl-rotation"
+              >
+                {outgoing ? (
+                  <div className="v6-bowl-layer v6-bowl-layer--outgoing" aria-hidden="true">
+                    <OverheadBowl src={outgoing.overheadPath} alt="" priority cropScale={1.66} />
+                  </div>
+                ) : null}
+
+                <div ref={incomingMaskRef} className="v6-bowl-layer v6-bowl-layer--incoming">
+                  <OverheadBowl
+                    src={current.overheadPath}
+                    alt={current.imageAlt}
+                    priority
+                    cropScale={1.66}
+                  />
+                </div>
+              </div>
             </div>
 
+            {/* Independent ChopstickMotionLayer */}
             <div ref={utensilSweepRef} className="v6-hero-utensil-wrap" aria-hidden="true">
               <UtensilChopsticks />
             </div>

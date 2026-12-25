@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { BOWL_INGREDIENT_LAYOUTS } from '../data/bowlLayout';
-import { getMenuItemById, type MenuItem } from '../data/menu';
+import { getBuilderIngredientById, getMenuItemById, type MenuItem } from '../data/menu';
 import { OverheadBowl } from './OverheadBowl';
 
 interface AssembledMealProps {
@@ -29,11 +29,29 @@ export function AssembledMeal({
   const baseItem = baseId ? getMenuItemById(baseId) : undefined;
   const sideItems = sideIds
     .filter((id) => !inFlightSideIds?.has(id))
-    .map((id) => getMenuItemById(id))
+    .map((id) => getBuilderIngredientById(id))
     .filter((item): item is MenuItem => Boolean(item));
 
+  const bowlRecoilRef = useRef<HTMLDivElement | null>(null);
+  const baseAnimRef = useRef<HTMLDivElement | null>(null);
+  const prevBaseRef = useRef<string | null>(baseId);
   const prevVisibleRef = useRef<string[]>(sideItems.map((s) => s.id));
   const layerRefs = useRef<Record<string, HTMLElement | null>>({});
+
+  // V8 Animated Builder Base Changes (rotates & scales bowl smoothly while preserving toppings)
+  useEffect(() => {
+    const prevBase = prevBaseRef.current;
+    prevBaseRef.current = baseId;
+    if (!animated || reducedMotion || !baseId || prevBase === baseId || !baseAnimRef.current) {
+      return;
+    }
+    gsap.killTweensOf(baseAnimRef.current);
+    gsap.fromTo(
+      baseAnimRef.current,
+      { rotation: -14, scale: 0.93, opacity: 0.55 },
+      { rotation: 0, scale: 1, opacity: 1, duration: 0.44, ease: 'power3.out' },
+    );
+  }, [baseId, animated, reducedMotion]);
 
   useEffect(() => {
     const currentVisible = sideItems.map((s) => s.id);
@@ -42,6 +60,16 @@ export function AssembledMeal({
     prevVisibleRef.current = currentVisible;
 
     if (!animated || reducedMotion || newlyLanded.length === 0) return;
+
+    // V8 Subtle Physical Bowl Recoil when an ingredient lands on the noodles
+    if (bowlRecoilRef.current) {
+      gsap.killTweensOf(bowlRecoilRef.current);
+      gsap.fromTo(
+        bowlRecoilRef.current,
+        { scale: 0.985, y: 3, rotation: newlyLanded.length % 2 === 0 ? -1.4 : 1.4 },
+        { scale: 1, y: 0, rotation: 0, duration: 0.22, ease: 'power2.out' },
+      );
+    }
 
     newlyLanded.forEach((id) => {
       const el = layerRefs.current[id];
@@ -91,12 +119,13 @@ export function AssembledMeal({
 
   return (
     <div
+      ref={bowlRecoilRef}
       className={`assembled-meal assembled-meal--${size} ${className}`}
       data-testid={`assembled-meal-${size}`}
     >
       {/* Layer 1 & 2: Overhead stoneware bowl + base broth & handmade udon noodles */}
       {baseItem && baseItem.overheadPath ? (
-        <div className="assembled-meal-base" key={baseItem.id}>
+        <div ref={baseAnimRef} className="assembled-meal-base">
           <OverheadBowl
             src={baseItem.overheadPath}
             alt={`Komposisi ${baseItem.name}`}

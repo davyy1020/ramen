@@ -256,6 +256,64 @@ export const BUILDER_SIDE_ITEMS: MenuItem[] = BUILDER_SIDE_IDS.map((id) =>
   MENU_BY_ID.get(id),
 ).filter((item): item is MenuItem => Boolean(item));
 
+/**
+ * Explicitly labeled illustrative demo garnish options for the interactive builder only.
+ * Kept strictly separate from verified official MENU_ITEMS.
+ */
+export const BUILDER_DEMO_GARNISH_ITEMS: MenuItem[] = [
+  {
+    id: 'demo-beef-sukiyaki',
+    name: 'Beef Sukiyaki (Demo)',
+    category: 'Extra order',
+    description: 'Irisan daging sapi sukiyaki ilustratif untuk demo rakit udon.',
+    priceIdr: null,
+    availability: 'check_official',
+    officialUrl: OFFICIAL_LINKS.menus,
+    imagePath: assetUrl('images/ingredients/beef-sukiyaki.png'),
+    isolatedPngPath: assetUrl('images/ingredients/beef-sukiyaki.png'),
+    imageSource: 'Garnish ilustratif demo (bukan add-on resmi)',
+    imageIsIllustrative: true,
+  },
+  {
+    id: 'demo-soft-egg',
+    name: 'Telur Ajitama (Demo)',
+    category: 'Extra order',
+    description: 'Telur setengah matang ilustratif untuk demo rakit udon.',
+    priceIdr: null,
+    availability: 'check_official',
+    officialUrl: OFFICIAL_LINKS.menus,
+    imagePath: assetUrl('images/ingredients/soft-egg.png'),
+    isolatedPngPath: assetUrl('images/ingredients/soft-egg.png'),
+    imageSource: 'Garnish ilustratif demo (bukan add-on resmi)',
+    imageIsIllustrative: true,
+  },
+  {
+    id: 'demo-negi',
+    name: 'Daun Bawang (Demo)',
+    category: 'Extra order',
+    description: 'Irisan daun bawang segar ilustratif untuk demo rakit udon.',
+    priceIdr: null,
+    availability: 'check_official',
+    officialUrl: OFFICIAL_LINKS.menus,
+    imagePath: assetUrl('images/ingredients/negi-scallions.png'),
+    isolatedPngPath: assetUrl('images/ingredients/negi-scallions.png'),
+    imageSource: 'Garnish ilustratif demo (bukan add-on resmi)',
+    imageIsIllustrative: true,
+  },
+];
+
+export const BUILDER_DEMO_GARNISH_IDS: readonly string[] =
+  BUILDER_DEMO_GARNISH_ITEMS.map((item) => item.id);
+
+const ALL_BUILDER_INGREDIENTS_BY_ID: ReadonlyMap<string, MenuItem> = new Map([
+  ...MENU_ITEMS.map((item) => [item.id, item] as const),
+  ...BUILDER_DEMO_GARNISH_ITEMS.map((item) => [item.id, item] as const),
+]);
+
+export function getBuilderIngredientById(id: string): MenuItem | undefined {
+  return ALL_BUILDER_INGREDIENTS_BY_ID.get(id);
+}
+
 export const HERO_SLIDES: HeroSlide[] = [
   {
     id: 'niku',

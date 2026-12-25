@@ -17,7 +17,10 @@ All visual assets in `public/images/` are **original conceptual AI culinary visu
 | `ingredients/chicken-katsu.png` | Builder / AssembledMeal / Catalogue | 90° Overhead 32-bit Transparent PNG | Extracted & de-fringed from kit atlas |
 | `ingredients/nori-tempura.png` | Builder / AssembledMeal / Catalogue | 90° Overhead 32-bit Transparent PNG | Extracted, shadow-cleaned & de-fringed from original conceptual atlas |
 | `ingredients/kakiage-tempura.png` | Builder / AssembledMeal / Catalogue | 90° Overhead 32-bit Transparent PNG | Extracted, shadow-cleaned & de-fringed from original conceptual atlas |
-| `ingredients/chikuwa.png` | Builder / AssembledMeal / Catalogue | 90° Overhead 32-bit Transparent PNG | Extracted, shadow-cleaned & de-fringed from original conceptual atlas |
+| `ingredients/chikuwa.png` | Builder / AssembledMeal / Catalogue | 90° Overhead 32-bit Transparent PNG | Extracted, matte-choked & de-fringed from original conceptual atlas |
+| `ingredients/beef-sukiyaki.png` | Builder Demo Garnish (`demo-beef-sukiyaki`) | 90° Overhead 32-bit Transparent PNG | Extracted & matte-choked from kit atlas (labeled illustrative demo garnish) |
+| `ingredients/soft-egg.png` | Builder Demo Garnish (`demo-soft-egg`) | 90° Overhead 32-bit Transparent PNG | Extracted & matte-choked from kit atlas (labeled illustrative demo garnish) |
+| `ingredients/negi-scallions.png` | Builder Demo Garnish (`demo-negi`) | 90° Overhead 32-bit Transparent PNG | Extracted & matte-choked from kit atlas (labeled illustrative demo garnish) |
 | `texture/washi-editorial-bg.jpg` | Hero atmospheric backdrop | 16:9 Editorial Illustration JPEG | Original Japanese sumi-e bamboo, mist, & vermilion sun on washi paper |
 | `texture/hinoki-tabletop.jpg` | Interactive Builder dining tabletop | 90° Overhead 16:9 Studio JPEG | Original natural Japanese Hinoki cypress wood planks photograph |
 | `texture/footer-wheat-craft-art.jpg` | Artistic Footer full-bleed panorama | 16:9 Editorial Woodblock JPEG | Original Sanuki wheat stalks, stoneware bowls, steam & vermilion sun on charcoal paper |

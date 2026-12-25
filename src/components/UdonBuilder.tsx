@@ -16,7 +16,9 @@ import { Check, RotateCcw, ShoppingBag } from 'lucide-react';
 import { BOWL_INGREDIENT_LAYOUTS } from '../data/bowlLayout';
 import {
   BUILDER_BASE_ITEMS,
+  BUILDER_DEMO_GARNISH_ITEMS,
   BUILDER_SIDE_ITEMS,
+  getBuilderIngredientById,
   getMenuItemById,
   type MenuItem,
 } from '../data/menu';
@@ -163,6 +165,7 @@ export function UdonBuilder({
   const [confirmReset, setConfirmReset] = useState(false);
   const [savedMeal, setSavedMeal] = useState<SavedMealSnapshot | null>(null);
   const [flyingItems, setFlyingItems] = useState<FlyingItemState[]>([]);
+  const [ingCategory, setIngCategory] = useState<'tempura' | 'garnish'>('tempura');
 
   const saveBtnRef = useRef<HTMLButtonElement | null>(null);
 
@@ -182,12 +185,15 @@ export function UdonBuilder({
 
   const selectedBase = state.baseId ? getMenuItemById(state.baseId) : undefined;
   const selectedSides = state.sideIds
-    .map((id) => getMenuItemById(id))
+    .map((id) => getBuilderIngredientById(id))
     .filter((item): item is MenuItem => Boolean(item));
-  const activeDragItem = activeDragId ? getMenuItemById(activeDragId) : undefined;
+  const activeDragItem = activeDragId ? getBuilderIngredientById(activeDragId) : undefined;
 
-  const leftSides = BUILDER_SIDE_ITEMS.slice(0, 3);
-  const rightSides = BUILDER_SIDE_ITEMS.slice(3);
+  const displayedItems =
+    ingCategory === 'tempura' ? BUILDER_SIDE_ITEMS : BUILDER_DEMO_GARNISH_ITEMS;
+  const splitIdx = Math.ceil(displayedItems.length / 2);
+  const leftSides = displayedItems.slice(0, splitIdx);
+  const rightSides = displayedItems.slice(splitIdx);
   const inFlightSideIds = new Set(flyingItems.map((f) => f.sideId));
 
   const launchIngredientFlight = useCallback(
@@ -196,7 +202,7 @@ export function UdonBuilder({
       sourceRect: { left: number; top: number; width: number; height: number } | null,
       fromDrag: boolean,
     ) => {
-      const item = getMenuItemById(sideId);
+      const item = getBuilderIngredientById(sideId);
       const pngSrc = item?.isolatedPngPath ?? item?.imagePath;
       const bowlEl = builderBowlRef.current;
       const layout = BOWL_INGREDIENT_LAYOUTS[sideId];
@@ -277,7 +283,7 @@ export function UdonBuilder({
     const baseItem = getMenuItemById(snapshot.baseId);
     if (baseItem) {
       const sideNames = snapshot.sideIds
-        .map((id) => getMenuItemById(id)?.name)
+        .map((id) => getBuilderIngredientById(id)?.name)
         .filter((name): name is string => Boolean(name));
       const rect = builderBowlRef.current?.getBoundingClientRect();
       setSavedMeal({
@@ -352,6 +358,26 @@ export function UdonBuilder({
                 );
               })}
             </div>
+          </div>
+          <div className="v8-ing-category-tabs" role="tablist" aria-label="Kategori bahan rakit udon">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={ingCategory === 'tempura'}
+              className={`v8-ing-cat-btn${ingCategory === 'tempura' ? ' is-active' : ''}`}
+              onClick={() => setIngCategory('tempura')}
+            >
+              Tempura Terverifikasi (5)
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={ingCategory === 'garnish'}
+              className={`v8-ing-cat-btn${ingCategory === 'garnish' ? ' is-active' : ''}`}
+              onClick={() => setIngCategory('garnish')}
+            >
+              Garnish Ilustratif Demo (3)
+            </button>
           </div>
         </header>
 

@@ -1,4 +1,8 @@
-import { BUILDER_BASE_IDS, BUILDER_SIDE_IDS } from '../data/menu';
+import {
+  BUILDER_BASE_IDS,
+  BUILDER_DEMO_GARNISH_IDS,
+  BUILDER_SIDE_IDS,
+} from '../data/menu';
 
 export interface BuilderState {
   baseId: string | null;
@@ -13,7 +17,7 @@ export type BuilderAction =
   | { type: 'RESET'; defaultBaseId?: string | null };
 
 const validBaseSet = new Set(BUILDER_BASE_IDS);
-const validSideSet = new Set(BUILDER_SIDE_IDS);
+const validSideSet = new Set([...BUILDER_SIDE_IDS, ...BUILDER_DEMO_GARNISH_IDS]);
 
 export const DEFAULT_BUILDER_BASE_ID = 'kake';
 

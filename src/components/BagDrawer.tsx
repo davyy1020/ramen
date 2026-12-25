@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { ExternalLink, Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
-import { getMenuItemById, OFFICIAL_LINKS } from '../data/menu';
+import { getBuilderIngredientById, getMenuItemById, OFFICIAL_LINKS } from '../data/menu';
 import {
   getCartCount,
   getCartSubtotal,
@@ -152,7 +152,7 @@ export function BagDrawer({
             cart.lines.map((line) => {
               const title = getLineDisplayTitle(line);
               const sideNames = (line.sideIds ?? [])
-                .map((id) => getMenuItemById(id)?.name)
+                .map((id) => getBuilderIngredientById(id)?.name)
                 .filter((name): name is string => Boolean(name));
 
               return (
