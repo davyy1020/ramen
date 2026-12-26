@@ -1,11 +1,7 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import gsap from 'gsap';
-import { BOWL_INGREDIENT_LAYOUTS, isPlateIngredient } from '../data/bowlLayout';
-import {
-  getBuilderIngredientById,
-  getMenuItemById,
-  type BuilderIngredientItem,
-} from '../data/menu';
+import { resolveMealLayout, type LayoutMode, type ResolvedMealLayout } from '../data/bowlLayout';
+import { getBuilderIngredientById, getMenuItemById } from '../data/menu';
 import { IngredientVisual } from './IngredientVisual';
 import { MasterCeramicRim } from './MasterCeramicRim';
 import { OverheadBowl } from './OverheadBowl';
@@ -13,6 +9,9 @@ import { OverheadBowl } from './OverheadBowl';
 interface AssembledMealProps {
   baseId: string | null;
   sideIds: readonly string[];
+  /** Optional pre-resolved layout shared with parent (guarantees 100% identical coordinates) */
+  resolvedLayout?: ResolvedMealLayout;
+  layoutMode?: LayoutMode;
   inFlightSideIds?: ReadonlySet<string>;
   /** When false, renders interior only (used when outer parent owns the single MasterCeramicRim) */
   showCeramicRim?: boolean;
@@ -23,9 +22,21 @@ interface AssembledMealProps {
   className?: string;
 }
 
+/**
+ * V12 Reusable Layered Assembled Bowl:
+ * - Uses pure deterministic resolveMealLayout() so every view (Builder, Scroll Handoff,
+ *   Meal Summary, Simpanan thumbnail) renders identical non-colliding ingredient slots.
+ * - Strict 3-layer DOM separation:
+ *   .ingredient-anchor  -> left/top/width + translate(-50%, -50%) ONLY (never animated by GSAP!)
+ *   .ingredient-pose    -> rotate(angleDeg) ONLY
+ *   .ingredient-motion  -> animated by GSAP from delta -> x:0, y:0, scale:1, rotation:0
+ *   Completely eliminates the V11 double-centering translation drift.
+ */
 export function AssembledMeal({
   baseId,
   sideIds,
+  resolvedLayout,
+  layoutMode = 'desktop',
   inFlightSideIds,
   showCeramicRim = true,
   size = 'lg',
@@ -35,17 +46,20 @@ export function AssembledMeal({
   className = '',
 }: AssembledMealProps) {
   const baseItem = baseId ? getMenuItemById(baseId) : undefined;
-  // Only render bowl-targeted items inside the udon bowl (Tempura routes to the Physical Ceramic Plate!)
-  const bowlItems = sideIds
-    .filter((id) => !isPlateIngredient(id) && !inFlightSideIds?.has(id))
-    .map((id) => getBuilderIngredientById(id))
-    .filter((item): item is BuilderIngredientItem => Boolean(item));
+  const computedLayout = useMemo(
+    () => resolvedLayout ?? resolveMealLayout(baseId, sideIds, layoutMode),
+    [resolvedLayout, baseId, sideIds, layoutMode],
+  );
+
+  const visibleSlots = computedLayout.bowlSlots.filter(
+    (slot) => !inFlightSideIds?.has(slot.id),
+  );
 
   const bowlRecoilRef = useRef<HTMLDivElement | null>(null);
   const baseAnimRef = useRef<HTMLDivElement | null>(null);
   const prevBaseRef = useRef<string | null>(baseId);
-  const prevVisibleRef = useRef<string[]>(bowlItems.map((s) => s.id));
-  const layerRefs = useRef<Record<string, HTMLElement | null>>({});
+  const prevVisibleRef = useRef<string[]>(visibleSlots.map((s) => s.id));
+  const motionRefs = useRef<Record<string, HTMLElement | null>>({});
 
   useEffect(() => {
     const prevBase = prevBaseRef.current;
@@ -56,55 +70,56 @@ export function AssembledMeal({
     gsap.killTweensOf(baseAnimRef.current);
     gsap.fromTo(
       baseAnimRef.current,
-      { rotation: -12, scale: 0.94, opacity: 0.55 },
-      { rotation: 0, scale: 1, opacity: 1, duration: 0.44, ease: 'power3.out' },
+      { rotation: -7, scale: 0.96, opacity: 0.72 },
+      { rotation: 0, scale: 1, opacity: 1, duration: 0.38, ease: 'power3.out' },
     );
   }, [baseId, animated, reducedMotion]);
 
   useEffect(() => {
-    const currentVisible = bowlItems.map((s) => s.id);
+    const currentVisible = visibleSlots.map((s) => s.id);
     const prev = prevVisibleRef.current;
     const newlyLanded = currentVisible.filter((id) => !prev.includes(id));
     prevVisibleRef.current = currentVisible;
 
     if (!animated || reducedMotion || newlyLanded.length === 0) return;
 
+    // Gentle tactile bowl settle without heavy bounce
     if (bowlRecoilRef.current) {
       gsap.killTweensOf(bowlRecoilRef.current);
       gsap.fromTo(
         bowlRecoilRef.current,
-        { scale: 0.986, y: 2.5, rotation: newlyLanded.length % 2 === 0 ? -1.2 : 1.2 },
-        { scale: 1, y: 0, rotation: 0, duration: 0.22, ease: 'power2.out' },
+        { scale: 0.992, y: 1.5, rotation: newlyLanded.length % 2 === 0 ? -0.7 : 0.7 },
+        { scale: 1, y: 0, rotation: 0, duration: 0.2, ease: 'power2.out' },
       );
     }
 
+    // Animate ONLY .ingredient-motion child from small vertical drop to exact identity transform!
     newlyLanded.forEach((id) => {
-      const el = layerRefs.current[id];
-      const layout = BOWL_INGREDIENT_LAYOUTS[id];
-      if (!el || !layout) return;
+      const motionEl = motionRefs.current[id];
+      if (!motionEl) return;
 
-      gsap.killTweensOf(el);
+      gsap.killTweensOf(motionEl);
       gsap.fromTo(
-        el,
-        { xPercent: -50, yPercent: -50, scale: 1.07, y: -4, rotation: layout.rotateDeg },
-        { xPercent: -50, yPercent: -50, scale: 1, y: 0, rotation: layout.rotateDeg, duration: 0.18, ease: 'power2.out' },
+        motionEl,
+        { x: 0, y: -10, scale: 1.03, rotation: 0 },
+        { x: 0, y: 0, scale: 1, rotation: 0, duration: 0.17, ease: 'power2.out' },
       );
     });
-  }, [bowlItems, animated, reducedMotion]);
+  }, [visibleSlots, animated, reducedMotion]);
 
   const handleAnimatedRemove = (sideId: string) => {
     if (!onRemoveSide) return;
-    const el = layerRefs.current[sideId];
-    if (!el || reducedMotion) {
+    const motionEl = motionRefs.current[sideId];
+    if (!motionEl || reducedMotion) {
       onRemoveSide(sideId);
       return;
     }
-    gsap.killTweensOf(el);
-    gsap.to(el, {
-      scale: 0.72,
-      y: -14,
+    gsap.killTweensOf(motionEl);
+    gsap.to(motionEl, {
+      y: -12,
+      scale: 0.84,
       opacity: 0,
-      duration: 0.18,
+      duration: 0.16,
       ease: 'power2.in',
       onComplete: () => onRemoveSide(sideId),
     });
@@ -116,7 +131,7 @@ export function AssembledMeal({
       className={`assembled-meal assembled-meal--${size} ${className}`}
       data-testid={`assembled-meal-${size}`}
     >
-      {/* Layer 1 & 2: Broth + Sanuki Udon Base Interior (clipped cleanly inside ceramic rim) */}
+      {/* Layer 1 & 2: Individually Calibrated Broth + Sanuki Udon Base Interior */}
       {baseItem && baseItem.overheadPath ? (
         <div ref={baseAnimRef} className="assembled-meal-base">
           <OverheadBowl
@@ -124,7 +139,6 @@ export function AssembledMeal({
             alt={`Komposisi ${baseItem.name}`}
             dishId={baseItem.id}
             showCeramicRim={false}
-            cropScale={2.08}
           />
         </div>
       ) : (
@@ -133,83 +147,85 @@ export function AssembledMeal({
         </div>
       )}
 
-      {/* Layer 3 & 4: Toppings, Garnishes & Clipped Sauce Layers strictly inside edible bowl interior */}
+      {/* Layer 3 & 4: Toppings, Garnishes & Translucent Chili Oil strictly inside edible bowl */}
       <div className="assembled-meal-layers v11-interior-layers-clip" aria-label="Bahan di dalam mangkuk">
-        {bowlItems.map((side) => {
-          const layout = BOWL_INGREDIENT_LAYOUTS[side.id] ?? {
-            target: 'bowl' as const,
-            leftPct: 50,
-            topPct: 50,
-            widthPct: 24,
-            rotateDeg: 0,
-            zIndex: 4,
-            contactShadow: 'drop-shadow(3px 6px 8px rgba(18, 10, 6, 0.45))',
-          };
-
-          const commonStyle: React.CSSProperties = {
-            left: `${layout.leftPct}%`,
-            top: `${layout.topPct}%`,
-            width: `${layout.widthPct}%`,
-            zIndex: layout.zIndex,
-            transform: `translate(-50%, -50%) rotate(${layout.rotateDeg}deg)`,
-          };
+        {visibleSlots.map((slot) => {
+          const item = getBuilderIngredientById(slot.id);
+          if (!item) return null;
 
           const visualStyle: React.CSSProperties | undefined =
-            size === 'sm' || layout.contactShadow === 'none'
+            size === 'sm' || slot.contactShadow === 'none'
               ? undefined
-              : { filter: layout.contactShadow };
+              : { filter: slot.contactShadow };
 
-          if (onRemoveSide) {
-            return (
-              <button
-                key={side.id}
-                ref={(node) => {
-                  layerRefs.current[side.id] = node;
-                }}
-                type="button"
-                className="assembled-ingredient assembled-ingredient--removable"
-                style={commonStyle}
-                onClick={() => handleAnimatedRemove(side.id)}
-                aria-label={`Hapus ${side.name} dari mangkuk`}
-                title={`Klik untuk melepas ${side.name}`}
-                data-testid={`bowl-ingredient-${side.id}`}
-              >
-                <IngredientVisual
-                  id={side.id}
-                  name={side.name}
-                  pngSrc={side.isolatedPngPath ?? side.imagePath}
-                  visualKind={side.visualKind}
-                  className="assembled-ingredient-img"
-                  style={visualStyle}
-                />
-              </button>
-            );
-          }
+          const isChiliOil = slot.id === 'demo-chili-oil';
+          const canClickRemove = Boolean(onRemoveSide) && !slot.isScatter;
 
           return (
             <div
-              key={side.id}
-              ref={(node) => {
-                layerRefs.current[side.id] = node;
+              key={slot.id}
+              className={`ingredient-anchor${slot.isScatter ? ' is-scatter' : ''}${isChiliOil ? ' is-chili-oil' : ''}`}
+              style={{
+                left: `${slot.cx}%`,
+                top: `${slot.cy}%`,
+                width: `${slot.widthPct}%`,
+                zIndex: slot.zIndex,
               }}
-              className="assembled-ingredient"
-              style={commonStyle}
-              data-testid={`bowl-ingredient-${side.id}`}
+              data-slot-cx={slot.cx}
+              data-slot-cy={slot.cy}
             >
-              <IngredientVisual
-                id={side.id}
-                name={side.name}
-                pngSrc={side.isolatedPngPath ?? side.imagePath}
-                visualKind={side.visualKind}
-                className="assembled-ingredient-img"
-                style={visualStyle}
-              />
+              <div
+                className="ingredient-pose"
+                style={{ transform: `rotate(${slot.rotateDeg}deg)` }}
+              >
+                {canClickRemove ? (
+                  <button
+                    ref={(node) => {
+                      motionRefs.current[slot.id] = node;
+                    }}
+                    type="button"
+                    className="ingredient-motion assembled-ingredient-btn"
+                    onClick={() => handleAnimatedRemove(slot.id)}
+                    aria-label={`Hapus ${item.name} dari mangkuk`}
+                    title={`Ketuk untuk melepas ${item.name}`}
+                    data-testid={`bowl-ingredient-${slot.id}`}
+                  >
+                    <IngredientVisual
+                      id={item.id}
+                      name={item.name}
+                      pngSrc={item.isolatedPngPath ?? item.imagePath}
+                      visualKind={item.visualKind}
+                      decorative
+                      className="assembled-ingredient-img"
+                      style={visualStyle}
+                    />
+                  </button>
+                ) : (
+                  <div
+                    ref={(node) => {
+                      motionRefs.current[slot.id] = node;
+                    }}
+                    className="ingredient-motion"
+                    data-testid={`bowl-ingredient-${slot.id}`}
+                  >
+                    <IngredientVisual
+                      id={item.id}
+                      name={item.name}
+                      pngSrc={item.isolatedPngPath ?? item.imagePath}
+                      visualKind={item.visualKind}
+                      decorative={Boolean(onRemoveSide)}
+                      className="assembled-ingredient-img"
+                      style={visualStyle}
+                    />
+                  </div>
+                )}
+              </div>
             </div>
           );
         })}
       </div>
 
-      {/* Master Blue-and-White Ceramic Rim on top so every ingredient is authentically framed inside */}
+      {/* Master Blue-and-White Ceramic Rim framing every layer cleanly */}
       {showCeramicRim ? <MasterCeramicRim /> : null}
     </div>
   );

@@ -1,5 +1,6 @@
 import { useDraggable } from '@dnd-kit/core';
 import { Check } from 'lucide-react';
+import { getIngredientDestinationLabel } from '../data/bowlLayout';
 import type { BuilderIngredientItem } from '../data/menu';
 import { IngredientVisual } from './IngredientVisual';
 
@@ -10,15 +11,22 @@ interface IngredientOptionProps {
 }
 
 /**
- * V11 Authentic Wooden-Table Ingredient Selector:
- * Isolated food image sitting directly on the natural Hinoki tabletop (no box/card),
- * with crisp dark ink label and understated vermilion checkmark when selected.
+ * V12 Accessible Wooden-Table Ingredient Selector:
+ * - Isolated food visual sits cleanly on the Hinoki table (no heavy card boxes).
+ * - Visual inside button is `decorative` (alt="") so screen readers announce the
+ *   item name ONCE ("Ebi Tempura") instead of duplicated ("Ebi Tempura Ebi Tempura").
+ * - Shows subtle checkmark badge + destination cue when active.
  */
 export function IngredientOption({ item, selected, onToggle }: IngredientOptionProps) {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: item.id,
     data: { sideId: item.id },
   });
+
+  const destLabel = getIngredientDestinationLabel(item.id);
+  const a11yLabel = selected
+    ? `${item.name}, terpilih (${destLabel}). Ketuk untuk melepas.`
+    : `${item.name} (${destLabel}). Ketuk atau tarik untuk menambahkan.`;
 
   return (
     <button
@@ -30,20 +38,26 @@ export function IngredientOption({ item, selected, onToggle }: IngredientOptionP
       {...listeners}
       {...attributes}
       aria-pressed={selected}
+      aria-label={a11yLabel}
     >
-      <span className="v11-ing-thumb">
+      <span className="v11-ing-thumb" aria-hidden="true">
         <IngredientVisual
           id={item.id}
           name={item.name}
           pngSrc={item.isolatedPngPath ?? item.imagePath}
           visualKind={item.visualKind}
+          decorative
           className="v11-ing-img"
         />
+        {selected ? (
+          <span className="v12-ing-selected-badge">
+            <Check size={11} strokeWidth={3.2} />
+          </span>
+        ) : null}
       </span>
 
-      <span className="v11-ing-label">
+      <span className="v11-ing-label" aria-hidden="true">
         <span>{item.name}</span>
-        {selected ? <Check size={13} strokeWidth={3} className="v11-ing-tick" aria-hidden="true" /> : null}
       </span>
     </button>
   );

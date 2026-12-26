@@ -3,6 +3,7 @@ import type { SpriteCrop } from '../data/menu';
 
 interface DishVisualProps {
   name: string;
+  category?: string;
   imagePath?: string;
   spriteCrop?: SpriteCrop;
   alt?: string;
@@ -12,6 +13,7 @@ interface DishVisualProps {
 
 export function DishVisual({
   name,
+  category,
   imagePath,
   spriteCrop,
   alt,
@@ -22,9 +24,14 @@ export function DishVisual({
 
   if (failed || (!imagePath && !spriteCrop)) {
     return (
-      <div className={`dish-visual-fallback ${className}`} role="img" aria-label={alt ?? name}>
-        <span>{name}</span>
-        <small>Foto ilustratif tidak tersedia</small>
+      <div
+        className={`dish-visual-fallback v12-honest-tile ${className}`}
+        role="img"
+        aria-label={alt ?? `${name} — visual khusus belum tersedia`}
+      >
+        <span className="v12-honest-cat">{category ?? 'Menu'}</span>
+        <strong className="v12-honest-name">{name}</strong>
+        <small className="v12-honest-note">Foto resmi</small>
       </div>
     );
   }
@@ -54,6 +61,8 @@ export function DishVisual({
         src={imagePath}
         alt={alt ?? `Ilustrasi konseptual ${name}`}
         className="dish-visual-img"
+        width={128}
+        height={128}
         loading={priority ? 'eager' : 'lazy'}
         decoding={priority ? 'sync' : 'async'}
         onError={() => setFailed(true)}

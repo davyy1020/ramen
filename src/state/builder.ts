@@ -14,6 +14,8 @@ export type BuilderAction =
   | { type: 'ADD_SIDE'; sideId: string }
   | { type: 'REMOVE_SIDE'; sideId: string }
   | { type: 'TOGGLE_SIDE'; sideId: string }
+  | { type: 'APPLY_PRESET'; baseId: string; sideIds: readonly string[] }
+  | { type: 'RESTORE_STATE'; state: BuilderState }
   | { type: 'RESET'; defaultBaseId?: string | null };
 
 const validBaseSet = new Set(BUILDER_BASE_IDS);
@@ -92,6 +94,33 @@ export function builderReducer(
       return {
         ...state,
         sideIds: [...state.sideIds, action.sideId],
+      };
+    }
+
+    case 'APPLY_PRESET': {
+      if (!isValidBuilderBase(action.baseId)) return state;
+      const validSides = Array.from(
+        new Set(action.sideIds.filter((id) => isValidBuilderSide(id))),
+      );
+      return {
+        baseId: action.baseId,
+        sideIds: validSides,
+      };
+    }
+
+    case 'RESTORE_STATE': {
+      const safeBase =
+        action.state.baseId === null
+          ? null
+          : isValidBuilderBase(action.state.baseId)
+            ? action.state.baseId
+            : DEFAULT_BUILDER_BASE_ID;
+      const safeSides = Array.from(
+        new Set(action.state.sideIds.filter((id) => isValidBuilderSide(id))),
+      );
+      return {
+        baseId: safeBase,
+        sideIds: safeSides,
       };
     }
 

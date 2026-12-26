@@ -1,11 +1,12 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import gsap from 'gsap';
-import { ArrowRight, Check, ShoppingBag, X } from 'lucide-react';
-import { isPlateIngredient } from '../data/bowlLayout';
+import { Check, ShoppingBag, X } from 'lucide-react';
+import { getIngredientDestinationLabel, resolveMealLayout } from '../data/bowlLayout';
 import { getBuilderIngredientById } from '../data/menu';
 import { OFFICIAL_PRICE_FALLBACK } from '../utils/formatCurrency';
 import { AssembledMeal } from './AssembledMeal';
+import { SauceCupTray } from './SauceCupTray';
 import { TempuraServingPlate } from './TempuraServingPlate';
 
 export interface SavedMealSnapshot {
@@ -21,20 +22,32 @@ interface MealSummaryModalProps {
   reducedMotion: boolean;
   onClose: () => void;
   onOpenBag: (triggerEl: HTMLButtonElement | null) => void;
-  onExploreMenu: () => void;
 }
 
+/**
+ * V12 Overflow-Safe Meal Summary Dialog:
+ * - Fits cleanly inside 100dvh (with svh/vh & safe-area fallbacks) for 0, 1, 8, and ALL 18 items
+ *   across both desktop (1440x900) and mobile (390x844, 360x740).
+ * - Right pane uses strict 3-row grid (`auto minmax(0, 1fr) auto`): close button stays pinned at top,
+ *   long ingredient list scrolls internally (`min-height: 0; overflow-y: auto`), and action buttons
+ *   (`Lihat simpanan`, `Kembali meracik`) stay 100% visible inside the viewport.
+ * - Full focus trap, Escape close, and exact scroll preservation.
+ */
 export function MealSummaryModal({
   meal,
   reducedMotion,
   onClose,
   onOpenBag,
-  onExploreMenu,
 }: MealSummaryModalProps) {
   const backdropRef = useRef<HTMLDivElement | null>(null);
   const cardRef = useRef<HTMLDivElement | null>(null);
   const bowlSlotRef = useRef<HTMLDivElement | null>(null);
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
+
+  const resolvedLayout = useMemo(
+    () => (meal ? resolveMealLayout(meal.baseId, meal.sideIds, 'summary') : null),
+    [meal],
+  );
 
   useEffect(() => {
     if (!meal) return;
@@ -47,6 +60,23 @@ export function MealSummaryModal({
       if (event.key === 'Escape') {
         event.preventDefault();
         onClose();
+        return;
+      }
+
+      if (event.key === 'Tab' && cardRef.current) {
+        const focusables = cardRef.current.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -57,11 +87,11 @@ export function MealSummaryModal({
 
     if (!reducedMotion && cardEl && bowlEl && backdropEl) {
       const ctx = gsap.context(() => {
-        gsap.fromTo(backdropEl, { opacity: 0 }, { opacity: 1, duration: 0.28, ease: 'power2.out' });
+        gsap.fromTo(backdropEl, { opacity: 0 }, { opacity: 1, duration: 0.24, ease: 'power2.out' });
         gsap.fromTo(
           cardEl,
-          { opacity: 0, scale: 0.94, y: 18 },
-          { opacity: 1, scale: 1, y: 0, duration: 0.48, ease: 'power3.out' },
+          { opacity: 0, scale: 0.96, y: 14 },
+          { opacity: 1, scale: 1, y: 0, duration: 0.38, ease: 'power3.out' },
         );
 
         if (meal.originRect && meal.originRect.width > 0) {
@@ -75,22 +105,15 @@ export function MealSummaryModal({
               meal.originRect.top +
               meal.originRect.height / 2 -
               (destRect.top + destRect.height / 2);
-            const scaleFrom = meal.originRect.width / destRect.width;
+            const scaleFrom = Math.min(1.5, Math.max(0.7, meal.originRect.width / destRect.width));
 
             gsap.fromTo(
               bowlEl,
-              { x: dx, y: dy, scale: scaleFrom, rotation: -6 },
-              { x: 0, y: 0, scale: 1, rotation: 0, duration: 0.68, ease: 'power3.inOut' },
+              { x: dx, y: dy, scale: scaleFrom, rotation: -4 },
+              { x: 0, y: 0, scale: 1, rotation: 0, duration: 0.56, ease: 'power3.inOut' },
             );
           }
         }
-
-        const listItems = cardEl.querySelectorAll('[data-summary-stagger]');
-        gsap.fromTo(
-          listItems,
-          { y: 12, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.36, stagger: 0.05, delay: 0.22, ease: 'power2.out' },
-        );
       });
 
       return () => {
@@ -106,14 +129,15 @@ export function MealSummaryModal({
     };
   }, [meal, reducedMotion, onClose]);
 
-  if (!meal || typeof document === 'undefined') return null;
+  if (!meal || !resolvedLayout || typeof document === 'undefined') return null;
 
-  const plateSideIds = meal.sideIds.filter((id) => isPlateIngredient(id));
+  const hasPlate = resolvedLayout.plateSlots.length > 0;
+  const hasSauces = resolvedLayout.sauceCupSlots.length > 0;
 
   return createPortal(
     <div
       ref={backdropRef}
-      className="v6-summary-backdrop"
+      className="v6-summary-backdrop v12-summary-backdrop"
       role="presentation"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
@@ -121,114 +145,139 @@ export function MealSummaryModal({
     >
       <div
         ref={cardRef}
-        className="v6-summary-stage"
+        className="v6-summary-stage v12-summary-stage"
         role="dialog"
         aria-modal="true"
         aria-labelledby="v6-summary-heading"
         data-testid="saved-receipt-card"
       >
-        {/* Left Crimson Editorial Stage with Shared Blue-and-White Bowl + Physical Tempura Plate */}
-        <div className="v6-summary-left">
-          <span className="saved-receipt-kicker">RACIKAN TERSIMPAN · DEMO LOKAL</span>
-          <h3 id="v6-summary-heading" className="v6-summary-dish">
-            {meal.baseName}
-          </h3>
+        {/* Left Crimson Visual Preview (Bowl + 1-2 Tempura Plates + Ceramic Sauce Cups) */}
+        <div className="v6-summary-left v12-summary-left">
+          <div className="v12-summary-left-top">
+            <span className="saved-receipt-kicker">RACIKAN TERSIMPAN · SIMULASI LOKAL</span>
+            <h3 id="v6-summary-heading" className="v6-summary-dish">
+              {meal.baseName}
+            </h3>
+          </div>
 
-          <div className={`v11-summary-visual-row${plateSideIds.length > 0 ? ' has-plate' : ''}`}>
-            <div ref={bowlSlotRef} className="v6-summary-bowl-slot">
+          <div
+            className={`v11-summary-visual-row v12-summary-visual-row${hasPlate ? ' has-plate' : ''}${resolvedLayout.plateCount > 1 ? ' has-dual-plate' : ''}`}
+          >
+            <div ref={bowlSlotRef} className="v6-summary-bowl-slot v12-summary-bowl-slot">
               <AssembledMeal
                 baseId={meal.baseId}
                 sideIds={meal.sideIds}
+                resolvedLayout={resolvedLayout}
                 size="md"
                 reducedMotion={reducedMotion}
               />
             </div>
 
-            {plateSideIds.length > 0 ? (
-              <div className="v11-summary-plate-slot">
-                <TempuraServingPlate plateSideIds={plateSideIds} interactive={false} />
+            {hasPlate ? (
+              <div className="v11-summary-plate-slot v12-summary-plate-slot">
+                <TempuraServingPlate
+                  plateSlots={resolvedLayout.plateSlots}
+                  plateCount={resolvedLayout.plateCount}
+                  interactive={false}
+                  compact
+                />
               </div>
             ) : null}
           </div>
 
-          <span className="saved-receipt-kicker">
-            1 Mangkuk · {meal.sideIds.length} Bahan Terpilih
-          </span>
-          <span className="saved-receipt-check" aria-hidden="true">
-            <Check size={20} strokeWidth={3} />
-          </span>
+          {hasSauces ? (
+            <SauceCupTray
+              sauceCupSlots={resolvedLayout.sauceCupSlots}
+              interactive={false}
+              compact
+            />
+          ) : null}
+
+          <div className="v12-summary-left-foot">
+            <span className="saved-receipt-kicker">
+              1 Mangkuk · {meal.sideIds.length} Bahan Terpilih
+            </span>
+            <span className="v12-summary-check-inline" aria-hidden="true">
+              <Check size={16} strokeWidth={3} />
+            </span>
+          </div>
         </div>
 
-        {/* Right Washi Editorial Menu Ticket */}
-        <div className="v6-summary-right">
-          <div className="v5-summary-top">
+        {/* Right Overflow-Proof Grid: Pinned Header | Scrollable List (minmax(0,1fr)) | Pinned Footer */}
+        <div className="v6-summary-right v12-summary-right">
+          <div className="v5-summary-top v12-summary-header">
             <div>
               <span className="eyebrow" style={{ marginBottom: 4 }}>
-                RINGKASAN PILIHANMU
+                RINGKASAN RACIKANMU
               </span>
               <p className="v5-summary-note">
-                Snapshot tersimpan lokal di browser ini · bukan transaksi resmi
+                Tersimpan di perangkat ini. Pesanan belum dikirim.
               </p>
             </div>
             <button
               ref={closeBtnRef}
               type="button"
               className="icon-btn icon-btn-minimal"
-              aria-label="Tutup ringkasan dan kembali ke meja rakit"
+              aria-label="Tutup ringkasan dan kembali meracik"
               onClick={onClose}
+              data-testid="summary-close-btn"
             >
               <X size={18} aria-hidden="true" />
             </button>
           </div>
 
-          <ul className="v5-summary-list">
-            <li data-summary-stagger>
-              <span>{meal.baseName}</span>
-              <span>Udon Dasar</span>
-            </li>
-            {meal.sideIds.length > 0 ? (
-              meal.sideIds.map((id) => {
-                const item = getBuilderIngredientById(id);
-                const label = item?.name ?? id;
-                return (
-                  <li key={id} data-summary-stagger>
-                    <span>+ {label}</span>
-                    <span>{isPlateIngredient(id) ? 'Piring tempura' : 'Di mangkuk'}</span>
-                  </li>
-                );
-              })
-            ) : (
-              <li className="is-muted" data-summary-stagger>
-                <span>Tanpa bahan tambahan</span>
-                <span>—</span>
+          <div className="v12-summary-scroll-body" tabIndex={0} aria-label="Daftar bahan terpilih">
+            <ul className="v5-summary-list">
+              <li>
+                <span>{meal.baseName}</span>
+                <span>Udon Dasar</span>
               </li>
-            )}
-          </ul>
+              {meal.sideIds.length > 0 ? (
+                meal.sideIds.map((id) => {
+                  const item = getBuilderIngredientById(id);
+                  const slot = resolvedLayout.allSlotsById[id];
+                  const label = item?.name ?? id;
+                  const dest = slot?.destinationLabel ?? getIngredientDestinationLabel(id);
+                  return (
+                    <li key={id}>
+                      <span>+ {label}</span>
+                      <span>{dest}</span>
+                    </li>
+                  );
+                })
+              ) : (
+                <li className="is-muted">
+                  <span>Tanpa bahan tambahan</span>
+                  <span>—</span>
+                </li>
+              )}
+            </ul>
+          </div>
 
-          <p className="v5-summary-note" data-summary-stagger>
-            {OFFICIAL_PRICE_FALLBACK}
-          </p>
-
-          <div className="saved-receipt-actions" data-summary-stagger>
-            <button
-              type="button"
-              className="btn btn-primary btn-sm"
-              onClick={(e) => {
-                onClose();
-                onOpenBag(e.currentTarget);
-              }}
-            >
-              <ShoppingBag size={16} aria-hidden="true" />
-              <span>Buka Bag Demo</span>
-            </button>
-            <button
-              type="button"
-              className="btn btn-editorial-outline btn-sm"
-              onClick={onExploreMenu}
-            >
-              <span>Jelajahi Menu</span>
-              <ArrowRight size={15} aria-hidden="true" />
-            </button>
+          <div className="v12-summary-footer">
+            <p className="v5-summary-note">{OFFICIAL_PRICE_FALLBACK}</p>
+            <div className="saved-receipt-actions">
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                onClick={(e) => {
+                  onClose();
+                  onOpenBag(e.currentTarget);
+                }}
+                data-testid="summary-open-simpanan-btn"
+              >
+                <ShoppingBag size={16} aria-hidden="true" />
+                <span>Lihat simpanan</span>
+              </button>
+              <button
+                type="button"
+                className="btn btn-editorial-outline btn-sm"
+                onClick={onClose}
+                data-testid="summary-back-builder-btn"
+              >
+                <span>Kembali meracik</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>

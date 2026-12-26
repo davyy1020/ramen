@@ -5,6 +5,7 @@ import { ChevronDown, ChevronUp, ExternalLink, Plus, Search, X } from 'lucide-re
 import {
   FEATURED_DISHES,
   filterMenuItems,
+  getCategoryDisplayLabel,
   LOCAL_CATEGORIES,
   MENU_ITEMS,
   OFFICIAL_EXTRA_CATEGORIES,
@@ -22,15 +23,31 @@ if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
 interface MenuExplorerProps {
   reducedMotion: boolean;
   onAddMenu: (menuId: string) => void;
+  externalSearchRequest?: { query: string; nonce: number } | null;
 }
 
 const FILTER_TABS: MenuFilterCategory[] = ['Semua', ...LOCAL_CATEGORIES];
 
-export function MenuExplorer({ reducedMotion, onAddMenu }: MenuExplorerProps) {
+export function MenuExplorer({
+  reducedMotion,
+  onAddMenu,
+  externalSearchRequest,
+}: MenuExplorerProps) {
   const [selectedCategory, setSelectedCategory] = useState<MenuFilterCategory>('Semua');
   const [searchQuery, setSearchQuery] = useState('');
   const [catalogueExpanded, setCatalogueExpanded] = useState(false);
   const spreadRef = useRef<HTMLDivElement | null>(null);
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
+  const catalogueRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!externalSearchRequest) return;
+    setSelectedCategory('Semua');
+    setSearchQuery(externalSearchRequest.query);
+    if (!externalSearchRequest.query) {
+      setCatalogueExpanded(true);
+    }
+  }, [externalSearchRequest]);
 
   useEffect(() => {
     if (reducedMotion || !spreadRef.current) return;
@@ -46,11 +63,11 @@ export function MenuExplorer({ reducedMotion, onAddMenu }: MenuExplorerProps) {
           if (copy) {
             gsap.fromTo(
               copy,
-              { y: 28, opacity: 0.15 },
+              { y: 24, opacity: 0.2 },
               {
                 y: 0,
                 opacity: 1,
-                duration: 0.7,
+                duration: 0.65,
                 ease: 'power2.out',
                 scrollTrigger: {
                   trigger: row,
@@ -64,16 +81,16 @@ export function MenuExplorer({ reducedMotion, onAddMenu }: MenuExplorerProps) {
           if (bowl) {
             gsap.fromTo(
               bowl,
-              { rotate: -10, scale: 0.92 },
+              { rotate: -6, scale: 0.95 },
               {
-                rotate: 6,
-                scale: 1.02,
+                rotate: 4,
+                scale: 1.01,
                 ease: 'none',
                 scrollTrigger: {
                   trigger: row,
                   start: 'top bottom',
                   end: 'bottom top',
-                  scrub: 0.6,
+                  scrub: 0.5,
                 },
               },
             );
@@ -100,22 +117,68 @@ export function MenuExplorer({ reducedMotion, onAddMenu }: MenuExplorerProps) {
       ? filteredItems
       : filteredItems.slice(0, 6);
 
+  const jumpToSearch = () => {
+    setCatalogueExpanded(true);
+    requestAnimationFrame(() => {
+      if (typeof searchInputRef.current?.scrollIntoView === 'function') {
+        searchInputRef.current.scrollIntoView({
+          behavior: reducedMotion ? 'auto' : 'smooth',
+          block: 'center',
+        });
+      }
+      searchInputRef.current?.focus({ preventScroll: true });
+    });
+  };
+
+  const jumpToAllMenu = () => {
+    setSelectedCategory('Semua');
+    setSearchQuery('');
+    setCatalogueExpanded(true);
+    requestAnimationFrame(() => {
+      if (typeof catalogueRef.current?.scrollIntoView === 'function') {
+        catalogueRef.current.scrollIntoView({
+          behavior: reducedMotion ? 'auto' : 'smooth',
+          block: 'start',
+        });
+      }
+    });
+  };
+
   return (
     <section id="menu" className="v3-menu-section" aria-labelledby="menu-heading">
       <div className="container">
-        <header className="v3-editorial-header">
+        <header className="v3-editorial-header v12-menu-header">
           <span className="eyebrow">MENU PILIHAN</span>
           <h2 id="menu-heading" className="v3-display-h2">
             Temukan rasamu.
           </h2>
           <p className="v3-editorial-lead">
-            Tiga karakter kuah khas Marugame Udon, diikuti katalog lengkap terverifikasi
-            per 24 Desember 2026.
+            Tiga karakter kuah khas Marugame Udon, dilanjutkan daftar {MENU_ITEMS.length} menu
+            terverifikasi. Harga dan ketersediaan mengikuti kanal resmi.
           </p>
+          <div className="v12-menu-shortcuts">
+            <button
+              type="button"
+              className="btn btn-primary btn-sm"
+              onClick={jumpToSearch}
+              data-testid="menu-shortcut-search"
+            >
+              <Search size={15} aria-hidden="true" />
+              <span>Cari menu</span>
+            </button>
+            <button
+              type="button"
+              className="btn btn-editorial-outline btn-sm"
+              onClick={jumpToAllMenu}
+              data-testid="menu-shortcut-all"
+            >
+              <span>Lihat semua {MENU_ITEMS.length} menu</span>
+            </button>
+          </div>
         </header>
       </div>
 
-      {/* Part 1: Full-Bleed Editorial Dish Spreads (No boxed cards!) */}
+      {/* Part 1: Full-Bleed Editorial Dish Spreads with individually calibrated master ceramic bowls */}
       <div ref={spreadRef} className="v3-featured-list" aria-label="Pilihan menu unggulan">
         {FEATURED_DISHES.map((featured, index) => (
           <article
@@ -127,8 +190,8 @@ export function MenuExplorer({ reducedMotion, onAddMenu }: MenuExplorerProps) {
                 <div className="v3-spread-bowl-wrap">
                   <OverheadBowl
                     src={featured.overheadPath}
+                    dishId={featured.item.id}
                     alt={`Foto studio overhead konseptual ${featured.item.name}`}
-                    cropScale={1.66}
                   />
                 </div>
               </div>
@@ -140,7 +203,6 @@ export function MenuExplorer({ reducedMotion, onAddMenu }: MenuExplorerProps) {
                 <h3 className="v3-spread-title">{featured.item.name}</h3>
                 <p className="v3-spread-desc">{featured.item.description}</p>
                 <p className="v3-spread-pairing">{featured.pairingHint}</p>
-                <span className="v3-spread-price">{OFFICIAL_PRICE_FALLBACK}</span>
 
                 <div className="v3-spread-actions">
                   <button
@@ -149,7 +211,7 @@ export function MenuExplorer({ reducedMotion, onAddMenu }: MenuExplorerProps) {
                     onClick={() => onAddMenu(featured.item.id)}
                   >
                     <Plus size={17} aria-hidden="true" />
-                    <span>Simpan ke Bag</span>
+                    <span>Simpan pilihan</span>
                   </button>
                   <a
                     href={featured.item.officialUrl}
@@ -167,12 +229,12 @@ export function MenuExplorer({ reducedMotion, onAddMenu }: MenuExplorerProps) {
         ))}
       </div>
 
-      {/* Part 2: Secondary Searchable Editorial Catalogue */}
-      <div className="container v3-catalogue-wrap">
+      {/* Part 2: Verified Menu Subset & Searchable Explorer */}
+      <div ref={catalogueRef} className="container v3-catalogue-wrap">
         <div className="v3-catalogue-head">
           <div>
-            <span className="eyebrow">KATALOG LENGKAP TERVERIFIKASI</span>
-            <h3 className="v3-catalogue-title">Udon, Nasi Jepang, &amp; Tempura</h3>
+            <span className="eyebrow">DAFTAR MENU TERVERIFIKASI ({MENU_ITEMS.length} ITEM)</span>
+            <h3 className="v3-catalogue-title">Udon, Nasi, &amp; Tempura</h3>
           </div>
           <a
             href={OFFICIAL_LINKS.menus}
@@ -180,7 +242,7 @@ export function MenuExplorer({ reducedMotion, onAddMenu }: MenuExplorerProps) {
             rel="noopener noreferrer"
             className="btn btn-editorial-outline btn-sm"
           >
-            <span>Lihat semua di situs resmi</span>
+            <span>Lihat daftar penuh di situs resmi</span>
             <ExternalLink size={14} aria-hidden="true" />
           </a>
         </div>
@@ -197,7 +259,7 @@ export function MenuExplorer({ reducedMotion, onAddMenu }: MenuExplorerProps) {
                   aria-pressed={isActive}
                   onClick={() => setSelectedCategory(category)}
                 >
-                  {category}
+                  {getCategoryDisplayLabel(category)}
                 </button>
               );
             })}
@@ -209,10 +271,11 @@ export function MenuExplorer({ reducedMotion, onAddMenu }: MenuExplorerProps) {
               Cari menu
             </label>
             <input
+              ref={searchInputRef}
               id="menu-search-input"
               type="search"
               className="search-input"
-              placeholder="Cari menu (Curry, Ebi, Rice)..."
+              placeholder="Cari menu (Katsu, Curry, Ebi, Nasi)..."
               aria-label="Cari menu"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -236,10 +299,12 @@ export function MenuExplorer({ reducedMotion, onAddMenu }: MenuExplorerProps) {
             {visibleItems.length < filteredItems.length
               ? ` dari ${filteredItems.length} menu cocok (${MENU_ITEMS.length} total terverifikasi)`
               : ` dari ${MENU_ITEMS.length} menu terverifikasi`}
-            {selectedCategory !== 'Semua' ? ` · ${selectedCategory}` : ''}
+            {selectedCategory !== 'Semua'
+              ? ` · ${getCategoryDisplayLabel(selectedCategory)}`
+              : ''}
             {searchQuery.trim() ? ` · "${searchQuery.trim()}"` : ''}
           </span>
-          <span>Visual katalog bersifat konseptual</span>
+          <span>{OFFICIAL_PRICE_FALLBACK} · visual konseptual</span>
         </div>
 
         {filteredItems.length > 0 ? (
@@ -260,12 +325,12 @@ export function MenuExplorer({ reducedMotion, onAddMenu }: MenuExplorerProps) {
                 >
                   {catalogueExpanded ? (
                     <>
-                      <span>Ringkas Katalog</span>
+                      <span>Ringkas daftar</span>
                       <ChevronUp size={16} aria-hidden="true" />
                     </>
                   ) : (
                     <>
-                      <span>Lihat Semua {filteredItems.length} Menu Terverifikasi</span>
+                      <span>Lihat semua {filteredItems.length} menu</span>
                       <ChevronDown size={16} aria-hidden="true" />
                     </>
                   )}
@@ -278,7 +343,7 @@ export function MenuExplorer({ reducedMotion, onAddMenu }: MenuExplorerProps) {
             <strong>Menu tidak ditemukan</strong>
             <p className="section-lead">
               Tidak ada hidangan yang cocok dengan kata kunci &ldquo;{searchQuery.trim()}&rdquo;
-              pada kategori {selectedCategory}.
+              pada kategori {getCategoryDisplayLabel(selectedCategory)}.
             </p>
             <button
               type="button"
@@ -303,7 +368,7 @@ export function MenuExplorer({ reducedMotion, onAddMenu }: MenuExplorerProps) {
               rel="noopener noreferrer"
               className="v3-text-link"
             >
-              <span>Buka katalog resmi</span>
+              <span>Buka daftar menu resmi</span>
               <ExternalLink size={14} aria-hidden="true" />
             </a>
           </div>
@@ -316,7 +381,7 @@ export function MenuExplorer({ reducedMotion, onAddMenu }: MenuExplorerProps) {
                 rel="noopener noreferrer"
                 className="v3-official-cat-item"
               >
-                <strong>{cat.name}</strong>
+                <strong>{cat.displayName}</strong>
                 <span>{cat.note}</span>
               </a>
             ))}

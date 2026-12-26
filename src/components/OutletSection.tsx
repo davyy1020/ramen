@@ -24,28 +24,46 @@ export function OutletSection() {
           <div className="v3-visit-panel-inner">
             <span className="v3-visit-eyebrow">KUNJUNGI OUTLET</span>
             <h2 id="visit-heading" className="v3-visit-title">
-              Temukan Marugame terdekat.
+              Cari outlet terdekat.
             </h2>
             <p className="v3-visit-lead">
-              Contoh lokasi outlet terverifikasi di Jakarta. Periksa halaman locator resmi
-              untuk daftar lengkap seluruh Indonesia dan jam operasional terkini.
+              Periksa halaman locator resmi untuk mencari seluruh cabang Marugame Udon di
+              Indonesia beserta jam operasional terkini.
             </p>
 
-            <div className="v3-visit-filters" role="group" aria-label="Filter wilayah outlet">
-              {OUTLET_AREAS.map((area) => {
-                const isActive = selectedArea === area;
-                return (
-                  <button
-                    key={area}
-                    type="button"
-                    className={`v3-visit-pill${isActive ? ' is-active' : ''}`}
-                    aria-pressed={isActive}
-                    onClick={() => setSelectedArea(area)}
-                  >
-                    {area}
-                  </button>
-                );
-              })}
+            {/* Primary nationwide CTA placed prominently BEFORE Jakarta examples */}
+            <div className="v12-visit-primary-cta">
+              <a
+                href={OFFICIAL_LINKS.stores}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-primary"
+                data-testid="outlet-nationwide-cta"
+              >
+                <MapPin size={16} aria-hidden="true" />
+                <span>Cari outlet di seluruh Indonesia</span>
+                <ExternalLink size={15} aria-hidden="true" />
+              </a>
+            </div>
+
+            <div className="v12-jakarta-subhead">
+              <h3 className="v12-jakarta-title">Pilihan outlet di Jakarta</h3>
+              <div className="v3-visit-filters" role="group" aria-label="Filter wilayah outlet Jakarta">
+                {OUTLET_AREAS.map((area) => {
+                  const isActive = selectedArea === area;
+                  return (
+                    <button
+                      key={area}
+                      type="button"
+                      className={`v3-visit-pill${isActive ? ' is-active' : ''}`}
+                      aria-pressed={isActive}
+                      onClick={() => setSelectedArea(area)}
+                    >
+                      {area}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             <div className="v3-outlet-list">
@@ -53,7 +71,7 @@ export function OutletSection() {
                 <article key={outlet.id} className="v3-outlet-row">
                   <div>
                     <span className="v3-outlet-area">{outlet.area}</span>
-                    <h3 className="v3-outlet-name">{outlet.name}</h3>
+                    <h4 className="v3-outlet-name">{outlet.name}</h4>
                     <p className="v3-outlet-addr">{outlet.address}</p>
                   </div>
                   <a
@@ -61,26 +79,13 @@ export function OutletSection() {
                     target="_blank"
                     rel="noopener noreferrer"
                     className="v3-outlet-link"
-                    aria-label={`Cek detail ${outlet.name} di locator resmi`}
+                    aria-label={`Buka halaman pencarian outlet resmi untuk ${outlet.name}`}
                   >
-                    <MapPin size={15} aria-hidden="true" />
-                    <span>Locator</span>
+                    <span>Locator resmi</span>
                     <ExternalLink size={13} aria-hidden="true" />
                   </a>
                 </article>
               ))}
-            </div>
-
-            <div className="v3-visit-cta">
-              <a
-                href={OFFICIAL_LINKS.stores}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-primary"
-              >
-                <span>Lihat semua outlet resmi</span>
-                <ExternalLink size={16} aria-hidden="true" />
-              </a>
             </div>
           </div>
         </div>
@@ -96,7 +101,7 @@ export function OutletSection() {
             height={800}
           />
           <span className="v3-visit-media-note">
-            Ilustrasi suasana interior konseptual · Bukan foto outlet resmi
+            Ilustrasi suasana interior konseptual · Bukan foto cabang resmi
           </span>
         </div>
       </div>

@@ -16,10 +16,10 @@ const CRAFT_CHAPTERS = [
     step: '01 · ADONAN SEGAR',
     title: 'Diolah segar setiap hari, kenyal di setiap suapan.',
     description:
-      'Terinspirasi dari tradisi udon buatan tangan Sanuki: adonan gandum yang diuleni dan dipotong tebal menghasilkan tekstur lembut di luar, kenyal di dalam saat disantap hangat.',
+      'Terinspirasi dari tradisi udon buatan tangan Sanuki: adonan gandum yang diuleni dan dipotong tebal menghasilkan tekstur lembut di luar dan kenyal saat disantap hangat.',
     imagePath: assetUrl('images/craft/handmade-udon.jpg'),
     imageAlt:
-      'Ilustrasi konseptual tangan juru masak memotong adonan udon segar di atas meja kayu',
+      'Tangan juru masak memotong adonan mi udon segar bertabur tepung di atas meja kayu',
   },
   {
     step: '02 · KUAH HANGAT',
@@ -28,16 +28,16 @@ const CRAFT_CHAPTERS = [
       'Setiap mangkuk berpijak pada karakter kuah yang jelas: kake dashi yang ringan dan bersih, kari Jepang yang pekat aromatik, serta tori baitan yang gurih menghangatkan.',
     imagePath: assetUrl('images/hero/niku-udon-concept.png'),
     imageAlt:
-      'Ilustrasi konseptual semangkuk udon berkuah dashi hangat dengan uap lembut',
+      'Semangkuk udon berkuah dashi hangat dengan irisan daging sapi sukiyaki',
   },
   {
     step: '03 · PENDAMPING TEMPURA',
     title: 'Kontras renyah di sisi mangkuk.',
     description:
-      'Ebi Tempura, Chicken Katsu, Kakiage, Nori Tempura, dan Chikuwa menghadirkan tekstur renyah keemasan yang melengkapi kelembutan mie udon.',
+      'Ebi Tempura, Chicken Katsu, Kakiage, Nori Tempura, dan Chikuwa disajikan terpisah di piring saji agar kerenyahannya terjaga hingga suapan terakhir.',
     imagePath: assetUrl('images/craft/crispy-tempura-editorial.jpg'),
     imageAlt:
-      'Ilustrasi konseptual aneka tempura renyah keemasan termasuk Ebi Tempura, Kakiage, dan Chicken Katsu di atas piring keramik gelap',
+      'Aneka tempura renyah keemasan termasuk Ebi Tempura, Kakiage, dan Chicken Katsu di atas piring saji',
   },
 ];
 
@@ -54,11 +54,11 @@ export function CraftStory({ reducedMotion }: CraftStoryProps) {
         rows.forEach((row) => {
           gsap.fromTo(
             row,
-            { y: 26, opacity: 0.18 },
+            { y: 24, opacity: 0.2 },
             {
               y: 0,
               opacity: 1,
-              duration: 0.65,
+              duration: 0.6,
               ease: 'power2.out',
               scrollTrigger: {
                 trigger: row,
@@ -86,13 +86,13 @@ export function CraftStory({ reducedMotion }: CraftStoryProps) {
     >
       <div className="container">
         <header className="v3-editorial-header">
-          <span className="eyebrow">KISAH HIDANGAN</span>
+          <span className="eyebrow">DARI DAPUR KE MEJA</span>
           <h2 id="craft-heading" className="v3-display-h2">
             Dari adonan ke mangkuk.
           </h2>
           <p className="v3-editorial-lead">
-            Kesederhanaan dapur udon Jepang — tiga elemen yang diracik untuk dinikmati
-            selagi hangat. Seluruh fotografi di bawah bersifat ilustrasi konseptual.
+            Kesederhanaan dapur udon Jepang — tiga elemen yang diracik segar untuk dinikmati
+            selagi hangat.
           </p>
         </header>
 

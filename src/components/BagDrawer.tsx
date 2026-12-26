@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { ExternalLink, Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
+import { isPlateIngredient, isSauceCupIngredient } from '../data/bowlLayout';
 import { getBuilderIngredientById, getMenuItemById, OFFICIAL_LINKS } from '../data/menu';
 import {
   getCartCount,
@@ -108,17 +109,17 @@ export function BagDrawer({
         <div className="drawer-header">
           <div>
             <h2 id="bag-drawer-title" className="drawer-title">
-              Bag Pilihan ({totalCount})
+              Simpanan ({totalCount})
             </h2>
             <small style={{ color: 'var(--muted)' }}>
-              Demonstrasi lokal · Bukan transaksi resmi
+              Tersimpan di perangkat ini · Pesanan belum dikirim
             </small>
           </div>
           <button
             ref={closeBtnRef}
             type="button"
             className="icon-btn"
-            aria-label="Tutup bag"
+            aria-label="Tutup simpanan"
             onClick={onClose}
           >
             <X size={20} aria-hidden="true" />
@@ -127,33 +128,36 @@ export function BagDrawer({
 
         <div className="drawer-body">
           <div className="drawer-notice">
-            Kombinasi tersimpan lokal di browser ini (demo nonresmi). Daftar ini tidak
-            otomatis terkirim ke aplikasi resmi; harga &amp; pemesanan mengikuti kanal resmi
-            Marugame Udon Indonesia.
+            Tersimpan lokal di browser ini (konsep independen · simulasi). Pilihan tidak otomatis
+            berpindah ke aplikasi resmi; harga dan pemesanan mengikuti kanal resmi Marugame Udon
+            Indonesia.
           </div>
 
           {cart.lines.length === 0 ? (
             <div className="drawer-empty" data-testid="bag-empty-state">
               <ShoppingBag size={36} color="var(--muted)" aria-hidden="true" />
-              <strong>Bag demo masih kosong</strong>
+              <strong>Simpanan masih kosong</strong>
               <p className="section-lead" style={{ fontSize: '0.9rem' }}>
-                Mulai dengan merakit udon favoritmu atau simpan hidangan dari katalog menu.
+                Mulai merakit udon favoritmu atau simpan hidangan dari daftar menu.
               </p>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, justifyContent: 'center' }}>
                 <a href="#build" className="btn btn-primary btn-sm" onClick={onClose}>
                   Rakit Udonmu
                 </a>
                 <a href="#menu" className="btn btn-secondary btn-sm" onClick={onClose}>
-                  Jelajahi Menu
+                  Lihat Menu
                 </a>
               </div>
             </div>
           ) : (
             cart.lines.map((line) => {
               const title = getLineDisplayTitle(line);
-              const sideNames = (line.sideIds ?? [])
+              const sideIds = line.sideIds ?? [];
+              const sideNames = sideIds
                 .map((id) => getBuilderIngredientById(id)?.name)
                 .filter((name): name is string => Boolean(name));
+              const plateCount = sideIds.filter((id) => isPlateIngredient(id)).length;
+              const sauceCount = sideIds.filter((id) => isSauceCupIngredient(id)).length;
 
               return (
                 <article key={line.id} className="bag-line" data-testid={`bag-line-${line.id}`}>
@@ -163,22 +167,33 @@ export function BagDrawer({
                         <div className="bag-line-meal-thumb">
                           <AssembledMeal
                             baseId={line.baseId}
-                            sideIds={line.sideIds ?? []}
+                            sideIds={sideIds}
+                            layoutMode="thumbnail"
                             size="sm"
                           />
                         </div>
                       ) : null}
                       <div>
                         <span className="bag-line-kind">
-                          {line.kind === 'custom' ? 'Kombinasi Builder (Demo)' : 'Menu Pilihan'}
+                          {line.kind === 'custom' ? 'Racikanmu (Simulasi)' : 'Menu Pilihan'}
                         </span>
                         <h3 className="bag-line-title">{title}</h3>
+                        {plateCount > 0 || sauceCount > 0 ? (
+                          <span className="v12-bag-companion-meta">
+                            {[
+                              plateCount > 0 ? `${plateCount} lauk di piring` : null,
+                              sauceCount > 0 ? `${sauceCount} saus cocol` : null,
+                            ]
+                              .filter(Boolean)
+                              .join(' · ')}
+                          </span>
+                        ) : null}
                       </div>
                     </div>
                     <button
                       type="button"
                       className="icon-btn"
-                      style={{ minWidth: 38, minHeight: 38 }}
+                      style={{ minWidth: 44, minHeight: 44 }}
                       aria-label={`Hapus ${title}`}
                       onClick={() => onRemove(line.id)}
                     >
@@ -240,9 +255,12 @@ export function BagDrawer({
             className="btn btn-primary"
             style={{ width: '100%' }}
           >
-            <span>Lanjut ke aplikasi resmi</span>
+            <span>Buka aplikasi resmi</span>
             <ExternalLink size={16} aria-hidden="true" />
           </a>
+          <p className="v12-drawer-out-note">
+            Tautan menuju marugameudon.co.id · pilihan di atas tidak otomatis berpindah ke aplikasi.
+          </p>
 
           {cart.lines.length > 0 ? (
             <button
@@ -251,7 +269,7 @@ export function BagDrawer({
               style={{ width: '100%' }}
               onClick={onClear}
             >
-              Kosongkan bag demo
+              Kosongkan simpanan
             </button>
           ) : null}
         </div>

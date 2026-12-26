@@ -44,7 +44,7 @@ export function Header({ activeSection, bagCount, onOpenBag }: HeaderProps) {
     <>
       <header className="site-header">
         <div className="container header-inner">
-          <a href="#home" className="brand-link" aria-label="Marugame Udon Indonesia — Konsep Redesign">
+          <a href="#home" className="brand-link" aria-label="Marugame Udon Indonesia — Konsep Independen">
             <span className="brand-seal" aria-hidden="true">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
                 <path
@@ -61,7 +61,7 @@ export function Header({ activeSection, bagCount, onOpenBag }: HeaderProps) {
             </span>
             <span className="brand-text-wrap">
               <span className="brand-wordmark">Marugame Udon</span>
-              <span className="brand-sub">Unofficial Redesign</span>
+              <span className="brand-sub">Konsep Independen</span>
             </span>
           </a>
 
@@ -87,10 +87,11 @@ export function Header({ activeSection, bagCount, onOpenBag }: HeaderProps) {
               type="button"
               className="bag-trigger"
               onClick={() => onOpenBag(bagBtnRef.current)}
-              aria-label={`Buka bag demo, ${bagCount} item tersimpan`}
+              aria-label={`Lihat simpanan, ${bagCount} item tersimpan`}
+              data-testid="header-simpanan-btn"
             >
               <ShoppingBag size={18} aria-hidden="true" />
-              <span className="bag-label">Bag</span>
+              <span className="bag-label">Simpanan</span>
               <span className="bag-count-badge" data-testid="header-bag-count">
                 {bagCount}
               </span>
@@ -124,7 +125,7 @@ export function Header({ activeSection, bagCount, onOpenBag }: HeaderProps) {
             className="mobile-nav-panel"
             role="dialog"
             aria-modal="true"
-            aria-label="Menu navigasi mobile"
+            aria-label="Menu navigasi ponsel"
           >
             <div className="mobile-nav-header">
               <strong>Navigasi</strong>
@@ -139,7 +140,7 @@ export function Header({ activeSection, bagCount, onOpenBag }: HeaderProps) {
               </button>
             </div>
 
-            <nav className="mobile-nav-links" aria-label="Navigasi mobile">
+            <nav className="mobile-nav-links" aria-label="Navigasi ponsel">
               {NAV_SECTIONS.map((section) => {
                 const isActive = activeSection === section.id;
                 return (
@@ -158,7 +159,7 @@ export function Header({ activeSection, bagCount, onOpenBag }: HeaderProps) {
             </nav>
 
             <p className="mobile-nav-note">
-              Konsep redesign independen untuk portofolio. Bukan situs resmi Marugame Udon Indonesia.
+              Konsep independen · simulasi lokal. Bukan situs resmi Marugame Udon Indonesia.
             </p>
           </div>
         </div>

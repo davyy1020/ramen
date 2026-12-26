@@ -1,4 +1,5 @@
 import { useDroppable } from '@dnd-kit/core';
+import type { ResolvedMealLayout } from '../data/bowlLayout';
 import { getMenuItemById } from '../data/menu';
 import { AssembledMeal } from './AssembledMeal';
 
@@ -7,21 +8,25 @@ export const BOWL_DROPPABLE_ID = 'udon-bowl';
 interface BowlPreviewProps {
   baseId: string | null;
   sideIds: readonly string[];
+  resolvedLayout: ResolvedMealLayout;
   inFlightSideIds: ReadonlySet<string>;
   bowlHiddenByScroll: boolean;
   reducedMotion: boolean;
   bowlContainerRef: React.RefObject<HTMLDivElement | null>;
   onRemoveSide: (sideId: string) => void;
+  compact?: boolean;
 }
 
 export function BowlPreview({
   baseId,
   sideIds,
+  resolvedLayout,
   inFlightSideIds,
   bowlHiddenByScroll,
   reducedMotion,
   bowlContainerRef,
   onRemoveSide,
+  compact = false,
 }: BowlPreviewProps) {
   const { isOver, setNodeRef } = useDroppable({
     id: BOWL_DROPPABLE_ID,
@@ -35,7 +40,7 @@ export function BowlPreview({
   };
 
   return (
-    <div className="v11-center-bowl-col">
+    <div className={`v11-center-bowl-col${compact ? ' is-compact' : ''}`}>
       <div
         ref={setCombinedRef}
         className={`v11-bowl-dropzone${isOver ? ' is-over' : ''}`}
@@ -50,6 +55,7 @@ export function BowlPreview({
         <AssembledMeal
           baseId={baseId}
           sideIds={sideIds}
+          resolvedLayout={resolvedLayout}
           inFlightSideIds={inFlightSideIds}
           size="lg"
           animated
@@ -60,13 +66,15 @@ export function BowlPreview({
         {isOver ? <div className="v4-bowl-drop-ring" aria-hidden="true" /> : null}
       </div>
 
-      <span className="v11-bowl-caption" data-testid="preview-base-name">
-        {isOver
-          ? 'Lepaskan ke dalam mangkuk'
-          : baseItem
-            ? `${baseItem.name} · klik bahan di mangkuk/piring untuk melepas`
-            : 'Pilih udon dasar'}
-      </span>
+      {!compact ? (
+        <span className="v11-bowl-caption" data-testid="preview-base-name">
+          {isOver
+            ? 'Lepaskan ke dalam mangkuk'
+            : baseItem
+              ? `${baseItem.name} · ketuk bahan atau buka Pilihanmu untuk melepas`
+              : 'Pilih udon dasar'}
+        </span>
+      ) : null}
     </div>
   );
 }

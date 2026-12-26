@@ -13,6 +13,22 @@ export type Category =
 
 export type LocalCategory = 'Udon' | 'Rice' | 'Tempura';
 
+export const CATEGORY_DISPLAY_LABELS: Readonly<Record<string, string>> = {
+  Semua: 'Semua',
+  Udon: 'Udon',
+  Rice: 'Nasi',
+  Tempura: 'Tempura',
+  'Kids Menu': 'Menu Anak',
+  'Bento Box': 'Bento Box',
+  'Extra order': 'Pelengkap',
+  Dessert: 'Penutup',
+  Drinks: 'Minuman',
+};
+
+export function getCategoryDisplayLabel(category: string): string {
+  return CATEGORY_DISPLAY_LABELS[category] ?? category;
+}
+
 export interface SpriteCrop {
   src: string;
   backgroundSize: string;
@@ -33,12 +49,16 @@ export interface MenuItem {
   spriteCrop?: SpriteCrop;
   imageSource: string;
   imageIsIllustrative: boolean;
+  hasDedicatedPhoto: boolean;
 }
 
 export interface HeroSlide {
   id: string;
   item: MenuItem;
+  /** Exact matching builder base ID when identical; null when dish has no 1:1 builder base */
+  builderBaseId: string | null;
   indexLabel: string;
+  shortLabel: string;
   categoryTag: string;
   headline: string;
   subcopy: string;
@@ -70,156 +90,121 @@ export const LOCAL_CATEGORIES: LocalCategory[] = ['Udon', 'Rice', 'Tempura'];
 
 export const OFFICIAL_EXTRA_CATEGORIES: Array<{
   name: Exclude<Category, LocalCategory>;
+  displayName: string;
   officialUrl: string;
   note: string;
 }> = [
   {
     name: 'Kids Menu',
+    displayName: 'Menu Anak',
     officialUrl: OFFICIAL_LINKS.menus,
     note: 'Porsi ramah anak di katalog resmi',
   },
   {
     name: 'Bento Box',
+    displayName: 'Bento Box',
     officialUrl: OFFICIAL_LINKS.menus,
     note: 'Paket praktis siap santap',
   },
   {
     name: 'Extra order',
+    displayName: 'Pelengkap',
     officialUrl: OFFICIAL_LINKS.menus,
     note: 'Tambahan kuah, telur, & pelengkap resmi',
   },
   {
     name: 'Dessert',
+    displayName: 'Penutup',
     officialUrl: OFFICIAL_LINKS.menus,
     note: 'Penutup manis khas Jepang',
   },
   {
     name: 'Drinks',
+    displayName: 'Minuman',
     officialUrl: OFFICIAL_LINKS.menus,
     note: 'Ocha hangat/dingin & minuman penyegar',
   },
 ];
 
-const ATLAS_PRIMARY = assetUrl('images/ingredients/ingredient-atlas-concept.png');
-const ATLAS_EXTRA_SIDES = assetUrl('images/ingredients/sides-extra-atlas.jpg');
-
+/**
+ * Only dishes with genuine, distinct, verified visual assets are mapped to photographs.
+ * Items without dedicated imagery (e.g., Beef Mala, Beef Croquette, Chikuwa Cheese)
+ * never reuse misleading photos of unrelated dishes — they display an honest typographic
+ * tile referencing the official menu page.
+ */
 const ITEM_VISUALS: Record<
   string,
   {
     imagePath?: string;
     overheadPath?: string;
     isolatedPngPath?: string;
-    spriteCrop?: SpriteCrop;
     imageSource: string;
   }
 > = {
   niku: {
     imagePath: assetUrl('images/hero/niku-udon-concept.png'),
     overheadPath: assetUrl('images/hero/niku-udon-overhead.jpg'),
-    imageSource: 'Visual konseptual AI (bukan foto resmi menu)',
+    imageSource: 'Visual studio konseptual khusus Niku Udon (bukan foto resmi menu)',
   },
   'beef-curry': {
     imagePath: assetUrl('images/hero/beef-curry-udon.jpg'),
     overheadPath: assetUrl('images/hero/beef-curry-overhead.jpg'),
-    imageSource: 'Visual konseptual AI (bukan foto resmi menu)',
+    imageSource: 'Visual studio konseptual khusus Beef Curry Udon (bukan foto resmi menu)',
   },
   'chicken-katsu-curry': {
     imagePath: assetUrl('images/hero/chicken-katsu-curry-overhead.jpg'),
     overheadPath: assetUrl('images/hero/chicken-katsu-curry-overhead.jpg'),
-    imageSource: 'Visual konseptual AI (bukan foto resmi menu)',
+    imageSource: 'Visual studio konseptual khusus Katsu Curry Udon (bukan foto resmi menu)',
   },
   'spicy-tori-baitan': {
     imagePath: assetUrl('images/hero/spicy-tori-baitan-udon.jpg'),
     overheadPath: assetUrl('images/hero/spicy-tori-overhead.jpg'),
-    imageSource: 'Visual konseptual AI (bukan foto resmi menu)',
+    imageSource: 'Visual studio konseptual khusus Spicy Tori Baitan (bukan foto resmi menu)',
   },
   kake: {
     imagePath: assetUrl('images/hero/kake-udon-overhead.jpg'),
     overheadPath: assetUrl('images/hero/kake-udon-overhead.jpg'),
-    imageSource: 'Visual konseptual AI (bukan foto resmi menu)',
+    imageSource: 'Visual studio konseptual khusus Kake Udon (bukan foto resmi menu)',
   },
   'tori-baitan': {
     imagePath: assetUrl('images/hero/tori-baitan-overhead.jpg'),
     overheadPath: assetUrl('images/hero/tori-baitan-overhead.jpg'),
-    imageSource: 'Visual konseptual AI (bukan foto resmi menu)',
+    imageSource: 'Visual studio konseptual khusus Tori Baitan Udon (bukan foto resmi menu)',
   },
   'ebi-tempura': {
     imagePath: assetUrl('images/ingredients/ebi-tempura.png'),
     isolatedPngPath: assetUrl('images/ingredients/ebi-tempura.png'),
-    imageSource: 'Aset PNG transparan konseptual AI (bukan foto resmi menu)',
+    imageSource: 'Potongan PNG transparan konseptual Ebi Tempura (bukan foto resmi menu)',
   },
   'chicken-katsu': {
     imagePath: assetUrl('images/ingredients/chicken-katsu.png'),
     isolatedPngPath: assetUrl('images/ingredients/chicken-katsu.png'),
-    imageSource: 'Aset PNG transparan konseptual AI (bukan foto resmi menu)',
+    imageSource: 'Potongan PNG transparan konseptual Chicken Katsu (bukan foto resmi menu)',
   },
   'nori-tempura': {
     imagePath: assetUrl('images/ingredients/nori-tempura.png'),
     isolatedPngPath: assetUrl('images/ingredients/nori-tempura.png'),
-    imageSource: 'Aset PNG transparan konseptual AI (bukan foto resmi menu)',
+    imageSource: 'Potongan PNG transparan konseptual Nori Tempura (bukan foto resmi menu)',
   },
   'kakiage-tempura': {
     imagePath: assetUrl('images/ingredients/kakiage-tempura.png'),
     isolatedPngPath: assetUrl('images/ingredients/kakiage-tempura.png'),
-    imageSource: 'Aset PNG transparan konseptual AI (bukan foto resmi menu)',
+    imageSource: 'Potongan PNG transparan konseptual Kakiage Tempura (bukan foto resmi menu)',
   },
   chikuwa: {
     imagePath: assetUrl('images/ingredients/chikuwa.png'),
     isolatedPngPath: assetUrl('images/ingredients/chikuwa.png'),
-    imageSource: 'Aset PNG transparan konseptual AI (bukan foto resmi menu)',
+    imageSource: 'Potongan PNG transparan konseptual Chikuwa (bukan foto resmi menu)',
+  },
+  'sukiyaki-beef-rice': {
+    imagePath: assetUrl('images/menu/rice-donburi-concept.jpg'),
+    imageSource: 'Visual ilustrasi konseptual donburi daging sapi (bukan foto resmi menu)',
   },
 };
 
-function getFallbackVisualForCategory(
-  id: string,
-  category: Category,
-): {
-  imagePath?: string;
-  overheadPath?: string;
-  spriteCrop?: SpriteCrop;
-  imageSource: string;
-} {
-  if (category === 'Rice') {
-    return {
-      imagePath: assetUrl('images/menu/rice-donburi-concept.jpg'),
-      imageSource: 'Visual ilustrasi kategori Rice (bukan foto resmi menu)',
-    };
-  }
-  if (category === 'Tempura') {
-    const isEven = id.length % 2 === 0;
-    return {
-      spriteCrop: {
-        src: isEven ? ATLAS_EXTRA_SIDES : ATLAS_PRIMARY,
-        backgroundSize: isEven ? '300% 100%' : '300% 200%',
-        backgroundPosition: isEven ? '50% 50%' : '100% 0%',
-      },
-      imageSource: 'Visual ilustrasi kategori Tempura (bukan foto resmi menu)',
-    };
-  }
-  if (id.includes('curry')) {
-    return {
-      imagePath: assetUrl('images/hero/beef-curry-overhead.jpg'),
-      overheadPath: assetUrl('images/hero/beef-curry-overhead.jpg'),
-      imageSource: 'Visual ilustrasi kategori Udon Kari (bukan foto resmi menu)',
-    };
-  }
-  if (id.includes('kamaage') || id.includes('zaru')) {
-    return {
-      imagePath: assetUrl('images/hero/kake-udon-overhead.jpg'),
-      overheadPath: assetUrl('images/hero/kake-udon-overhead.jpg'),
-      imageSource: 'Visual ilustrasi kategori Udon Dashi (bukan foto resmi menu)',
-    };
-  }
-  return {
-    imagePath: assetUrl('images/hero/niku-udon-overhead.jpg'),
-    overheadPath: assetUrl('images/hero/niku-udon-overhead.jpg'),
-    imageSource: 'Visual ilustrasi kategori Udon (bukan foto resmi menu)',
-  };
-}
-
 export const MENU_ITEMS: MenuItem[] = rawMenuData.items.map((raw) => {
   const category = raw.category as Category;
-  const visual = ITEM_VISUALS[raw.id] ?? getFallbackVisualForCategory(raw.id, category);
+  const visual = ITEM_VISUALS[raw.id];
   return {
     id: raw.id,
     name: raw.name,
@@ -228,12 +213,14 @@ export const MENU_ITEMS: MenuItem[] = rawMenuData.items.map((raw) => {
     priceIdr: raw.priceIdr,
     availability: 'check_official',
     officialUrl: raw.officialUrl,
-    imagePath: visual.imagePath,
-    overheadPath: visual.overheadPath,
-    isolatedPngPath: 'isolatedPngPath' in visual ? visual.isolatedPngPath : undefined,
-    spriteCrop: visual.spriteCrop,
-    imageSource: visual.imageSource,
+    imagePath: visual?.imagePath,
+    overheadPath: visual?.overheadPath,
+    isolatedPngPath: visual?.isolatedPngPath,
+    imageSource:
+      visual?.imageSource ??
+      'Foto khusus hidangan ini belum tersedia — merujuk deskripsi & tautan resmi',
     imageIsIllustrative: true,
+    hasDedicatedPhoto: Boolean(visual),
   };
 });
 
@@ -270,7 +257,7 @@ export const BUILDER_SIDE_ITEMS: BuilderIngredientItem[] = BUILDER_SIDE_IDS.flat
 });
 
 /**
- * Explicitly labeled illustrative demo toppings, garnishes, and sauces for the V11 builder.
+ * Explicitly labeled illustrative demo toppings, garnishes, and sauces for the V12 builder.
  * Kept strictly separate from verified official MENU_ITEMS.
  */
 export const BUILDER_DEMO_GARNISH_ITEMS: BuilderIngredientItem[] = [
@@ -287,6 +274,7 @@ export const BUILDER_DEMO_GARNISH_ITEMS: BuilderIngredientItem[] = [
     isolatedPngPath: assetUrl('images/ingredients/beef-sukiyaki.png'),
     imageSource: 'Topping ilustratif demo (bukan add-on resmi)',
     imageIsIllustrative: true,
+    hasDedicatedPhoto: true,
     builderTab: 'topping',
     visualKind: 'png',
   },
@@ -302,6 +290,7 @@ export const BUILDER_DEMO_GARNISH_ITEMS: BuilderIngredientItem[] = [
     isolatedPngPath: assetUrl('images/ingredients/soft-egg.png'),
     imageSource: 'Topping ilustratif demo (bukan add-on resmi)',
     imageIsIllustrative: true,
+    hasDedicatedPhoto: true,
     builderTab: 'topping',
     visualKind: 'png',
   },
@@ -313,8 +302,9 @@ export const BUILDER_DEMO_GARNISH_ITEMS: BuilderIngredientItem[] = [
     priceIdr: null,
     availability: 'check_official',
     officialUrl: OFFICIAL_LINKS.menus,
-    imageSource: 'Topping ilustratif demo',
+    imageSource: 'Ilustrasi prosedural demo',
     imageIsIllustrative: true,
+    hasDedicatedPhoto: false,
     builderTab: 'topping',
     visualKind: 'garnish-svg',
     accentColor: '#A66B36',
@@ -333,6 +323,7 @@ export const BUILDER_DEMO_GARNISH_ITEMS: BuilderIngredientItem[] = [
     isolatedPngPath: assetUrl('images/ingredients/negi-scallions.png'),
     imageSource: 'Garnish ilustratif demo',
     imageIsIllustrative: true,
+    hasDedicatedPhoto: true,
     builderTab: 'garnish',
     visualKind: 'png',
   },
@@ -344,8 +335,9 @@ export const BUILDER_DEMO_GARNISH_ITEMS: BuilderIngredientItem[] = [
     priceIdr: null,
     availability: 'check_official',
     officialUrl: OFFICIAL_LINKS.menus,
-    imageSource: 'Garnish ilustratif demo',
+    imageSource: 'Ilustrasi prosedural demo',
     imageIsIllustrative: true,
+    hasDedicatedPhoto: false,
     builderTab: 'garnish',
     visualKind: 'garnish-svg',
     accentColor: '#E3B258',
@@ -354,12 +346,13 @@ export const BUILDER_DEMO_GARNISH_ITEMS: BuilderIngredientItem[] = [
     id: 'demo-wakame',
     name: 'Wakame',
     category: 'Extra order',
-    description: 'Rumput laut wakame segar (simulasi visual).',
+    description: 'Rumput laut wakame segar berkilau (simulasi visual).',
     priceIdr: null,
     availability: 'check_official',
     officialUrl: OFFICIAL_LINKS.menus,
-    imageSource: 'Garnish ilustratif demo',
+    imageSource: 'Ilustrasi prosedural demo',
     imageIsIllustrative: true,
+    hasDedicatedPhoto: false,
     builderTab: 'garnish',
     visualKind: 'garnish-svg',
     accentColor: '#2B4F33',
@@ -372,8 +365,9 @@ export const BUILDER_DEMO_GARNISH_ITEMS: BuilderIngredientItem[] = [
     priceIdr: null,
     availability: 'check_official',
     officialUrl: OFFICIAL_LINKS.menus,
-    imageSource: 'Garnish ilustratif demo',
+    imageSource: 'Ilustrasi prosedural demo',
     imageIsIllustrative: true,
+    hasDedicatedPhoto: false,
     builderTab: 'garnish',
     visualKind: 'garnish-svg',
     accentColor: '#E6D2A8',
@@ -386,8 +380,9 @@ export const BUILDER_DEMO_GARNISH_ITEMS: BuilderIngredientItem[] = [
     priceIdr: null,
     availability: 'check_official',
     officialUrl: OFFICIAL_LINKS.menus,
-    imageSource: 'Garnish ilustratif demo',
+    imageSource: 'Ilustrasi prosedural demo',
     imageIsIllustrative: true,
+    hasDedicatedPhoto: false,
     builderTab: 'garnish',
     visualKind: 'garnish-svg',
     accentColor: '#C42B22',
@@ -396,28 +391,30 @@ export const BUILDER_DEMO_GARNISH_ITEMS: BuilderIngredientItem[] = [
     id: 'demo-nori-strips',
     name: 'Nori Iris',
     category: 'Extra order',
-    description: 'Potongan rumput laut panggang halus (simulasi visual).',
+    description: 'Serpihan rumput laut panggang halus (simulasi visual).',
     priceIdr: null,
     availability: 'check_official',
     officialUrl: OFFICIAL_LINKS.menus,
-    imageSource: 'Garnish ilustratif demo',
+    imageSource: 'Ilustrasi prosedural demo',
     imageIsIllustrative: true,
+    hasDedicatedPhoto: false,
     builderTab: 'garnish',
     visualKind: 'garnish-svg',
     accentColor: '#1E2822',
   },
 
-  // SAUS tab
+  // SAUS tab (thick dipping sauces route to ceramic cups; chili oil renders as translucent broth droplets)
   {
     id: 'demo-spicy-mayo',
     name: 'Spicy Mayo',
     category: 'Extra order',
-    description: 'Saus mayones pedas creamy (simulasi visual).',
+    description: 'Saus mayones pedas di wadah cocol keramik (simulasi visual).',
     priceIdr: null,
     availability: 'check_official',
     officialUrl: OFFICIAL_LINKS.menus,
-    imageSource: 'Saus ilustratif demo',
+    imageSource: 'Ilustrasi wadah saus demo',
     imageIsIllustrative: true,
+    hasDedicatedPhoto: false,
     builderTab: 'saus',
     visualKind: 'sauce-svg',
     accentColor: '#E87344',
@@ -426,12 +423,13 @@ export const BUILDER_DEMO_GARNISH_ITEMS: BuilderIngredientItem[] = [
     id: 'demo-tartar-mayo',
     name: 'Tartar Mayo',
     category: 'Extra order',
-    description: 'Saus tartar creamy lembut (simulasi visual).',
+    description: 'Saus tartar creamy lembut di wadah cocol keramik (simulasi visual).',
     priceIdr: null,
     availability: 'check_official',
     officialUrl: OFFICIAL_LINKS.menus,
-    imageSource: 'Saus ilustratif demo',
+    imageSource: 'Ilustrasi wadah saus demo',
     imageIsIllustrative: true,
+    hasDedicatedPhoto: false,
     builderTab: 'saus',
     visualKind: 'sauce-svg',
     accentColor: '#F6ECD4',
@@ -440,12 +438,13 @@ export const BUILDER_DEMO_GARNISH_ITEMS: BuilderIngredientItem[] = [
     id: 'demo-abura-sauce',
     name: 'Abura Sauce',
     category: 'Extra order',
-    description: 'Saus abura gurih manis aromatik (simulasi visual).',
+    description: 'Saus abura gurih manis di wadah cocol keramik (simulasi visual).',
     priceIdr: null,
     availability: 'check_official',
     officialUrl: OFFICIAL_LINKS.menus,
-    imageSource: 'Saus ilustratif demo',
+    imageSource: 'Ilustrasi wadah saus demo',
     imageIsIllustrative: true,
+    hasDedicatedPhoto: false,
     builderTab: 'saus',
     visualKind: 'sauce-svg',
     accentColor: '#5B2B15',
@@ -454,12 +453,13 @@ export const BUILDER_DEMO_GARNISH_ITEMS: BuilderIngredientItem[] = [
     id: 'demo-chili-oil',
     name: 'Rayu Chili Oil',
     category: 'Extra order',
-    description: 'Minyak cabai Jepang pedas harum (simulasi visual).',
+    description: 'Tetesan minyak cabai Jepang transparan di permukaan kuah (simulasi visual).',
     priceIdr: null,
     availability: 'check_official',
     officialUrl: OFFICIAL_LINKS.menus,
-    imageSource: 'Saus ilustratif demo',
+    imageSource: 'Ilustrasi minyak kuah demo',
     imageIsIllustrative: true,
+    hasDedicatedPhoto: false,
     builderTab: 'saus',
     visualKind: 'sauce-svg',
     accentColor: '#C2241B',
@@ -482,25 +482,40 @@ export function getBuilderIngredientById(id: string): BuilderIngredientItem | un
   return ALL_BUILDER_INGREDIENTS_BY_ID.get(id);
 }
 
+export const BUILDER_DEMO_PRESET = {
+  baseId: 'kake',
+  sideIds: ['demo-negi', 'demo-tenkasu', 'ebi-tempura'] as const,
+  label: 'Coba kombinasi: Kake + Daun Bawang + Tenkasu + Ebi',
+};
+
+/**
+ * V12 Five Featured Hero Dishes — EVERY slide uses its own 100% unique, un-tinted
+ * overhead photograph (zero duplicated food photography, zero red-washed Niku!).
+ * Explicit builderBaseId links each slide accurately to the Builder without silent mismatches.
+ */
 export const HERO_SLIDES: HeroSlide[] = [
   {
     id: 'niku',
     item: MENU_BY_ID.get('niku')!,
+    builderBaseId: 'niku',
     indexLabel: '01',
+    shortLabel: 'Niku',
     categoryTag: 'SANUKI DASHI · SUKIYAKI',
     headline: 'Niku Udon',
     subcopy:
-      'Udon kenyal buatan tangan dalam kuah kake dashi hangat dan irisan daging sapi sukiyaki manis gurih.',
+      'Udon kenyal buatan tangan dalam kuah kake dashi hangat dengan irisan daging sapi sukiyaki manis gurih.',
     flavorNote: 'Hangat · Dashi bersih · Sukiyaki manis gurih',
     overheadPath: assetUrl('images/hero/niku-udon-overhead.jpg'),
     imageAlt:
-      'Mangkuk keramik biru-putih berisi Niku Udon dengan daging sapi sukiyaki dan daun bawang',
-    accentHue: '#B71926',
+      'Mangkuk keramik biru-putih berisi Niku Udon dengan daging sapi sukiyaki dan daun bawang segar',
+    accentHue: '#AD1823',
   },
   {
     id: 'beef-curry',
     item: MENU_BY_ID.get('beef-curry')!,
+    builderBaseId: 'beef-curry',
     indexLabel: '02',
+    shortLabel: 'Beef Curry',
     categoryTag: 'KARI JEPANG · REMPAH HANGAT',
     headline: 'Beef Curry Udon',
     subcopy:
@@ -514,7 +529,9 @@ export const HERO_SLIDES: HeroSlide[] = [
   {
     id: 'spicy-tori-baitan',
     item: MENU_BY_ID.get('spicy-tori-baitan')!,
+    builderBaseId: null,
     indexLabel: '03',
+    shortLabel: 'Spicy Tori',
     categoryTag: 'KALDU AYAM · PEDAS HANGAT',
     headline: 'Spicy Tori Baitan',
     subcopy:
@@ -522,27 +539,31 @@ export const HERO_SLIDES: HeroSlide[] = [
     flavorNote: 'Creamy · Pedas hangat · Kaldu ayam gurih',
     overheadPath: assetUrl('images/hero/spicy-tori-overhead.jpg'),
     imageAlt:
-      'Mangkuk keramik biru-putih berisi Spicy Tori Baitan Udon dengan kaldu ayam pedas dan jamur',
+      'Mangkuk keramik biru-putih berisi Spicy Tori Baitan Udon dengan kaldu ayam pedas, ayam panggang, dan jamur',
     accentHue: '#A8321A',
   },
   {
-    id: 'beef-mala',
-    item: MENU_BY_ID.get('beef-mala')!,
+    id: 'tori-baitan',
+    item: MENU_BY_ID.get('tori-baitan')!,
+    builderBaseId: 'tori-baitan',
     indexLabel: '04',
-    categoryTag: 'MALA PEDAS · SAPI SUKIYAKI',
-    headline: 'Beef Mala Udon',
+    shortLabel: 'Tori Baitan',
+    categoryTag: 'KALDU AYAM · GURIH LEMBUT',
+    headline: 'Tori Baitan Udon',
     subcopy:
-      'Sensasi kuah mala merah beraroma rempah pedas memikat berpadu udon kenyal dan irisan daging sapi.',
-    flavorNote: 'Pedas mala · Aromatik · Berkarakter',
-    overheadPath: assetUrl('images/hero/niku-udon-overhead.jpg'),
+      'Kuah kaldu ayam gurih yang lembut menyatu dengan bola ayam panggang, wijen sangrai, dan daun bawang.',
+    flavorNote: 'Gurih lembut · Kaldu ayam · Bola ayam panggang',
+    overheadPath: assetUrl('images/hero/tori-baitan-overhead.jpg'),
     imageAlt:
-      'Mangkuk keramik biru-putih berisi Beef Mala Udon berkuah merah pedas dengan daging sapi',
-    accentHue: '#790F18',
+      'Mangkuk keramik biru-putih berisi Tori Baitan Udon dengan kuah ayam creamy, bola ayam panggang, dan wijen',
+    accentHue: '#7D222B',
   },
   {
     id: 'chicken-katsu-curry',
     item: MENU_BY_ID.get('chicken-katsu-curry')!,
+    builderBaseId: null,
     indexLabel: '05',
+    shortLabel: 'Katsu Curry',
     categoryTag: 'KATSU RENYAH · KARI JEPANG',
     headline: 'Katsu Curry Udon',
     subcopy:
@@ -550,7 +571,7 @@ export const HERO_SLIDES: HeroSlide[] = [
     flavorNote: 'Renyah · Kari pekat · Gurih memuaskan',
     overheadPath: assetUrl('images/hero/chicken-katsu-curry-overhead.jpg'),
     imageAlt:
-      'Mangkuk keramik biru-putih berisi Chicken Katsu Curry Udon dengan potongan katsu renyah',
+      'Mangkuk keramik biru-putih berisi Chicken Katsu Curry Udon dengan potongan katsu renyah keemasan',
     accentHue: '#8D5B15',
   },
 ];
@@ -599,10 +620,12 @@ export function filterMenuItems(
     const matchesCategory = category === 'Semua' || item.category === category;
     if (!matchesCategory) return false;
     if (!normalizedQuery) return true;
+    const displayCat = getCategoryDisplayLabel(item.category).toLowerCase();
     return (
       item.name.toLowerCase().includes(normalizedQuery) ||
       item.description.toLowerCase().includes(normalizedQuery) ||
-      item.category.toLowerCase().includes(normalizedQuery)
+      item.category.toLowerCase().includes(normalizedQuery) ||
+      displayCat.includes(normalizedQuery)
     );
   });
 }
