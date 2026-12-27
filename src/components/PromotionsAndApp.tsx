@@ -1,10 +1,55 @@
+import { useEffect, useRef } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ExternalLink } from 'lucide-react';
 import { OFFICIAL_LINKS } from '../data/menu';
 
-export function PromotionsAndApp() {
+if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+  gsap.registerPlugin(ScrollTrigger);
+}
+
+interface PromotionsAndAppProps {
+  reducedMotion?: boolean;
+}
+
+export function PromotionsAndApp({ reducedMotion = false }: PromotionsAndAppProps) {
+  const sectionRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (reducedMotion || !sectionRef.current) return;
+    const mm = gsap.matchMedia();
+    const ctx = gsap.context(() => {
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        gsap.fromTo(
+          '.v5-promo-block',
+          { y: 34, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.72,
+            stagger: 0.14,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity',
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: 'top 84%',
+              once: true,
+            },
+          },
+        );
+      });
+    }, sectionRef);
+
+    return () => {
+      ctx.revert();
+      mm.revert();
+    };
+  }, [reducedMotion]);
+
   return (
     <section
       id="promotions"
+      ref={sectionRef}
       className="v5-promo-strip"
       aria-label="Promosi resmi dan aplikasi PoinMU"
     >

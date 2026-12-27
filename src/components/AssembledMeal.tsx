@@ -139,6 +139,7 @@ export function AssembledMeal({
             alt={`Komposisi ${baseItem.name}`}
             dishId={baseItem.id}
             showCeramicRim={false}
+            priority={size === 'lg'}
           />
         </div>
       ) : (

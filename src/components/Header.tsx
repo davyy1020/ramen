@@ -1,18 +1,79 @@
 import { useEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
 import { Menu, ShoppingBag, X } from 'lucide-react';
 import { NAV_SECTIONS, type NavSectionId } from '../hooks/useSectionNavigation';
 
 interface HeaderProps {
   activeSection: NavSectionId;
   bagCount: number;
+  reducedMotion?: boolean;
   onOpenBag: (triggerEl: HTMLButtonElement | null) => void;
 }
 
-export function Header({ activeSection, bagCount, onOpenBag }: HeaderProps) {
+export function Header({
+  activeSection,
+  bagCount,
+  reducedMotion = false,
+  onOpenBag,
+}: HeaderProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const bagBtnRef = useRef<HTMLButtonElement | null>(null);
+  const badgeRef = useRef<HTMLSpanElement | null>(null);
+  const progressBarRef = useRef<HTMLDivElement | null>(null);
+  const prevBagCountRef = useRef(bagCount);
   const menuBtnRef = useRef<HTMLButtonElement | null>(null);
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
+
+  // V15 GPU Scroll Progress Indicator pinned neatly along bottom edge of sticky header
+  useEffect(() => {
+    const bar = progressBarRef.current;
+    if (!bar) return;
+
+    let rafId = 0;
+    const updateProgress = () => {
+      rafId = 0;
+      const doc = document.documentElement;
+      const scrollable = Math.max(1, doc.scrollHeight - window.innerHeight);
+      const ratio = Math.max(0, Math.min(1, window.scrollY / scrollable));
+      bar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+    };
+
+    const onScroll = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(updateProgress);
+      }
+    };
+
+    updateProgress();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, []);
+
+  // Elastic micro-bounce on Simpanan badge whenever a new item is added
+  useEffect(() => {
+    const prev = prevBagCountRef.current;
+    prevBagCountRef.current = bagCount;
+    if (reducedMotion || bagCount <= prev) return;
+    if (badgeRef.current) {
+      gsap.fromTo(
+        badgeRef.current,
+        { scale: 1.45 },
+        { scale: 1, duration: 0.42, ease: 'back.out(2.4)', overwrite: true },
+      );
+    }
+    if (bagBtnRef.current) {
+      gsap.fromTo(
+        bagBtnRef.current,
+        { scale: 1.05 },
+        { scale: 1, duration: 0.34, ease: 'power3.out', overwrite: true },
+      );
+    }
+  }, [bagCount, reducedMotion]);
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -92,7 +153,7 @@ export function Header({ activeSection, bagCount, onOpenBag }: HeaderProps) {
             >
               <ShoppingBag size={18} aria-hidden="true" />
               <span className="bag-label">Simpanan</span>
-              <span className="bag-count-badge" data-testid="header-bag-count">
+              <span ref={badgeRef} className="bag-count-badge" data-testid="header-bag-count">
                 {bagCount}
               </span>
             </button>
@@ -109,6 +170,13 @@ export function Header({ activeSection, bagCount, onOpenBag }: HeaderProps) {
               <Menu size={20} aria-hidden="true" />
             </button>
           </div>
+        </div>
+        <div className="v15-scroll-progress-track" aria-hidden="true">
+          <div
+            ref={progressBarRef}
+            className="v15-scroll-progress-bar"
+            data-testid="scroll-progress-bar"
+          />
         </div>
       </header>
 

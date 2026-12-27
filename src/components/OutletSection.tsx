@@ -1,4 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ExternalLink, MapPin } from 'lucide-react';
 import { OFFICIAL_LINKS } from '../data/menu';
 import {
@@ -8,16 +10,139 @@ import {
 } from '../data/outlets';
 import { assetUrl } from '../utils/assetUrl';
 
-export function OutletSection() {
+if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+  gsap.registerPlugin(ScrollTrigger);
+}
+
+interface OutletSectionProps {
+  reducedMotion?: boolean;
+}
+
+export function OutletSection({ reducedMotion = false }: OutletSectionProps) {
   const [selectedArea, setSelectedArea] = useState<OutletAreaFilter>('Semua');
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const listRef = useRef<HTMLDivElement | null>(null);
+  const prevAreaRef = useRef<OutletAreaFilter>(selectedArea);
 
   const filteredOutlets = useMemo(() => {
     if (selectedArea === 'Semua') return VERIFIED_OUTLETS;
     return VERIFIED_OUTLETS.filter((o) => o.area === selectedArea);
   }, [selectedArea]);
 
+  // V15 ScrollTrigger split reveal: staggered lacquer panel + curtain-reveal parallax kitchen visual
+  useEffect(() => {
+    if (reducedMotion || !sectionRef.current) return;
+    const mm = gsap.matchMedia();
+    const ctx = gsap.context(() => {
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        const panelParts = sectionRef.current?.querySelectorAll(
+          '.v3-visit-eyebrow, .v3-visit-title, .v3-visit-lead, .v12-visit-primary-cta, .v12-jakarta-subhead',
+        );
+        if (panelParts && panelParts.length > 0) {
+          gsap.fromTo(
+            panelParts,
+            { y: 24, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.68,
+              stagger: 0.075,
+              ease: 'power3.out',
+              clearProps: 'transform,opacity',
+              scrollTrigger: {
+                trigger: '.v3-visit-panel',
+                start: 'top 82%',
+                once: true,
+              },
+            },
+          );
+        }
+
+        const outletRows = listRef.current?.querySelectorAll('.v3-outlet-row');
+        if (outletRows && outletRows.length > 0) {
+          gsap.fromTo(
+            outletRows,
+            { x: -18, opacity: 0 },
+            {
+              x: 0,
+              opacity: 1,
+              duration: 0.56,
+              stagger: 0.07,
+              ease: 'power2.out',
+              clearProps: 'transform,opacity',
+              scrollTrigger: {
+                trigger: listRef.current,
+                start: 'top 96%',
+                once: true,
+              },
+            },
+          );
+        }
+
+        const mediaBox = sectionRef.current?.querySelector<HTMLElement>('.v3-visit-media');
+        const mediaImg = sectionRef.current?.querySelector<HTMLElement>('.v3-visit-media img');
+        if (mediaBox) {
+          gsap.fromTo(
+            mediaBox,
+            { clipPath: 'inset(0% 0% 0% 14%)' },
+            {
+              clipPath: 'inset(0% 0% 0% 0%)',
+              duration: 0.95,
+              ease: 'power3.out',
+              clearProps: 'clipPath',
+              scrollTrigger: {
+                trigger: mediaBox,
+                start: 'top 84%',
+                once: true,
+              },
+            },
+          );
+        }
+        if (mediaImg) {
+          gsap.fromTo(
+            mediaImg,
+            { scale: 1.15, yPercent: -6 },
+            {
+              scale: 1.02,
+              yPercent: 6,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: sectionRef.current,
+                start: 'top bottom',
+                end: 'bottom top',
+                scrub: 0.6,
+              },
+            },
+          );
+        }
+      });
+    }, sectionRef);
+
+    return () => {
+      ctx.revert();
+      mm.revert();
+    };
+  }, [reducedMotion]);
+
+  // Smooth cascade when user switches Jakarta area pills
+  useEffect(() => {
+    if (prevAreaRef.current === selectedArea) return;
+    prevAreaRef.current = selectedArea;
+    if (reducedMotion || !listRef.current) return;
+    const rows = listRef.current.querySelectorAll('.v3-outlet-row');
+    if (rows.length === 0) return;
+    const tween = gsap.fromTo(
+      rows,
+      { y: 12, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.36, stagger: 0.05, ease: 'power2.out', clearProps: 'transform,opacity' },
+    );
+    return () => {
+      tween.kill();
+    };
+  }, [selectedArea, reducedMotion]);
+
   return (
-    <section id="visit" className="v3-visit-section" aria-labelledby="visit-heading">
+    <section id="visit" ref={sectionRef} className="v3-visit-section" aria-labelledby="visit-heading">
       <div className="v3-visit-split">
         {/* Left Dark Lacquer Editorial Column */}
         <div className="v3-visit-panel">
@@ -66,7 +191,7 @@ export function OutletSection() {
               </div>
             </div>
 
-            <div className="v3-outlet-list">
+            <div ref={listRef} className="v3-outlet-list">
               {filteredOutlets.map((outlet) => (
                 <article key={outlet.id} className="v3-outlet-row">
                   <div>

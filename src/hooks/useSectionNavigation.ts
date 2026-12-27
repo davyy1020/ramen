@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 
 export const NAV_SECTIONS = [
-  { id: 'home', label: 'Beranda' },
+  { id: 'home', label: 'Kedai' },
+  { id: 'featured-bowls', label: 'Sajian' },
   { id: 'build', label: 'Rakit Udon' },
   { id: 'menu', label: 'Menu' },
   { id: 'visit', label: 'Outlet' },
@@ -9,55 +10,61 @@ export const NAV_SECTIONS = [
 
 export type NavSectionId = (typeof NAV_SECTIONS)[number]['id'];
 
+/**
+ * Scroll-position spy resilient to GSAP ScrollTrigger pin-spacers.
+ * Checks live `getBoundingClientRect().top` of each anchor section so the
+ * navbar underline always highlights the exact visible chapter.
+ */
 export function useSectionNavigation(): NavSectionId {
   const [activeId, setActiveId] = useState<NavSectionId>('home');
 
   useEffect(() => {
-    if (typeof window === 'undefined' || typeof IntersectionObserver === 'undefined') {
+    if (typeof window === 'undefined' || typeof document === 'undefined') {
       return;
     }
 
     const sectionIds: NavSectionId[] = NAV_SECTIONS.map((s) => s.id);
-    const elements = sectionIds
-      .map((id) => document.getElementById(id))
-      .filter((el): el is HTMLElement => Boolean(el));
+    let rafId = 0;
 
-    if (elements.length === 0) return;
+    const computeActive = () => {
+      rafId = 0;
+      const headerH = document.querySelector<HTMLElement>('.site-header')?.offsetHeight ?? 72;
+      const threshold = headerH + 140;
 
-    const visibilityMap = new Map<string, number>();
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          visibilityMap.set(
-            entry.target.id,
-            entry.isIntersecting ? entry.intersectionRatio : 0,
-          );
+      let current: NavSectionId = 'home';
+      for (const id of sectionIds) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= threshold) {
+          current = id;
         }
+      }
 
-        let bestId: NavSectionId | null = null;
-        let bestScore = 0;
-        for (const id of sectionIds) {
-          const score = visibilityMap.get(id) ?? 0;
-          if (score > bestScore) {
-            bestScore = score;
-            bestId = id;
-          }
-        }
-        if (bestId) {
-          setActiveId(bestId);
-        }
-      },
-      {
-        rootMargin: '-20% 0px -55% 0px',
-        threshold: [0, 0.1, 0.25, 0.5, 0.75],
-      },
-    );
+      // Snap cleanly to Outlet when scrolled all the way to the bottom footer
+      const atBottom =
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40;
+      if (atBottom) {
+        current = 'visit';
+      }
 
-    elements.forEach((el) => observer.observe(el));
+      setActiveId((prev) => (prev === current ? prev : current));
+    };
+
+    const onScrollOrResize = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(computeActive);
+      }
+    };
+
+    computeActive();
+    window.addEventListener('scroll', onScrollOrResize, { passive: true });
+    window.addEventListener('resize', onScrollOrResize, { passive: true });
 
     return () => {
-      observer.disconnect();
+      window.removeEventListener('scroll', onScrollOrResize);
+      window.removeEventListener('resize', onScrollOrResize);
+      if (rafId) window.cancelAnimationFrame(rafId);
     };
   }, []);
 

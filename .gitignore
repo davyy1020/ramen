@@ -4,12 +4,21 @@ dist/
 dist-ssr/
 *.local
 
-# Local design reference media (never ship or commit)
+# Local design reference media & heavy working files (never ship or commit)
 ssstik.io_1798113589639.mp4
 *.mp4
+*.blend
+*.blend1
 reference-frames/
 Marugame_Udon_AI_Kit.zip
 marugame-ai-kit/
+udon3d/
+.agents/
+MULAI-UDON-3D.md
+Antigravity-Motion-Marugame.md
+ANTIGRAVITY_V12.md
+QC_Marugame_V11.md
+QC_Visual_Marugame_V11.html
 
 # Logs & caches
 npm-debug.log*

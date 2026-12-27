@@ -29,5 +29,7 @@ afterEach(() => {
 
 afterAll(() => {
   ScrollTrigger.killAll();
+  ScrollTrigger.clearMatchMedia?.();
+  gsap.globalTimeline.clear();
   gsap.ticker.lagSmoothing(0);
 });

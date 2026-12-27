@@ -1,19 +1,22 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { BagDrawer } from './components/BagDrawer';
-import { CraftStory } from './components/CraftStory';
+import { CraftScrollMovie } from './components/CraftScrollMovie';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { HeroShowcase } from './components/HeroShowcase';
+import { JapaneseMarquee } from './components/JapaneseMarquee';
+import { ManifestoScrub } from './components/ManifestoScrub';
 import { MenuExplorer } from './components/MenuExplorer';
 import { OutletSection } from './components/OutletSection';
 import { PromotionsAndApp } from './components/PromotionsAndApp';
 import { ScrollBowlTransition } from './components/ScrollBowlTransition';
 import { Toast } from './components/Toast';
 import { UdonBuilder, type BuilderEntryPrompt } from './components/UdonBuilder';
-import { getMenuItemById, type HeroSlide } from './data/menu';
+import { HERO_SLIDES, getMenuItemById, type HeroSlide } from './data/menu';
 import { useReducedMotion } from './hooks/useReducedMotion';
 import { useSectionNavigation } from './hooks/useSectionNavigation';
-import { builderReducer, initialBuilderState } from './state/builder';
+import { smoothScrollToElement, useSmoothScroll } from './hooks/useSmoothScroll';
+import { builderReducer, initialBuilderState, type BuilderAction } from './state/builder';
 import { cartReducer, getCartCount } from './state/cart';
 import { loadCartFromStorage, saveCartToStorage } from './state/storage';
 
@@ -40,10 +43,47 @@ export function App() {
   const builderBowlRef = useRef<HTMLDivElement | null>(null);
   const lastTriggerRef = useRef<HTMLButtonElement | null>(null);
   const toastTimerRef = useRef<number | null>(null);
+  const hasUserTouchedBuilderRef = useRef(false);
+  const lastScrollSyncedSlideRef = useRef<string | null>(null);
+  const activeHeroIndexRef = useRef(activeHeroIndex);
+  const builderBaseIdRef = useRef(builderState.baseId);
+  activeHeroIndexRef.current = activeHeroIndex;
+  builderBaseIdRef.current = builderState.baseId;
 
   const reducedMotion = useReducedMotion();
   const activeSection = useSectionNavigation();
   const bagCount = getCartCount(cart);
+
+  const handleUserBuilderDispatch = useCallback((action: BuilderAction) => {
+    hasUserTouchedBuilderRef.current = true;
+    dispatchBuilder(action);
+  }, []);
+
+  // State continuity: scrolling manually from Hero -> Builder syncs untouched Builder base
+  // to the active Hero dish instead of silently landing on Kake, while preserving customized bowls.
+  const syncUntouchedBuilderOnScroll = useCallback((progress: number) => {
+    if (progress < 0.35 || hasUserTouchedBuilderRef.current) return;
+    const slide = HERO_SLIDES[activeHeroIndexRef.current] ?? HERO_SLIDES[0];
+    if (lastScrollSyncedSlideRef.current === slide.id) return;
+    lastScrollSyncedSlideRef.current = slide.id;
+
+    if (slide.builderBaseId) {
+      if (builderBaseIdRef.current !== slide.builderBaseId) {
+        dispatchBuilder({ type: 'CHOOSE_BASE', baseId: slide.builderBaseId });
+      }
+      setBuilderPrompt({
+        kind: 'base-applied',
+        requestedBaseId: slide.builderBaseId,
+        requestedLabel: slide.headline,
+      });
+    } else {
+      setBuilderPrompt({
+        kind: 'choose-base',
+        requestedBaseId: null,
+        requestedLabel: slide.headline,
+      });
+    }
+  }, []);
 
   useEffect(() => {
     saveCartToStorage(cart);
@@ -79,18 +119,14 @@ export function App() {
     });
   }, []);
 
-  const scrollToElement = useCallback(
-    (id: string) => {
-      const el = document.getElementById(id);
-      if (!el || typeof el.scrollIntoView !== 'function') return;
-      el.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
-    },
-    [reducedMotion],
-  );
+  const scrollToElement = useCallback((id: string) => {
+    smoothScrollToElement(id, 1.0);
+  }, []);
 
   // Synchronize Hero CTA with Builder without silently overriding existing user toppings or hiding base mismatches
   const handleBuildFromHero = useCallback(
     (slide: HeroSlide) => {
+      hasUserTouchedBuilderRef.current = true;
       if (slide.builderBaseId) {
         if (builderState.sideIds.length > 0 && builderState.baseId !== slide.builderBaseId) {
           setBuilderPrompt({
@@ -119,6 +155,7 @@ export function App() {
   );
 
   const handleStartFromKake = useCallback(() => {
+    hasUserTouchedBuilderRef.current = true;
     if (builderState.sideIds.length > 0 && builderState.baseId !== 'kake') {
       setBuilderPrompt({
         kind: 'confirm-switch',
@@ -163,8 +200,6 @@ export function App() {
   );
 
   const handleSaveCustom = useCallback((baseId: string, sideIds: string[]) => {
-    // MealSummaryModal itself confirms "Tersimpan di perangkat ini. Pesanan belum dikirim."
-    // Suppress duplicate floating Toast so nothing ever covers the modal's bottom buttons!
     setToastMessage(null);
     dispatchCart({ type: 'ADD_CUSTOM', baseId, sideIds });
   }, []);
@@ -180,6 +215,8 @@ export function App() {
 
   const isAnyModalOpen = bagOpen || summaryModalOpen;
 
+  useSmoothScroll(reducedMotion, isAnyModalOpen);
+
   return (
     <>
       <div className="v12-app-shell" inert={isAnyModalOpen || undefined}>
@@ -190,10 +227,13 @@ export function App() {
         <Header
           activeSection={activeSection}
           bagCount={bagCount}
+          reducedMotion={reducedMotion}
           onOpenBag={handleOpenBag}
         />
 
         <main id="main-content">
+          <CraftScrollMovie reducedMotion={reducedMotion} />
+
           <HeroShowcase
             activeIndex={activeHeroIndex}
             onSelectIndex={setActiveHeroIndex}
@@ -207,7 +247,7 @@ export function App() {
 
           <UdonBuilder
             builderState={builderState}
-            dispatchBuilder={dispatchBuilder}
+            dispatchBuilder={handleUserBuilderDispatch}
             builderBowlRef={builderBowlRef}
             bowlHiddenByScroll={handoffActive}
             reducedMotion={reducedMotion}
@@ -218,19 +258,46 @@ export function App() {
             onOpenBag={handleOpenBag}
           />
 
+          <JapaneseMarquee
+            variant="lacquer"
+            reducedMotion={reducedMotion}
+            items={[
+              'SANUKI HANDMADE UDON',
+              'KUAH DASHI HANGAT',
+              'TEMPURA RENYAH',
+              '手打ちうどん',
+              'DARI DAPUR KE MEJA',
+            ]}
+          />
+
+          <ManifestoScrub reducedMotion={reducedMotion} />
+
           <MenuExplorer
             reducedMotion={reducedMotion}
             onAddMenu={handleAddMenu}
             externalSearchRequest={menuSearchRequest}
           />
-          <CraftStory reducedMotion={reducedMotion} />
-          <PromotionsAndApp />
-          <OutletSection />
+
+          <JapaneseMarquee
+            variant="washi"
+            reverse
+            reducedMotion={reducedMotion}
+            items={[
+              'ADONAN SEGAR HARIAN',
+              'KALDU OTENTIK JEPANG',
+              'RACIK SESUAI SELERA',
+              '出来立ての味',
+              'HANGAT DI SETIAP SUAPAN',
+            ]}
+          />
+
+          <PromotionsAndApp reducedMotion={reducedMotion} />
+          <OutletSection reducedMotion={reducedMotion} />
         </main>
 
-        <Footer />
+        <Footer reducedMotion={reducedMotion} />
 
-        {/* V12 Scroll-Driven Shared Bowl & Synchronized Chopstick Wipe Handoff */}
+        {/* V14 Unified Photorealistic Reversible Scroll Bowl Tilt + Parting Noren Handoff */}
         <ScrollBowlTransition
           heroBowlRef={heroBowlRef}
           builderBowlRef={builderBowlRef}
@@ -239,6 +306,7 @@ export function App() {
           builderSideIds={builderState.sideIds}
           reducedMotion={reducedMotion}
           onHandoffActiveChange={setHandoffActive}
+          onScrollProgress={syncUntouchedBuilderOnScroll}
         />
       </div>
 

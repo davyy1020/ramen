@@ -90,9 +90,27 @@ export function MealSummaryModal({
         gsap.fromTo(backdropEl, { opacity: 0 }, { opacity: 1, duration: 0.24, ease: 'power2.out' });
         gsap.fromTo(
           cardEl,
-          { opacity: 0, scale: 0.96, y: 14 },
-          { opacity: 1, scale: 1, y: 0, duration: 0.38, ease: 'power3.out' },
+          { opacity: 0, scale: 0.95, y: 18 },
+          { opacity: 1, scale: 1, y: 0, duration: 0.42, ease: 'power3.out' },
         );
+
+        const rows = cardEl.querySelectorAll('.v5-summary-list li');
+        if (rows.length > 0) {
+          gsap.fromTo(
+            rows,
+            { y: 12, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.36, stagger: 0.045, ease: 'power2.out', delay: 0.16 },
+          );
+        }
+
+        const stamp = cardEl.querySelector('.v15-hanko-stamp');
+        if (stamp) {
+          gsap.fromTo(
+            stamp,
+            { scale: 1.9, opacity: 0, rotation: -22 },
+            { scale: 1, opacity: 1, rotation: -8, duration: 0.34, ease: 'power3.in', delay: 0.24 },
+          );
+        }
 
         if (meal.originRect && meal.originRect.width > 0) {
           const destRect = bowlEl.getBoundingClientRect();
@@ -206,7 +224,7 @@ export function MealSummaryModal({
         {/* Right Overflow-Proof Grid: Pinned Header | Scrollable List (minmax(0,1fr)) | Pinned Footer */}
         <div className="v6-summary-right v12-summary-right">
           <div className="v5-summary-top v12-summary-header">
-            <div>
+            <div className="v15-summary-head-group">
               <span className="eyebrow" style={{ marginBottom: 4 }}>
                 RINGKASAN RACIKANMU
               </span>
@@ -214,6 +232,9 @@ export function MealSummaryModal({
                 Tersimpan di perangkat ini. Pesanan belum dikirim.
               </p>
             </div>
+            <span className="v15-hanko-stamp" aria-hidden="true">
+              TERSIMPAN
+            </span>
             <button
               ref={closeBtnRef}
               type="button"

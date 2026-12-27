@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
   DndContext,
   DragOverlay,
@@ -47,7 +48,7 @@ import {
 import { assetUrl } from '../utils/assetUrl';
 import { OFFICIAL_PRICE_FALLBACK } from '../utils/formatCurrency';
 import { AssembledMeal } from './AssembledMeal';
-import { BOWL_DROPPABLE_ID, BowlPreview } from './BowlPreview';
+import { BOWL_DROPPABLE_ID, BowlPreview, type BowlLandingPulse } from './BowlPreview';
 import { IngredientOption } from './IngredientOption';
 import { IngredientVisual } from './IngredientVisual';
 import { MealSummaryModal, type SavedMealSnapshot } from './MealSummaryModal';
@@ -86,6 +87,13 @@ interface FlyingItemState {
   targetW: number;
   targetRotate: number;
   fromDrag: boolean;
+  targetZone: 'bowl' | 'plate' | 'sauceCup';
+  slotCx: number;
+  slotCy: number;
+}
+
+if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+  gsap.registerPlugin(ScrollTrigger);
 }
 
 const BUILDER_TABS: Array<{ id: IngredientTab; label: string }> = [
@@ -237,13 +245,81 @@ export function UdonBuilder({
     state: BuilderState;
   } | null>(null);
   const [liveStatus, setLiveStatus] = useState('');
+  const [bowlPulse, setBowlPulse] = useState<BowlLandingPulse | null>(null);
 
+  const builderSectionRef = useRef<HTMLElement | null>(null);
   const primaryPlateRef = useRef<HTMLDivElement | null>(null);
   const secondaryPlateRef = useRef<HTMLDivElement | null>(null);
   const sauceTrayRef = useRef<HTMLDivElement | null>(null);
   const saveBtnRef = useRef<HTMLButtonElement | null>(null);
   const zoomBtnRef = useRef<HTMLButtonElement | null>(null);
   const zoomCloseBtnRef = useRef<HTMLButtonElement | null>(null);
+
+  // V15 ScrollTrigger choreographed entrance for Builder table controls & right serving vessels
+  useEffect(() => {
+    if (reducedMotion || !builderSectionRef.current) return;
+    const mm = gsap.matchMedia();
+    const ctx = gsap.context(() => {
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        gsap.fromTo(
+          '.v12-builder-left',
+          { y: 34, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.72,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity',
+            scrollTrigger: {
+              trigger: builderSectionRef.current,
+              start: 'top 78%',
+              once: true,
+            },
+          },
+        );
+        gsap.fromTo(
+          '.v12-table-right',
+          { x: 32, opacity: 0 },
+          {
+            x: 0,
+            opacity: 1,
+            duration: 0.76,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity',
+            scrollTrigger: {
+              trigger: builderSectionRef.current,
+              start: 'top 76%',
+              once: true,
+            },
+          },
+        );
+      });
+    }, builderSectionRef);
+    return () => {
+      ctx.revert();
+      mm.revert();
+    };
+  }, [reducedMotion]);
+
+  const triggerVesselImpact = useCallback(
+    (zone: 'bowl' | 'plate' | 'sauceCup', cx: number, cy: number) => {
+      if (reducedMotion) return;
+      if (zone === 'bowl') {
+        setBowlPulse({ nonce: Date.now() + Math.random(), cx, cy });
+        return;
+      }
+      const targetEl =
+        zone === 'sauceCup' ? sauceTrayRef.current : primaryPlateRef.current;
+      if (targetEl) {
+        gsap.fromTo(
+          targetEl,
+          { scale: 0.965 },
+          { scale: 1, duration: 0.26, ease: 'back.out(2.2)', overwrite: true },
+        );
+      }
+    },
+    [reducedMotion],
+  );
 
   // Sync summary modal state upward so App can set `inert` and hide overlapping toasts
   useEffect(() => {
@@ -272,9 +348,18 @@ export function UdonBuilder({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [zoomOpen]);
 
-  const handleFlightDone = useCallback((flightKey: string) => {
-    setFlyingItems((prev) => prev.filter((f) => f.key !== flightKey));
-  }, []);
+  const handleFlightDone = useCallback(
+    (flightKey: string) => {
+      setFlyingItems((prev) => {
+        const landed = prev.find((f) => f.key === flightKey);
+        if (landed) {
+          triggerVesselImpact(landed.targetZone, landed.slotCx, landed.slotCy);
+        }
+        return prev.filter((f) => f.key !== flightKey);
+      });
+    },
+    [triggerVesselImpact],
+  );
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -370,11 +455,17 @@ export function UdonBuilder({
       setLiveStatus(`${item.name} ditaruh ${destPhrase}.`);
 
       if (reducedMotion || !slot || !sourceRect || sourceRect.width <= 0) {
+        if (slot) {
+          triggerVesselImpact(slot.target, slot.cx, slot.cy);
+        }
         return;
       }
 
       const target = resolveFlightTarget(slot);
-      if (!target) return;
+      if (!target) {
+        triggerVesselImpact(slot.target, slot.cx, slot.cy);
+        return;
+      }
 
       const flight: FlyingItemState = {
         key: `${sideId}-${Date.now()}`,
@@ -388,11 +479,14 @@ export function UdonBuilder({
         targetW: target.w,
         targetRotate: slot.rotateDeg,
         fromDrag,
+        targetZone: slot.target,
+        slotCx: slot.cx,
+        slotCy: slot.cy,
       };
 
       setFlyingItems((prev) => [...prev.filter((f) => f.sideId !== sideId), flight]);
     },
-    [dispatch, reducedMotion, resolveFlightTarget, state.baseId, state.sideIds],
+    [dispatch, reducedMotion, resolveFlightTarget, state.baseId, state.sideIds, triggerVesselImpact],
   );
 
   const handleRemoveSide = useCallback(
@@ -544,6 +638,7 @@ export function UdonBuilder({
   return (
     <section
       id="build"
+      ref={builderSectionRef}
       className="v11-builder-table v12-builder-table"
       aria-labelledby="builder-heading"
       style={{
@@ -616,6 +711,7 @@ export function UdonBuilder({
                 bowlHiddenByScroll={bowlHiddenByScroll || Boolean(savedMeal)}
                 reducedMotion={reducedMotion}
                 bowlContainerRef={builderBowlRef}
+                landingPulse={bowlPulse}
                 onRemoveSide={handleRemoveSide}
               />
 
